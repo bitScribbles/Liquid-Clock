@@ -608,6 +608,8 @@ const FL=(()=>{if(!window.GPUIO)return null;try{
   void main(){vec2 r=v_uv_local*2.-1.;vec2 v=texture(u_v,v_uv).xy+max(0.,1.-dot(r,r))*u_vec*1.5;float m=length(v);
   out_v=m>${MAXV}.?v/m*${MAXV}.:v;}`,[I('u_v',0),F('u_vec',[0,0])]);
  const api={at:-1e9,on:false,d:null,tex:()=>map.currentState.texture,
+  probe:()=>({v:vel.getValues(),w:vel.width,h:vel.height}),          // the fluid's velocity grid (px per step), for sound experiments
+ 
   // the clock's own moments drive the fluid too: d = {om, rin, rout, k, vort, inflow, relax} or null
   drive(d){api.d=d;if(d){api.on=true;api.at=performance.now();force.setUniform('u_om',d.om||0);force.setUniform('u_rin',d.rin||0);
     force.setUniform('u_rout',d.rout||0);force.setUniform('u_k',d.k||0);force.setUniform('u_vort',d.vort||0);force.setUniform('u_w',d.w||80);}
