@@ -2,6 +2,14 @@
 
 One entry per version. The version is `VERSION` in `index.html`; it shows in About and in the feedback email's subject.
 
+## 1.16.0 — 10 December 2026
+Digits, and a tidier Settings (Hugh's idea).
+- **Digits and Stacked**: under Clock, pick Hands, Digits (10:24 on one line) or Stacked (the hour over the minutes). The numbers are drawn like the hands, a soft edge that takes on the liquid's colours and a crisper core, and they ripple with it. Bold or Fine.
+- **Seconds** (digits only, on by default): a dot glides round the time once a minute, with a faint wake; 15 s is straight right and 30 s straight down, as on a dial. The liquid churns round the time and lights up at the dot.
+- 12 or 24 hours follows the phone's region.
+- **Settings, rethought**: Clock comes first, as three picture tiles, with only the chosen clock's options below. Then Colours, Liquid and Moments. Anything that was Off or On is now a switch with a one-line hint; On the hour becomes "Spin on the hour". Saved choices carry over.
+- Parallax with digits shifts the time over the liquid (no shadow under the numbers yet).
+
 ## 1.15.0 — 23 November 2026
 A tidier clock (Hugh's clean-up).
 - **Paris dawn is gone** (Hugh: "no one understood anyway … I guess I'm a super fan"), with its rounds, light, white and orange screens, the next-dawn time in About and the `?dawn` preview.

@@ -66,14 +66,33 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:
 #cu.show{display:block}
 #cu label{display:flex;min-height:44px;cursor:pointer;align-items:center;justify-content:space-between;gap:8px;font:400 calc(13*var(--t)) var(--body);color:var(--mid)}
 #cu input{width:44px;height:34px;flex:none;border:0;padding:0;background:none;border-radius:8px;cursor:pointer}
-#st section{margin-top:18px;padding-top:14px;border-top:1px solid var(--rule)}
-#vCol .eb{margin:0 0 10px}
-#st h3,#vCol .eb,#cu h4{margin:0 0 10px;font:500 calc(12*var(--t))/1.2 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--purple-text)}
-.seg{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 12px;margin:0 0 10px;font:400 calc(14*var(--t)) var(--body);color:var(--text)}
+#st section{margin-top:20px;padding-top:14px;border-top:1px solid var(--rule)}
+#st section:first-child{margin-top:0;padding-top:0;border-top:0}
+#st h3,#cu h4{margin:0 0 10px;font:500 calc(12*var(--t))/1.2 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--purple-text)}
+/* Clock: three picture tiles; below them, only the chosen clock's own options */
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;padding:5px;margin:-5px 0 6px}
+.tile{background:none;border:0;padding:0;color:var(--mid);font:400 calc(12*var(--t))/1.3 var(--body);cursor:pointer;text-align:center}
+.tile i{display:grid;place-items:center;aspect-ratio:1;max-height:96px;width:100%;margin:0 auto 6px;border-radius:14px;background:rgba(250,250,249,.06);
+ box-shadow:inset 0 0 0 1px var(--rule);outline:2px solid transparent;outline-offset:3px}
+.tile svg{width:62%;height:62%;overflow:visible}
+.tile[aria-pressed=true]{color:var(--paper);font-weight:600}
+.tile[aria-pressed=true] i{outline-color:var(--teal);background:rgba(22,179,163,.12)}
+.opts[hidden]{display:none}
+/* rows: a label (with an optional one-line hint) and, at the end, a switch or a pair of pills */
+.row,.seg{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 12px;min-height:52px;padding:4px 0;box-sizing:border-box;
+ border-bottom:1px solid var(--rule);font:400 calc(15*var(--t))/1.3 var(--body);color:var(--text)}
+.opts>:last-child,section>.row:last-of-type{border-bottom:0}
+.row small{display:block;margin-top:2px;font-size:calc(12*var(--t));line-height:1.4;color:var(--mid)}
+button.row{width:100%;background:none;border-width:0 0 1px;text-align:left;cursor:pointer}
+.row .l{flex:1 1 12em;min-width:0}
+.sw{flex:none;position:relative;width:51px;height:31px;border-radius:999px;background:rgba(250,250,249,.22);transition:background .2s}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:25px;height:25px;border-radius:50%;background:var(--paper);box-shadow:0 1px 3px rgba(0,0,0,.3);transition:left .2s}
+.row[aria-checked=true] .sw{background:var(--teal)}
+.row[aria-checked=true] .sw::after{left:23px}
 .seg div{display:flex;flex-wrap:wrap;border:1px solid var(--rule);border-radius:23px;padding:3px;gap:2px}
 .seg button{background:none;border:0;border-radius:999px;padding:7px 14px;min-height:44px;cursor:pointer;font:600 calc(13*var(--t)) var(--body);color:var(--mid)}
 .seg button[aria-pressed=true]{background:var(--teal);color:var(--ink)}
-#st .note{margin:-2px 0 0;font:400 calc(12*var(--t))/1.45 var(--body);color:var(--mid);text-align:right}
+#st .note{margin:6px 0 0;font:400 calc(12*var(--t))/1.45 var(--body);color:var(--mid)}
 #st .note:empty{display:none}
 #vAbout{display:none}
 #pn.about #vAbout{display:block}
@@ -140,7 +159,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:
 #ob .acts .primary{background:var(--teal);border-color:var(--teal);color:var(--ink)}
 #ob button:focus-visible,#ob select:focus-visible,#ob a:focus-visible{outline:2px solid var(--teal);outline-offset:3px}
 #ob [hidden]{display:none!important}
-@media (prefers-reduced-motion:reduce){#pn,#pn.open{transition:none}#ob .dot::after{animation:none;opacity:0}}
+@media (prefers-reduced-motion:reduce){#pn,#pn.open,.sw,.sw::after{transition:none}#ob .dot::after{animation:none;opacity:0}}
 </style></head>
 <body><canvas id="bg"></canvas><canvas id="clk"></canvas>
 <button id="hub" aria-label="Settings and About"></button>
@@ -172,38 +191,39 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:
 <button class="tab" role="tab" id="tCol" aria-selected="true">Settings</button>
 <button class="tab" role="tab" id="tAbout" aria-selected="false">About</button></span>
 <button id="pd">Done</button></h2>
-<div id="pbody"><div id="vCol"><h3 class="eb" id="hCol">Colours</h3><div id="ps" role="group" aria-labelledby="hCol"></div><div id="cu"></div>
-<div id="st">
+<div id="pbody"><div id="vCol"><div id="st">
 <section aria-labelledby="hClock"><h3 id="hClock">Clock</h3>
-<div class="seg" data-k="hands"><span>Hands</span><div><button data-v="bold">Bold</button><button data-v="fine">Fine</button></div></div>
-<div class="seg" data-k="secs"><span>Second hand</span><div><button data-v="off">Off</button><button data-v="on">On</button></div></div>
-<div class="seg" data-k="face"><span>Face</span><div><button data-v="plain">Plain</button><button data-v="marks">Markings</button></div></div>
+<div class="tiles" role="group" aria-labelledby="hClock"><button class="tile" data-v="hands"><i aria-hidden="true"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-linecap="round"><circle cx="20" cy="20" r="17" stroke-width="1.6" stroke-dasharray=".1 3.45"/><path d="M20 20 13 13M20 20 27 9" stroke-width="2.6"/></svg></i>Hands</button><button class="tile" data-v="digits"><i aria-hidden="true"><svg viewBox="0 0 40 40"><text x="20" y="25" text-anchor="middle" font-family="Space Grotesk,sans-serif" font-weight="700" font-size="14" fill="currentColor">10:24</text><circle cx="37" cy="20" r="2" fill="#16B3A3"/></svg></i>Digits</button><button class="tile" data-v="stacked"><i aria-hidden="true"><svg viewBox="0 0 40 40"><text x="20" y="18" text-anchor="middle" font-family="Space Grotesk,sans-serif" font-weight="700" font-size="15" fill="currentColor">10</text><text x="20" y="34" text-anchor="middle" font-family="Space Grotesk,sans-serif" font-weight="700" font-size="15" fill="currentColor">24</text><circle cx="34" cy="3" r="2" fill="#16B3A3"/></svg></i>Stacked</button></div>
+<div class="opts" id="oHands"><div class="seg" data-k="hands"><span>Hands</span><div><button data-v="bold">Bold</button><button data-v="fine">Fine</button></div></div><button class="row" role="switch" data-k="secs" data-on="on" data-off="off"><span class="l">Second hand</span><span class="sw" aria-hidden="true"></span></button><button class="row" role="switch" data-k="face" data-on="marks" data-off="plain"><span class="l">Face markings</span><span class="sw" aria-hidden="true"></span></button></div>
+<div class="opts" id="oDigits" hidden><div class="seg" data-k="nums"><span>Numbers</span><div><button data-v="bold">Bold</button><button data-v="fine">Fine</button></div></div><button class="row" role="switch" data-k="dot" data-on="on" data-off="off"><span class="l">Seconds<small>A dot that travels round the time</small></span><span class="sw" aria-hidden="true"></span></button></div>
 </section>
+<section aria-labelledby="hCol"><h3 id="hCol">Colours</h3><div id="ps" role="group" aria-labelledby="hCol"></div><div id="cu"></div></section>
 <section aria-labelledby="hLiquid"><h3 id="hLiquid">Liquid</h3>
-<div class="seg" data-k="para"><span>Parallax</span><div><button data-v="off">Off</button><button data-v="on">On</button></div></div>
-<div class="seg" data-k="deep"><span>Deep</span><div><button data-v="off">Off</button><button data-v="on">On</button></div></div>
+<button class="row" role="switch" data-k="para" data-on="on" data-off="off"><span class="l">Parallax<small>The clock floats over the liquid as you tilt</small></span><span class="sw" aria-hidden="true"></span></button>
+<button class="row" role="switch" data-k="deep" data-on="on" data-off="off"><span class="l">Deep<small>The liquid becomes glossy paint that catches the light</small></span><span class="sw" aria-hidden="true"></span></button>
 <p id="dnote" class="note"></p>
 </section>
 <section aria-labelledby="hMoments"><h3 id="hMoments">Moments</h3>
-<div class="seg" data-k="hours"><span>On the hour</span><div><button data-v="spin">Spin</button><button data-v="off">Off</button></div></div>
+<button class="row" role="switch" data-k="hours" data-on="spin" data-off="off"><span class="l">Spin on the hour<small>The liquid turns through the minute before and after each hour</small></span><span class="sw" aria-hidden="true"></span></button>
 </section>
 </div></div>
 <div id="vAbout">
 <p class="title">Liquid Clock</p>
 <p class="by"><span class="b">by</span><span class="bit">&lt;bit/&gt;</span><span class="scr">Scribbles</span></p>
 <p class="lede">Time, kept in moving colour.</p>
-<p>Two hands over a living background, and very little else.</p>
+<p>Two hands, or the time in digits, over a living background, and very little else.</p>
 <p class="ver">Version <span id="ver"></span></p>
 <hr>
 
 <h3>How it moves</h3>
 <ul>
 <li>The liquid churns hardest around the hands, most of all at their tips.</li>
+<li>Prefer numbers? Under Clock in Settings, choose Digits or Stacked (the hour over the minutes). The seconds become a dot that travels round the time once a minute, and the liquid follows it. The clock uses 12 or 24 hours, as your phone's region does.</li>
 <li>In the last ten seconds of every minute it builds, peaks as the minute turns, then settles.</li>
 <li>Through the minute before each hour, the liquid starts turning counterclockwise around the hands, small at the centre at first, then growing out to the minute ring. Through the minute after, it unwinds clockwise from the edge back to the centre. You can turn it off with On the hour, under Moments in Settings.</li>
 <li>Midnight is different. Through the last minute, all the colour is drawn, spiralling counterclockwise, into a small knot at the centre, leaving the clock bare. At 12:00 everything stops dead for a few seconds. Then the knot lets go and the colours spin slowly back out across the screen, in a new mix for the new day.</li>
 <li>Second hand, under Clock in Settings, adds a thin second hand in the palette's tips colour. It sweeps smoothly and leaves a faint wake in the liquid.</li>
-<li>Parallax, under Liquid in Settings, lifts the hands off the liquid. Tilt the phone and they shift over it with their shadow. Deep, also under Liquid, turns the colours into a raised, glossy surface that catches the light as you tilt. On a computer, move the mouse instead.</li>
+<li>Parallax, under Liquid in Settings, lifts the clock off the liquid. Tilt the phone and it shifts over it (the hands with their shadow). Deep, also under Liquid, turns the colours into a raised, glossy surface that catches the light as you tilt. On a computer, move the mouse instead.</li>
 <li>Drag a finger across the liquid to stir it. The colours swirl after your finger, then slowly settle.</li>
 <li>Touch the centre of the clock to open Settings and About. Nothing else is a button.</li>
 </ul>
@@ -247,6 +267,7 @@ const bg=document.getElementById('bg'),gl=bg.getContext('webgl');
 const CALM=matchMedia('(prefers-reduced-motion: reduce)');
 const vs=`attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}`;
 const fs=`precision highp float;uniform vec2 r;uniform float t,ha,ma,sa,sec,P,pu,para,lit,hw;uniform vec2 tl;
+uniform float dg;uniform vec2 bx,dp;   // digits: the time's half-size, and where the seconds dot is (both in the shader's units)
 uniform float hsp,spw;          // on the hour: seconds from the hour (-60..60) and how strongly the liquid turns (0 = off; the fluid does it when it can)
 uniform sampler2D fmap;uniform float fon;   // Stir: where the fluid has moved the colours from (offsets, in screen fractions)
 uniform vec4 gth;uniform vec3 dsd;  // midnight: gather (1/knot radius, spiral, zoom-out); the day's mix (offset, swap)
@@ -265,10 +286,11 @@ void main(){vec2 u0=(gl_FragCoord.xy-.5*r)/min(r.x,r.y)*1.6;
  float R=.672,d=min(seg(uv,ha,R*.62),seg(uv,ma,R*.95));
  vec2 ht=vec2(sin(ha),cos(ha))*R*.62,mt=vec2(sin(ma),cos(ma))*R*.95;
  float tip=exp(-min(length(uv-ht),length(uv-mt))*4.);   // hotspots at the hand tips
+ if(dg>0.){d=length(max(abs(uv)-bx,0.));tip=exp(-length(uv-dp)*5.)*step(-9.,dp.x);}  // digits: churn round the time, a hotspot at the dot
  float dsc=seg(uv,sa,R*.98),wake=sec*exp(-dsc*9.);          // seconds: a faint wake follows the second hand
  vec2 so=u0-hp-vec2(.02,-.03)-tl*.05;                     // the hands' shadow on the liquid, offset by the tilt
  float ds=min(min(seg(so,ha,R*.62)-.008*hw,seg(so,ma,R*.95)),mix(9.,seg(so,sa,R*.98)+.012,sec));
- float shade=para*(1.-smoothstep(.004,.022+.03*hw,ds))*.28;
+ float shade=para*(1.-dg)*(1.-smoothstep(.004,.022+.03*hw,ds))*.28;
  uv=u0+tl*.1*para;
  float gcv=1.;
  if(gth.x>0.){                                          // midnight: all the colour is drawn into a knot at the centre, leaving
@@ -380,7 +402,7 @@ ps.addEventListener('click',e=>{const b=e.target.closest('.pc');if(!b)return;con
  palId=id;applyPalette();});
 cu.addEventListener('input',e=>{const k=e.target.dataset.k;if(!k)return;custom[k]=e.target.value;palId='custom';applyPalette();});
 
-const VERSION='1.15.0';
+const VERSION='1.16.0';
 document.getElementById('ver').textContent=VERSION;
 document.getElementById('mail').href='mailto:support@bitscribbles.com?subject='+encodeURIComponent('Liquid Clock '+VERSION);
 const hub=document.getElementById('hub'),tCol=document.getElementById('tCol'),tAbout=document.getElementById('tAbout');
@@ -393,23 +415,32 @@ tCol.addEventListener('click',()=>view(false));tAbout.addEventListener('click',(
 document.getElementById('pd').addEventListener('click',closePanel);
 addEventListener('pointerdown',e=>{if(pn.classList.contains('open')&&!pn.contains(e.target)&&e.target!==hub)closePanel();});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!document.getElementById('ob').classList.contains('open'))closePanel();});
-try{document.fonts.load('500 20px "Space Grotesk"')}catch(e){}   // the face numerals draw on a canvas, so fetch the font up front
+try{document.fonts.load('500 20px "Space Grotesk"');document.fonts.load('700 20px "Space Grotesk"')}catch(e){}   // the face and the digits draw on a canvas, so fetch the font up front
 applyPalette();
-// ---- style: hands, face, second hand, parallax, deep, on the hour ----
-let STYLE={hands:'bold',face:'plain',hours:'spin',secs:'off',para:'off',deep:'off'};try{Object.assign(STYLE,JSON.parse(store.get('lc.style')||'{}'))}catch(e){}
+// ---- style: the clock (hands, digits or stacked) and its options, parallax, deep, on the hour ----
+let STYLE={clock:'hands',hands:'bold',face:'plain',secs:'off',nums:'bold',dot:'on',hours:'spin',para:'off',deep:'off'};try{Object.assign(STYLE,JSON.parse(store.get('lc.style')||'{}'))}catch(e){}
 if(STYLE.hours!=='off')STYLE.hours='spin';     // 1.12's On and 1.13's Drop (the drops are gone in 1.15) become Spin
 if(STYLE.depth){STYLE.para=STYLE.depth==='off'?'off':'on';STYLE.deep=STYLE.depth==='deep'?'on':'off';}   // 1.14 and before: one Depth setting
 delete STYLE.depth;delete STYLE.ink;            // and Edges (Ink) is gone
+if(!['hands','digits','stacked'].includes(STYLE.clock))STYLE.clock='hands';
+const digital=()=>STYLE.clock!=='hands';
 const tilted=()=>STYLE.para==='on'||STYLE.deep==='on';
 const stEl=document.getElementById('st'),
-      uPara=gl.getUniformLocation(pr,'para'),uLit=gl.getUniformLocation(pr,'lit'),uHw=gl.getUniformLocation(pr,'hw'),uSec=gl.getUniformLocation(pr,'sec'),uSa=gl.getUniformLocation(pr,'sa'),uTl=gl.getUniformLocation(pr,'tl');
+      uPara=gl.getUniformLocation(pr,'para'),uLit=gl.getUniformLocation(pr,'lit'),uHw=gl.getUniformLocation(pr,'hw'),uSec=gl.getUniformLocation(pr,'sec'),uSa=gl.getUniformLocation(pr,'sa'),uTl=gl.getUniformLocation(pr,'tl'),
+      uDg=gl.getUniformLocation(pr,'dg'),uBx=gl.getUniformLocation(pr,'bx'),uDp=gl.getUniformLocation(pr,'dp');
 function applyStyle(){
- gl.uniform1f(uPara,STYLE.para==='on'?1:0);gl.uniform1f(uLit,STYLE.deep==='on'?1:0);gl.uniform1f(uHw,STYLE.hands==='fine'?0:1);gl.uniform1f(uSec,STYLE.secs==='on'?1:0);
+ gl.uniform1f(uPara,STYLE.para==='on'?1:0);gl.uniform1f(uLit,STYLE.deep==='on'?1:0);gl.uniform1f(uHw,STYLE.hands==='fine'?0:1);gl.uniform1f(uSec,!digital()&&STYLE.secs==='on'?1:0);gl.uniform1f(uDg,digital()?1:0);
  if(tilted())listenTilt();depthNote();
  stEl.querySelectorAll('.seg').forEach(g=>g.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',STYLE[g.dataset.k]===b.dataset.v)));
+ stEl.querySelectorAll('[role=switch]').forEach(b=>b.setAttribute('aria-checked',STYLE[b.dataset.k]===b.dataset.on));
+ stEl.querySelectorAll('.tile').forEach(b=>b.setAttribute('aria-pressed',STYLE.clock===b.dataset.v));
+ document.getElementById('oHands').hidden=digital();document.getElementById('oDigits').hidden=!digital();
  store.set('lc.style',JSON.stringify(STYLE));}
-stEl.addEventListener('click',e=>{const b=e.target.closest('.seg button');if(!b)return;const k=b.closest('.seg').dataset.k;
- STYLE[k]=b.dataset.v;if((k==='para'||k==='deep')&&b.dataset.v==='on')askTilt();applyStyle();});
+stEl.addEventListener('click',e=>{let k,v;const b=e.target.closest('.seg button,[role=switch],.tile');if(!b)return;
+ if(b.matches('.tile')){k='clock';v=b.dataset.v;}
+ else if(b.matches('[role=switch]')){k=b.dataset.k;v=STYLE[k]===b.dataset.on?b.dataset.off:b.dataset.on;}
+ else{k=b.closest('.seg').dataset.k;v=b.dataset.v;}
+ STYLE[k]=v;if((k==='para'||k==='deep')&&v==='on')askTilt();applyStyle();});
 
 // ---- depth: tilt the phone (or move the mouse) and the hands, their shadow, the liquid and its light shift ----
 let tilt=[0,0],tiltAim=[0,0],tiltAt=-1e9,mouseAt=-1e9,tiltBase=null,tiltOn=false,tiltDenied=false;
@@ -708,6 +739,7 @@ function drawClock(S,t){
  const w=W*D,h=H*D,R=Math.min(w,h)*.42,mo=.11+.1*S.pu,fine=STYLE.hands==='fine';
  cx.clearRect(0,0,w,h);cx.save();
  const pm=STYLE.para!=='on'?0:Math.min(w,h)*.034/1.6;cx.translate(w/2+tilt[0]*pm,h/2-tilt[1]*pm);
+ if(digital()){drawDigits(R,mo,t);cx.filter='none';cx.globalAlpha=1;cx.restore();return;}
  if(STYLE.face==='marks')drawFace(R);
  cx.fillStyle=cx.strokeStyle=PAL.hands;
  // soft outer pass: blurred edges pick up the liquid's colours (multiply blend)
@@ -728,6 +760,56 @@ function secondHand(a,R,mo,t,fine){                 // a thin sweep in the palet
  cx.beginPath();cx.arc(0,0,R*(fine?.022:.03),0,7);cx.fill();
  cx.save();cx.rotate(a);cx.beginPath();cx.arc(0,R*.15,R*(fine?.018:.024),0,7);cx.fill();cx.restore();}
 
+// ---- digits (1.16.0): the time in Space Grotesk, drawn like the hands (a soft outer pass, then a crisper core) and
+// rippling with the liquid. Digits is one line; Stacked puts the hour over the minutes. The seconds are a dot gliding
+// round the time once a minute, with a faint wake. 12 or 24 hours follows the phone's region.
+const H24=(()=>{try{const c=new Intl.DateTimeFormat(undefined,{hour:'numeric'}).resolvedOptions().hourCycle;return c==='h23'||c==='h24'}catch(e){return false}})();
+const NUM={key:'',mask:document.createElement('canvas'),rip:document.createElement('canvas'),tint:document.createElement('canvas'),box:[0,0,0,0]};
+function numLines(d){let h=d.getHours();if(!H24)h=h%12||12;const hh=String(h),mm=String(d.getMinutes()).padStart(2,'0');
+ return STYLE.clock==='stacked'?[hh.padStart(2,'0'),mm]:[(H24?hh.padStart(2,'0'):hh)+':'+mm];}
+// lay the numerals out once per minute (or size, weight or font change) on a small mask; box is the time's extent from the centre
+function numMask(d,R){const L=numLines(d),wt=STYLE.nums==='fine'?500:700,st=STYLE.clock==='stacked',key=L.join('|')+wt+R+document.fonts.status;
+ if(key===NUM.key)return;NUM.key=key;const m=NUM.mask,o=m.getContext('2d'),mg=Math.ceil(R*.1);
+ let fs=R*(st?.92:.78);const font=f=>`${wt} ${f}px "Space Grotesk",-apple-system,system-ui,sans-serif`;o.font=font(fs);
+ if(!st){const tw=o.measureText(L[0]).width;if(tw>R*1.7)fs*=R*1.7/tw;}
+ o.font=font(fs);const tw=Math.max(...L.map(l=>o.measureText(l).width));
+ const top=st?-fs*.78:-fs*.36,bot=st?fs*.72:fs*.36;
+ m.width=Math.ceil(tw+2*mg);m.height=Math.ceil(bot-top+2*mg);
+ o.font=font(fs);o.textAlign='center';o.textBaseline='alphabetic';o.fillStyle='#000';
+ const cx0=m.width/2,cy0=mg-top;
+ if(st){o.fillText(L[0],cx0,cy0-fs*.05);o.fillText(L[1],cx0,cy0+fs*.72);}else o.fillText(L[0],cx0,cy0+fs*.36);
+ NUM.box=[-tw/2,top,tw/2,bot];NUM.mg=mg;NUM.cy=cy0;}
+// where the hand of a clock would point at a fraction u of the minute, on the edge of a rounded rectangle round the
+// time: 15 s is straight right, 30 s straight down, as on a dial (found by halving along the ray)
+function roundPt(x0,y0,x1,y1,r,u){const a=u*2*Math.PI,dx=Math.sin(a),dy=-Math.cos(a),hx=(x1-x0)/2-r,hy=(y1-y0)/2-r,cy=(y0+y1)/2;
+ const sd=(x,y)=>{const qx=Math.abs(x)-hx,qy=Math.abs(y)-hy;return Math.hypot(Math.max(qx,0),Math.max(qy,0))+Math.min(Math.max(qx,qy),0)-r;};
+ let lo=0,hi=(x1-x0)+(y1-y0);for(let i=0;i<24;i++){const m=(lo+hi)/2;if(sd(dx*m,dy*m)<0)lo=m;else hi=m;}
+ return[dx*lo,cy+dy*lo];}
+function dotPath(R){const b=NUM.box,p=R*.16,x0=b[0]-p,y0=b[1]-p,x1=b[2]+p,y1=b[3]+p;return[x0,y0,x1,y1,Math.min((y1-y0)/2,R*.3)];}
+function dotAt(d,R){return roundPt(...dotPath(R),(d.getSeconds()+d.getMilliseconds()/1000)/60);}
+function drawDigits(R,mo,t){const d=new Date(Date.now()+off);numMask(d,R);
+ const m=NUM.mask,rp=NUM.rip,tn=NUM.tint,amp=R*.1*mo;
+ // ripple: shift thin rows of the numerals sideways, in two waves, as the hands' edges ripple
+ if(rp.width!==m.width||rp.height!==m.height){rp.width=tn.width=m.width;rp.height=tn.height=m.height;}
+ const r=rp.getContext('2d');r.clearRect(0,0,rp.width,rp.height);
+ for(let y=0;y<m.height;y+=3){const v=y/R;r.drawImage(m,0,y,m.width,3,amp*Math.sin(v*7+t*2.1)+amp*.5*Math.sin(v*17-t*3.2),y,m.width,3);}
+ const x0=-m.width/2,y0=-NUM.cy,g=tn.getContext('2d');
+ const pass=(col,blur,alpha)=>{g.globalCompositeOperation='copy';g.drawImage(rp,0,0);g.globalCompositeOperation='source-in';g.fillStyle=col;g.fillRect(0,0,tn.width,tn.height);
+  cx.filter=`blur(${blur}px)`;cx.globalAlpha=alpha;cx.drawImage(tn,x0,y0);};
+ const fine=STYLE.nums==='fine';
+ pass(PAL.hands,R*(fine?.012:.02),fine?.55:.7);   // soft outer pass: picks up the liquid's colours
+ pass(PAL.core,R*.003,.9);                         // crisper core
+ if(STYLE.dot==='on'){                              // the seconds: a dot gliding round the time, with a faint wake
+  const P=dotPath(R),u=(d.getSeconds()+d.getMilliseconds()/1000)/60;cx.fillStyle=PAL.core;cx.filter='none';
+  cx.filter=`none`;for(let k=28;k>=1;k--){const q=roundPt(...P,u-k*.0025);cx.globalAlpha=.22*(1-k/29);cx.beginPath();cx.arc(q[0],q[1],R*.03*(1-k/45),0,7);cx.fill();}
+  const q=roundPt(...P,u);
+  cx.filter=`blur(${R*.01}px)`;cx.globalAlpha=.6;cx.beginPath();cx.arc(q[0],q[1],R*.065,0,7);cx.fill();
+  cx.filter=`blur(${R*.002}px)`;cx.globalAlpha=1;cx.beginPath();cx.arc(q[0],q[1],R*.042,0,7);cx.fill();}}
+// the time's extent and the dot, in the liquid shader's units (it churns round the time and lights up at the dot)
+function digitUniforms(){const w=W*D,h=H*D,R=Math.min(w,h)*.42,k=1.6/Math.min(w,h),d=new Date(Date.now()+off);numMask(d,R);
+ const b=NUM.box;gl.uniform2f(uBx,(b[2]-b[0])/2*k,(b[3]-b[1])/2*k);
+ if(STYLE.dot==='on'){const q=dotAt(d,R);gl.uniform2f(uDp,q[0]*k,-q[1]*k);}else gl.uniform2f(uDp,-99,-99);}
+
 // Battery: draw at 30 fps while calm; every frame through midnight, right after a touch and while the liquid is stirred.
 let lastDraw=-1e9;
 function frameGap(S,sinceTap){                      // milliseconds to wait between drawn frames
@@ -746,7 +828,7 @@ function frame(ms){
  gl.uniform2f(uR,bg.width,bg.height);gl.uniform1f(uT,t-tFz);gl.uniform1f(uP,Ph);
  gl.uniform1f(uPu,S.pu);gl.uniform1f(uHa,S.ha);gl.uniform1f(uMa,S.ma);gl.uniform1f(uSa,S.sa);
  gl.uniform4f(uGth,S.gth[0],S.gth[1],S.gth[2],0);gl.uniform3f(uDsd,S.dsd[0],S.dsd[1],S.dsd[2]);gl.uniform1f(uHsp,S.hsp);gl.uniform1f(uSpw,S.spw);
- tiltStep(dt);gl.uniform2f(uTl,tilt[0],tilt[1]);
+ tiltStep(dt);gl.uniform2f(uTl,tilt[0],tilt[1]);if(digital())digitUniforms();
  gl.drawArrays(gl.TRIANGLES,0,3);drawClock(S,t);}
 requestAnimationFrame(frame);
 
