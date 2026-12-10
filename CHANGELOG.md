@@ -2,6 +2,11 @@
 
 One entry per version. The version is `VERSION` in `index.html`; it shows in About and in the feedback email's subject.
 
+## 1.17.0 — 10 December 2026
+Cut-out (Hugh's pick from the digits mock-ups, "could that work with analog as well?").
+- **Cut-out**, a switch under Liquid: the palette's background covers the screen and the liquid shows only through the clock. With hands, they're drawn wide (Bold or Fine), with the second hand and a dotted ring as windows too when they're on. With Digits or Stacked, through the numbers; the seconds dot glows in the tips colour.
+- With Parallax, the windows shift one way and the liquid behind them the other. No shadow under cut-out hands.
+
 ## 1.16.0 — 10 December 2026
 Digits, and a tidier Settings (Hugh's idea).
 - **Digits and Stacked**: under Clock, pick Hands, Digits (10:24 on one line) or Stacked (the hour over the minutes). The numbers are drawn like the hands, a soft edge that takes on the liquid's colours and a crisper core, and they ripple with it. Bold or Fine.

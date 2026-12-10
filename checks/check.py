@@ -102,6 +102,13 @@ with sync_playwright() as p:
     ok(sw('para') == 'true' and pg.evaluate("STYLE.para==='on'"), 'a switch turns its setting on')
     pg.click('[role=switch][data-k=para]'); pg.wait_for_timeout(200)
     ok(pg.evaluate("gl.getUniform(pr,uPara)===0&&gl.getUniform(pr,uLit)===1"), 'Deep works without Parallax')
+    pg.click('[role=switch][data-k=cut]'); pg.wait_for_timeout(1500)
+    ok(sw('cut') == 'true' and pg.evaluate("STYLE.cut==='on'&&gl.getUniform(pr,uCt)===1&&ck.style.mixBlendMode==='normal'"),
+       'Cut-out: a switch under Liquid; the clock canvas covers the liquid (no blending, no hand shadow)')
+    ok(pg.evaluate("(()=>{const w=ck.width,h=ck.height,g=cx.getImageData(0,0,w,h).data,at=(x,y)=>g[(y*w+x)*4+3];return at(4,4)===255&&at(w/2|0,h/2|0)<20})()"),
+       'Cut-out: the background is solid at the corner and open at the centre of the hands')
+    pg.click('[role=switch][data-k=cut]'); pg.wait_for_timeout(300)
+    ok(pg.evaluate("STYLE.cut==='off'&&gl.getUniform(pr,uCt)===0&&ck.style.mixBlendMode!=='normal'"), 'Cut-out off: blended over the liquid again')
     ok(pg.evaluate("!document.querySelector('[data-k=ink],[data-k=depth]')") and sw('hours') == 'true' and 'Spin on the hour' in pg.inner_text('[data-k=hours]'),
        'Settings: no Edges (Ink), no single Depth, Spin on the hour is a switch')
     audit(pg, 'Settings with Deep')
