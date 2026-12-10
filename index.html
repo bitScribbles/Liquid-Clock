@@ -201,6 +201,7 @@ button.row{width:100%;background:none;border-width:0 0 1px;text-align:left;curso
 <section aria-labelledby="hLiquid"><h3 id="hLiquid">Liquid</h3>
 <button class="row" role="switch" data-k="para" data-on="on" data-off="off"><span class="l">Parallax<small>The clock floats over the liquid as you tilt</small></span><span class="sw" aria-hidden="true"></span></button>
 <button class="row" role="switch" data-k="deep" data-on="on" data-off="off"><span class="l">Deep<small>The liquid becomes glossy paint that catches the light</small></span><span class="sw" aria-hidden="true"></span></button>
+<button class="row" role="switch" data-k="cut" data-on="on" data-off="off"><span class="l">Cut-out<small>The liquid shows only inside the clock</small></span><span class="sw" aria-hidden="true"></span></button>
 <p id="dnote" class="note"></p>
 </section>
 <section aria-labelledby="hMoments"><h3 id="hMoments">Moments</h3>
@@ -224,6 +225,7 @@ button.row{width:100%;background:none;border-width:0 0 1px;text-align:left;curso
 <li>Midnight is different. Through the last minute, all the colour is drawn, spiralling counterclockwise, into a small knot at the centre, leaving the clock bare. At 12:00 everything stops dead for a few seconds. Then the knot lets go and the colours spin slowly back out across the screen, in a new mix for the new day.</li>
 <li>Second hand, under Clock in Settings, adds a thin second hand in the palette's tips colour. It sweeps smoothly and leaves a faint wake in the liquid.</li>
 <li>Parallax, under Liquid in Settings, lifts the clock off the liquid. Tilt the phone and it shifts over it (the hands with their shadow). Deep, also under Liquid, turns the colours into a raised, glossy surface that catches the light as you tilt. On a computer, move the mouse instead.</li>
+<li>Cut-out, under Liquid in Settings, covers the liquid with the palette's background and lets it show only through the clock: wide hands (with the second hand and the dotted ring, if they're on) or the numbers themselves.</li>
 <li>Drag a finger across the liquid to stir it. The colours swirl after your finger, then slowly settle.</li>
 <li>Touch the centre of the clock to open Settings and About. Nothing else is a button.</li>
 </ul>
@@ -267,7 +269,8 @@ const bg=document.getElementById('bg'),gl=bg.getContext('webgl');
 const CALM=matchMedia('(prefers-reduced-motion: reduce)');
 const vs=`attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}`;
 const fs=`precision highp float;uniform vec2 r;uniform float t,ha,ma,sa,sec,P,pu,para,lit,hw;uniform vec2 tl;
-uniform float dg;uniform vec2 bx,dp;   // digits: the time's half-size, and where the seconds dot is (both in the shader's units)
+uniform float dg,ct;uniform vec2 bx,dp;   // ct: Cut-out (no shadow under the hands: they are windows)
+   // digits: the time's half-size, and where the seconds dot is (both in the shader's units)
 uniform float hsp,spw;          // on the hour: seconds from the hour (-60..60) and how strongly the liquid turns (0 = off; the fluid does it when it can)
 uniform sampler2D fmap;uniform float fon;   // Stir: where the fluid has moved the colours from (offsets, in screen fractions)
 uniform vec4 gth;uniform vec3 dsd;  // midnight: gather (1/knot radius, spiral, zoom-out); the day's mix (offset, swap)
@@ -290,7 +293,7 @@ void main(){vec2 u0=(gl_FragCoord.xy-.5*r)/min(r.x,r.y)*1.6;
  float dsc=seg(uv,sa,R*.98),wake=sec*exp(-dsc*9.);          // seconds: a faint wake follows the second hand
  vec2 so=u0-hp-vec2(.02,-.03)-tl*.05;                     // the hands' shadow on the liquid, offset by the tilt
  float ds=min(min(seg(so,ha,R*.62)-.008*hw,seg(so,ma,R*.95)),mix(9.,seg(so,sa,R*.98)+.012,sec));
- float shade=para*(1.-dg)*(1.-smoothstep(.004,.022+.03*hw,ds))*.28;
+ float shade=para*(1.-dg)*(1.-ct)*(1.-smoothstep(.004,.022+.03*hw,ds))*.28;
  uv=u0+tl*.1*para;
  float gcv=1.;
  if(gth.x>0.){                                          // midnight: all the colour is drawn into a knot at the centre, leaving
@@ -380,9 +383,8 @@ function applyPalette(){
  set('cBase',B);set('cW1',hex(p.c1));set('cW2',hex(p.c2));set('cAcc',hex(p.accent));set('cDeep',deep);
  set('cHi',hex(p.highlight));const wisp=p.wisp?hex(p.wisp):dark?mixc(H,hex(p.accent),.6):H;set('cPlum',wisp);set('cPlumD',p.wisp||dark?mixc(wisp,B,.35):H.map(x=>x*.64));
  set('cS1',hex(p.s1));set('cS2',hex(p.s2));set('cS3',hex(p.s3));
- PAL={hands:p.hands,core:toHex(core),sec:toHex(dark?mixc(hex(p.highlight),[1,1,1],.15):hex(p.highlight).map(x=>x*.85))};
- document.getElementById('clk').style.mixBlendMode=dark?'screen':'multiply';
- document.querySelector('meta[name=theme-color]')?.setAttribute('content',p.base);
+ PAL={base:p.base,dark,hands:p.hands,core:toHex(core),sec:toHex(dark?mixc(hex(p.highlight),[1,1,1],.15):hex(p.highlight).map(x=>x*.85))};
+  document.querySelector('meta[name=theme-color]')?.setAttribute('content',p.base);
  store.set('lc.palette',palId);if(custom)store.set('lc.custom',JSON.stringify(custom));
  renderUI();}
 
@@ -402,7 +404,7 @@ ps.addEventListener('click',e=>{const b=e.target.closest('.pc');if(!b)return;con
  palId=id;applyPalette();});
 cu.addEventListener('input',e=>{const k=e.target.dataset.k;if(!k)return;custom[k]=e.target.value;palId='custom';applyPalette();});
 
-const VERSION='1.16.0';
+const VERSION='1.17.0';
 document.getElementById('ver').textContent=VERSION;
 document.getElementById('mail').href='mailto:support@bitscribbles.com?subject='+encodeURIComponent('Liquid Clock '+VERSION);
 const hub=document.getElementById('hub'),tCol=document.getElementById('tCol'),tAbout=document.getElementById('tAbout');
@@ -418,7 +420,7 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&!document.getElementById('ob
 try{document.fonts.load('500 20px "Space Grotesk"');document.fonts.load('700 20px "Space Grotesk"')}catch(e){}   // the face and the digits draw on a canvas, so fetch the font up front
 applyPalette();
 // ---- style: the clock (hands, digits or stacked) and its options, parallax, deep, on the hour ----
-let STYLE={clock:'hands',hands:'bold',face:'plain',secs:'off',nums:'bold',dot:'on',hours:'spin',para:'off',deep:'off'};try{Object.assign(STYLE,JSON.parse(store.get('lc.style')||'{}'))}catch(e){}
+let STYLE={clock:'hands',hands:'bold',face:'plain',secs:'off',nums:'bold',dot:'on',cut:'off',hours:'spin',para:'off',deep:'off'};try{Object.assign(STYLE,JSON.parse(store.get('lc.style')||'{}'))}catch(e){}
 if(STYLE.hours!=='off')STYLE.hours='spin';     // 1.12's On and 1.13's Drop (the drops are gone in 1.15) become Spin
 if(STYLE.depth){STYLE.para=STYLE.depth==='off'?'off':'on';STYLE.deep=STYLE.depth==='deep'?'on':'off';}   // 1.14 and before: one Depth setting
 delete STYLE.depth;delete STYLE.ink;            // and Edges (Ink) is gone
@@ -427,9 +429,9 @@ const digital=()=>STYLE.clock!=='hands';
 const tilted=()=>STYLE.para==='on'||STYLE.deep==='on';
 const stEl=document.getElementById('st'),
       uPara=gl.getUniformLocation(pr,'para'),uLit=gl.getUniformLocation(pr,'lit'),uHw=gl.getUniformLocation(pr,'hw'),uSec=gl.getUniformLocation(pr,'sec'),uSa=gl.getUniformLocation(pr,'sa'),uTl=gl.getUniformLocation(pr,'tl'),
-      uDg=gl.getUniformLocation(pr,'dg'),uBx=gl.getUniformLocation(pr,'bx'),uDp=gl.getUniformLocation(pr,'dp');
+      uDg=gl.getUniformLocation(pr,'dg'),uCt=gl.getUniformLocation(pr,'ct'),uBx=gl.getUniformLocation(pr,'bx'),uDp=gl.getUniformLocation(pr,'dp');
 function applyStyle(){
- gl.uniform1f(uPara,STYLE.para==='on'?1:0);gl.uniform1f(uLit,STYLE.deep==='on'?1:0);gl.uniform1f(uHw,STYLE.hands==='fine'?0:1);gl.uniform1f(uSec,!digital()&&STYLE.secs==='on'?1:0);gl.uniform1f(uDg,digital()?1:0);
+ gl.uniform1f(uPara,STYLE.para==='on'?1:0);gl.uniform1f(uLit,STYLE.deep==='on'?1:0);gl.uniform1f(uHw,STYLE.hands==='fine'?0:1);gl.uniform1f(uSec,!digital()&&STYLE.secs==='on'?1:0);gl.uniform1f(uDg,digital()?1:0);gl.uniform1f(uCt,STYLE.cut==='on'?1:0);
  if(tilted())listenTilt();depthNote();
  stEl.querySelectorAll('.seg').forEach(g=>g.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',STYLE[g.dataset.k]===b.dataset.v)));
  stEl.querySelectorAll('[role=switch]').forEach(b=>b.setAttribute('aria-checked',STYLE[b.dataset.k]===b.dataset.on));
@@ -737,9 +739,13 @@ function drawFace(R){                               // optional: a dotted minute
 
 function drawClock(S,t){
  const w=W*D,h=H*D,R=Math.min(w,h)*.42,mo=.11+.1*S.pu,fine=STYLE.hands==='fine';
- cx.clearRect(0,0,w,h);cx.save();
+ const cut=STYLE.cut==='on',blend=cut?'normal':PAL.dark?'screen':'multiply';if(ck.style.mixBlendMode!==blend)ck.style.mixBlendMode=blend;
+ cx.clearRect(0,0,w,h);
+ if(cut){cx.fillStyle=PAL.base;cx.fillRect(0,0,w,h);}       // Cut-out: the palette's background covers the liquid...
+ cx.save();
  const pm=STYLE.para!=='on'?0:Math.min(w,h)*.034/1.6;cx.translate(w/2+tilt[0]*pm,h/2-tilt[1]*pm);
- if(digital()){drawDigits(R,mo,t);cx.filter='none';cx.globalAlpha=1;cx.restore();return;}
+ if(digital()){drawDigits(R,mo,t,cut);cx.filter='none';cx.globalAlpha=1;cx.restore();return;}
+ if(cut){cutHands(S,R,mo,t);cx.restore();return;}
  if(STYLE.face==='marks')drawFace(R);
  cx.fillStyle=cx.strokeStyle=PAL.hands;
  // soft outer pass: blurred edges pick up the liquid's colours (multiply blend)
@@ -752,6 +758,17 @@ function drawClock(S,t){
  else{hand(S.ha,R*.6,R*.06,R*.08,0,mo,t);hand(S.ma,R*.93,R*.04,R*.1,3,mo,t);cx.beginPath();cx.arc(0,0,R*.05,0,7);cx.fill();}
  if(STYLE.secs==='on')secondHand(S.sa,R,mo,t,fine);
  cx.filter='none';cx.restore();}
+
+// ...and the clock is cut out of it, so the liquid shows only through wide hands (and the dotted ring and second hand)
+function cutHands(S,R,mo,t){
+ cx.globalCompositeOperation='destination-out';cx.fillStyle=cx.strokeStyle='#000';cx.filter=`blur(${R*.004}px)`;
+ const fine=STYLE.hands==='fine';
+ hand(S.ha,R*.62,R*(fine?.13:.2),R*.12,0,mo,t);hand(S.ma,R*.95,R*(fine?.09:.14),R*.14,3,mo,t);
+ cx.beginPath();cx.arc(0,0,R*(fine?.09:.13),0,7);cx.fill();
+ if(STYLE.secs==='on'){hand(S.sa,R*.98,R*.035,R*.2,6,mo*.6,t);cx.save();cx.rotate(S.sa);cx.beginPath();cx.arc(0,R*.16,R*.04,0,7);cx.fill();cx.restore();}
+ if(STYLE.face==='marks')for(let i=0;i<60;i++){const a=i*Math.PI/30,r=i%15===0?R*.06:i%5===0?R*.04:R*.018;
+  cx.beginPath();cx.arc(Math.sin(a)*R*1.05,-Math.cos(a)*R*1.05,r,0,7);cx.fill();}
+ cx.globalCompositeOperation='source-over';cx.filter='none';}
 
 function secondHand(a,R,mo,t,fine){                 // a thin sweep in the palette's highlight colour, with a counterweight
  cx.fillStyle=cx.strokeStyle=PAL.sec;
@@ -787,7 +804,7 @@ function roundPt(x0,y0,x1,y1,r,u){const a=u*2*Math.PI,dx=Math.sin(a),dy=-Math.co
  return[dx*lo,cy+dy*lo];}
 function dotPath(R){const b=NUM.box,p=R*.16,x0=b[0]-p,y0=b[1]-p,x1=b[2]+p,y1=b[3]+p;return[x0,y0,x1,y1,Math.min((y1-y0)/2,R*.3)];}
 function dotAt(d,R){return roundPt(...dotPath(R),(d.getSeconds()+d.getMilliseconds()/1000)/60);}
-function drawDigits(R,mo,t){const d=new Date(Date.now()+off);numMask(d,R);
+function drawDigits(R,mo,t,cut){const d=new Date(Date.now()+off);numMask(d,R);
  const m=NUM.mask,rp=NUM.rip,tn=NUM.tint,amp=R*.1*mo;
  // ripple: shift thin rows of the numerals sideways, in two waves, as the hands' edges ripple
  if(rp.width!==m.width||rp.height!==m.height){rp.width=tn.width=m.width;rp.height=tn.height=m.height;}
@@ -797,10 +814,11 @@ function drawDigits(R,mo,t){const d=new Date(Date.now()+off);numMask(d,R);
  const pass=(col,blur,alpha)=>{g.globalCompositeOperation='copy';g.drawImage(rp,0,0);g.globalCompositeOperation='source-in';g.fillStyle=col;g.fillRect(0,0,tn.width,tn.height);
   cx.filter=`blur(${blur}px)`;cx.globalAlpha=alpha;cx.drawImage(tn,x0,y0);};
  const fine=STYLE.nums==='fine';
- pass(PAL.hands,R*(fine?.012:.02),fine?.55:.7);   // soft outer pass: picks up the liquid's colours
- pass(PAL.core,R*.003,.9);                         // crisper core
+ if(cut){cx.globalCompositeOperation='destination-out';cx.filter=`blur(${R*.004}px)`;cx.drawImage(rp,x0,y0);cx.globalCompositeOperation='source-over';}  // Cut-out: windows onto the liquid
+ else{pass(PAL.hands,R*(fine?.012:.02),fine?.55:.7);   // soft outer pass: picks up the liquid's colours
+  pass(PAL.core,R*.003,.9);}                        // crisper core
  if(STYLE.dot==='on'){                              // the seconds: a dot gliding round the time, with a faint wake
-  const P=dotPath(R),u=(d.getSeconds()+d.getMilliseconds()/1000)/60;cx.fillStyle=PAL.core;cx.filter='none';
+  const P=dotPath(R),u=(d.getSeconds()+d.getMilliseconds()/1000)/60;cx.fillStyle=cut?PAL.sec:PAL.core;cx.filter='none';
   cx.filter=`none`;for(let k=28;k>=1;k--){const q=roundPt(...P,u-k*.0025);cx.globalAlpha=.22*(1-k/29);cx.beginPath();cx.arc(q[0],q[1],R*.03*(1-k/45),0,7);cx.fill();}
   const q=roundPt(...P,u);
   cx.filter=`blur(${R*.01}px)`;cx.globalAlpha=.6;cx.beginPath();cx.arc(q[0],q[1],R*.065,0,7);cx.fill();
