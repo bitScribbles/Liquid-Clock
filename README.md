@@ -1,12 +1,12 @@
 # Liquid Clock
 
-A liquid analog clock by bitScribbles: two hands over a living background, with a surge every minute, a spin on the hour and a gathering at midnight. Drag a finger to stir it.
+A liquid analog clock by bitScribbles: two hands (or the time in digits) over a living background, with a surge every minute, a spin on the hour and a gathering at midnight. Drag a finger to stir it.
 
 Live at https://liquidclock.bitscribbles.com
 
 ## How it's built
 Plain files, no build step, served as they are from `main` by a Cloudflare Worker:
-- `index.html` — everything: WebGL for the liquid, a 2D canvas for the hands and face, the settings panel and About.
+- `index.html` — everything: WebGL for the liquid, a 2D canvas for the hands, face and digits, the settings panel and About.
 - `sw.js` — the service worker that lets the clock open offline. Bump `CACHE` with each release.
 - `manifest.json` and the icons (`icon-192.png`, `icon-512.png`, `maskable-512.png`, `apple-touch-icon.png`, `favicon.png`), made by `design/make-icons.py` from `design/liquid-icon.svg`.
 - `fonts/` — the brand fonts, self-hosted (SIL Open Font License, see `fonts/OFL.txt`).

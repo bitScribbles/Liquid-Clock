@@ -65,8 +65,20 @@ with sync_playwright() as p:
       for(const id of Object.keys(PRESETS)){palId=id;applyPalette();const r=document.querySelector('.pc.on i').getBoundingClientRect();
         if(r.left-5<b.left-.5||r.right+5>b.right+.5)out.push(id)}palId='marquis';applyPalette();return out})()""")
     ok(not clip, f'Settings: the selected ring is never clipped {clip or ""}')
-    ok(pg.evaluate("[...document.querySelectorAll('#st h3')].map(h=>h.textContent).join()") == 'Clock,Liquid,Moments' and pg.text_content('#tCol') == 'Settings',
-       'Settings: grouped as Colours, Clock, Liquid, Moments')
+    ok(pg.evaluate("[...document.querySelectorAll('#st h3')].map(h=>h.textContent).join()") == 'Clock,Colours,Liquid,Moments' and pg.text_content('#tCol') == 'Settings',
+       'Settings: grouped as Clock, Colours, Liquid, Moments')
+    # Clock: three tiles; only the chosen clock's options show
+    tiles = lambda: pg.evaluate("[...document.querySelectorAll('.tile')].map(b=>b.lastChild.textContent+':'+b.getAttribute('aria-pressed')).join()")
+    shown = lambda: pg.evaluate("[...document.querySelectorAll('#st .opts')].filter(o=>!o.hidden).map(o=>o.id).join()")
+    ok(tiles() == 'Hands:true,Digits:false,Stacked:false' and shown() == 'oHands', 'Clock: Hands by default, with its own options')
+    pg.click('.tile[data-v=stacked]'); pg.wait_for_timeout(200)
+    ok(tiles() == 'Hands:false,Digits:false,Stacked:true' and shown() == 'oDigits' and pg.evaluate("STYLE.clock==='stacked'&&gl.getUniform(pr,uDg)===1"),
+       'Clock: a tile picks Stacked and shows the digits\' options')
+    clipT = pg.evaluate("""(()=>{const b=document.getElementById('pbody').getBoundingClientRect(),out=[];
+      document.querySelectorAll('.tile i').forEach(i=>{const r=i.getBoundingClientRect();if(r.left-5<b.left-.5||r.right+5>b.right+.5)out.push(i.parentNode.dataset.v)});return out})()""")
+    ok(not clipT, f'Settings: the chosen tile\'s ring is never clipped {clipT or ""}')
+    audit(pg, 'Settings with digits')
+    pg.click('.tile[data-v=hands]'); pg.wait_for_timeout(200)
     pg.click('#tAbout'); pg.wait_for_timeout(300); audit(pg, 'About')
     ok('final duel' in pg.inner_text('#vAbout') and 'final act' not in pg.inner_text('#vAbout'), 'About tells the origin right')
     ok(pg.inner_text('#ver') == pg.evaluate("VERSION"), 'About shows the version')
@@ -83,12 +95,15 @@ with sync_playwright() as p:
     ok(pg.evaluate("palId==='seine'&&STYLE.hands==='fine'&&STYLE.face==='marks'&&STYLE.secs==='on'&&STYLE.para==='off'&&STYLE.deep==='on'"), 'palette and style (Second hand, Parallax and Deep too) survive a reload')
     ok(pg.evaluate("(()=>{off=new Date(2026,0,1,10,8,45).getTime()-Date.now();const s=state();return Math.abs(s.sa-1.5*Math.PI)<.01&&gl.getUniform(pr,uSec)===1})()"), 'Seconds: the second hand points at 9 at 45 s')
     pg.click('#hub', force=True); pg.wait_for_timeout(500)
-    seg = lambda k: pg.evaluate(f"[...document.querySelectorAll('.seg[data-k={k}] button')].map(b=>b.textContent+':'+b.getAttribute('aria-pressed')).join()")
-    ok(seg('secs') == 'Off:false,On:true' and seg('para') == 'Off:true,On:false' and seg('deep') == 'Off:false,On:true',
-       'Settings offer Second hand, Parallax and Deep, each Off or On')
+    sw = lambda k: pg.evaluate(f"document.querySelector('[role=switch][data-k={k}]').getAttribute('aria-checked')")
+    ok(sw('secs') == 'true' and sw('para') == 'false' and sw('deep') == 'true' and sw('face') == 'true',
+       'Settings offer Second hand, Face markings, Parallax and Deep as switches')
+    pg.click('[role=switch][data-k=para]'); pg.wait_for_timeout(200)
+    ok(sw('para') == 'true' and pg.evaluate("STYLE.para==='on'"), 'a switch turns its setting on')
+    pg.click('[role=switch][data-k=para]'); pg.wait_for_timeout(200)
     ok(pg.evaluate("gl.getUniform(pr,uPara)===0&&gl.getUniform(pr,uLit)===1"), 'Deep works without Parallax')
-    ok(pg.evaluate("!document.querySelector('.seg[data-k=ink],.seg[data-k=depth]')") and seg('hours') == 'Spin:true,Off:false',
-       'Settings: no Edges (Ink), no single Depth, On the hour is Spin or Off')
+    ok(pg.evaluate("!document.querySelector('[data-k=ink],[data-k=depth]')") and sw('hours') == 'true' and 'Spin on the hour' in pg.inner_text('[data-k=hours]'),
+       'Settings: no Edges (Ink), no single Depth, Spin on the hour is a switch')
     audit(pg, 'Settings with Deep')
     pg.keyboard.press('Escape'); pg.wait_for_timeout(400)
     pg.screenshot(path=S + "/seine-styled.png")
@@ -115,6 +130,21 @@ with sync_playwright() as p:
     ok(op.evaluate("STYLE.para==='on'&&STYLE.deep==='on'&&STYLE.hours==='spin'&&!('ink' in STYLE)&&!('depth' in STYLE)"),
        'old settings carry over: Depth Deep becomes Parallax and Deep, Drop becomes Spin, Ink is dropped')
     oc.close()
+
+    # digits: the time drawn as numbers, the seconds as a dot round it, saved with the rest
+    dg = page(viewport={"width": 390, "height": 664}, device_scale_factor=2)
+    dg.goto(URL); dg.wait_for_timeout(800)
+    ok(dg.evaluate("STYLE.clock==='hands'"), 'digits: an older saved style (no clock) stays on Hands')
+    dg.evaluate("STYLE.clock='digits';applyStyle()"); dg.reload(); dg.wait_for_timeout(1200)
+    ok(dg.evaluate("STYLE.clock==='digits'&&STYLE.dot==='on'&&gl.getUniform(pr,uSec)===0"), 'digits: survives a reload, Seconds on by default, no second-hand wake')
+    ln = dg.evaluate("[13,9].map(h=>numLines(new Date(2026,0,1,h,5)).join('|'))")
+    ok(ln in (['1:05', '9:05'], ['13:05', '09:05']), f'digits: 12 or 24 hours, minutes always two figures {ln}')
+    ok(dg.evaluate("STYLE.clock='stacked';const l=numLines(new Date(2026,0,1,9,5));STYLE.clock='digits';l.length===2&&l[1]==='05'&&l[0].length===2"), 'stacked: the hour over the minutes')
+    pos = dg.evaluate("""[0,15,30,45].map(s=>{const R=200;numMask(new Date(2026,0,1,10,24),R);const P=dotPath(R),q=roundPt(...P,s/60);return [Math.round(q[0]),Math.round(q[1]-(P[1]+P[3])/2)]})""")
+    ok(pos[0][0] == 0 and pos[0][1] < 0 and pos[1][0] > 0 and pos[1][1] == 0 and pos[2][0] == 0 and pos[2][1] > 0 and pos[3][0] < 0 and pos[3][1] == 0,
+       f'digits: the dot is at the top at 0 s, right at 15, bottom at 30, left at 45 {pos}')
+    dg.wait_for_timeout(2500); dg.screenshot(path=S + "/digits.png")
+    dg.context.close()
 
     # midnight: the colours gather into a knot, stop dead at 12:00, then spin back out in the new day's mix
     M = "(()=>{const d=new Date();d.setHours(24,0,0,0);return d.getTime()})()"
