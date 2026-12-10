@@ -75,6 +75,10 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:
 .tile i{display:grid;place-items:center;aspect-ratio:1;max-height:96px;width:100%;margin:0 auto 6px;border-radius:14px;background:rgba(250,250,249,.06);
  box-shadow:inset 0 0 0 1px var(--rule);outline:2px solid transparent;outline-offset:3px}
 .tile svg{width:62%;height:62%;overflow:visible}
+.tile i{position:relative}
+.tile .tn{font:700 min(calc(19*var(--t)),22px)/1 var(--ui);letter-spacing:-.01em;color:currentColor}
+.tile .tn.st{font-size:min(calc(21*var(--t)),24px);line-height:.95;text-align:center}
+.tile .td{position:absolute;width:6px;height:6px;border-radius:50%;background:var(--teal)}
 .tile[aria-pressed=true]{color:var(--paper);font-weight:600}
 .tile[aria-pressed=true] i{outline-color:var(--teal);background:rgba(22,179,163,.12)}
 .opts[hidden]{display:none}
@@ -193,7 +197,7 @@ button.row{width:100%;background:none;border-width:0 0 1px;text-align:left;curso
 <button id="pd">Done</button></h2>
 <div id="pbody"><div id="vCol"><div id="st">
 <section aria-labelledby="hClock"><h3 id="hClock">Clock</h3>
-<div class="tiles" role="group" aria-labelledby="hClock"><button class="tile" data-v="hands"><i aria-hidden="true"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-linecap="round"><circle cx="20" cy="20" r="17" stroke-width="1.6" stroke-dasharray=".1 3.45"/><path d="M20 20 13 13M20 20 27 9" stroke-width="2.6"/></svg></i>Hands</button><button class="tile" data-v="digits"><i aria-hidden="true"><svg viewBox="0 0 40 40"><text x="20" y="25" text-anchor="middle" font-family="Space Grotesk,sans-serif" font-weight="700" font-size="14" fill="currentColor">10:24</text><circle cx="37" cy="20" r="2" fill="#16B3A3"/></svg></i>Digits</button><button class="tile" data-v="stacked"><i aria-hidden="true"><svg viewBox="0 0 40 40"><text x="20" y="18" text-anchor="middle" font-family="Space Grotesk,sans-serif" font-weight="700" font-size="15" fill="currentColor">10</text><text x="20" y="34" text-anchor="middle" font-family="Space Grotesk,sans-serif" font-weight="700" font-size="15" fill="currentColor">24</text><circle cx="34" cy="3" r="2" fill="#16B3A3"/></svg></i>Stacked</button></div>
+<div class="tiles" role="group" aria-labelledby="hClock"><button class="tile" data-v="hands"><i aria-hidden="true"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-linecap="round"><circle cx="20" cy="20" r="17" stroke-width="1.6" stroke-dasharray=".1 3.45"/><path d="M20 20 13 13M20 20 27 9" stroke-width="2.6"/></svg></i>Hands</button><button class="tile" data-v="digits"><i aria-hidden="true"><span class="tn">10:24</span><span class="td" style="right:12%;top:22%"></span></i>Digits</button><button class="tile" data-v="stacked"><i aria-hidden="true"><span class="tn st">10<br>24</span><span class="td" style="right:20%;top:14%"></span></i>Stacked</button></div>
 <div class="opts" id="oHands"><div class="seg" data-k="hands"><span>Hands</span><div><button data-v="bold">Bold</button><button data-v="fine">Fine</button></div></div><button class="row" role="switch" data-k="secs" data-on="on" data-off="off"><span class="l">Second hand</span><span class="sw" aria-hidden="true"></span></button><button class="row" role="switch" data-k="face" data-on="marks" data-off="plain"><span class="l">Face markings</span><span class="sw" aria-hidden="true"></span></button></div>
 <div class="opts" id="oDigits" hidden><div class="seg" data-k="nums"><span>Numbers</span><div><button data-v="bold">Bold</button><button data-v="fine">Fine</button></div></div><button class="row" role="switch" data-k="dot" data-on="on" data-off="off"><span class="l">Seconds<small>A dot that travels round the time</small></span><span class="sw" aria-hidden="true"></span></button></div>
 </section>
@@ -219,7 +223,7 @@ button.row{width:100%;background:none;border-width:0 0 1px;text-align:left;curso
 <h3>How it moves</h3>
 <ul>
 <li>The liquid churns hardest around the hands, most of all at their tips.</li>
-<li>Prefer numbers? Under Clock in Settings, choose Digits or Stacked (the hour over the minutes). The seconds become a dot that travels round the time once a minute, and the liquid follows it. The clock uses 12 or 24 hours, as your phone's region does.</li>
+<li>Prefer numbers? Under Clock in Settings, choose Digits or Stacked (the hour over the minutes). When a figure changes it flips over, like a split-flap clock. The seconds become a dot that travels round the time once a minute, and the liquid follows it. The clock uses 12 or 24 hours, as your phone's region does.</li>
 <li>In the last ten seconds of every minute it builds, peaks as the minute turns, then settles.</li>
 <li>Through the minute before each hour, the liquid starts turning counterclockwise around the hands, small at the centre at first, then growing out to the minute ring. Through the minute after, it unwinds clockwise from the edge back to the centre. You can turn it off with On the hour, under Moments in Settings.</li>
 <li>Midnight is different. Through the last minute, all the colour is drawn, spiralling counterclockwise, into a small knot at the centre, leaving the clock bare. At 12:00 everything stops dead for a few seconds. Then the knot lets go and the colours spin slowly back out across the screen, in a new mix for the new day.</li>
@@ -404,7 +408,7 @@ ps.addEventListener('click',e=>{const b=e.target.closest('.pc');if(!b)return;con
  palId=id;applyPalette();});
 cu.addEventListener('input',e=>{const k=e.target.dataset.k;if(!k)return;custom[k]=e.target.value;palId='custom';applyPalette();});
 
-const VERSION='1.17.0';
+const VERSION='1.18.0';
 document.getElementById('ver').textContent=VERSION;
 document.getElementById('mail').href='mailto:support@bitscribbles.com?subject='+encodeURIComponent('Liquid Clock '+VERSION);
 const hub=document.getElementById('hub'),tCol=document.getElementById('tCol'),tAbout=document.getElementById('tAbout');
@@ -784,18 +788,36 @@ const H24=(()=>{try{const c=new Intl.DateTimeFormat(undefined,{hour:'numeric'}).
 const NUM={key:'',mask:document.createElement('canvas'),rip:document.createElement('canvas'),tint:document.createElement('canvas'),box:[0,0,0,0]};
 function numLines(d){let h=d.getHours();if(!H24)h=h%12||12;const hh=String(h),mm=String(d.getMinutes()).padStart(2,'0');
  return STYLE.clock==='stacked'?[hh.padStart(2,'0'),mm]:[(H24?hh.padStart(2,'0'):hh)+':'+mm];}
-// lay the numerals out once per minute (or size, weight or font change) on a small mask; box is the time's extent from the centre
-function numMask(d,R){const L=numLines(d),wt=STYLE.nums==='fine'?500:700,st=STYLE.clock==='stacked',key=L.join('|')+wt+R+document.fonts.status;
- if(key===NUM.key)return;NUM.key=key;const m=NUM.mask,o=m.getContext('2d'),mg=Math.ceil(R*.1);
+// lay the numerals out on a small mask (again only when something changes); box is the time's extent from the centre.
+// When a figure changes it flips like a split-flap clock: the old top half folds down over the new one, then the new
+// bottom half folds down over the old (FLIP ms; not with reduce motion).
+const FLIP=600;
+function numMask(d,R){const L=numLines(d),wt=STYLE.nums==='fine'?500:700,st=STYLE.clock==='stacked',lk=[wt,R,st,document.fonts.status].join(),now=performance.now();
+ if(NUM.cur?.join()!==L.join()){NUM.from=NUM.cur&&NUM.lk===lk&&!CALM.matches?NUM.cur:null;NUM.flipAt=now;NUM.cur=L;}
+ NUM.lk=lk;let p=NUM.from?(now-NUM.flipAt)/FLIP:1;if(p>=1){p=1;NUM.from=null;}
+ const key=lk+L.join('|')+(NUM.from?p:'');if(key===NUM.key)return;NUM.key=key;
+ const m=NUM.mask,o=m.getContext('2d'),mg=Math.ceil(R*.1);
  let fs=R*(st?.92:.78);const font=f=>`${wt} ${f}px "Space Grotesk",-apple-system,system-ui,sans-serif`;o.font=font(fs);
  if(!st){const tw=o.measureText(L[0]).width;if(tw>R*1.7)fs*=R*1.7/tw;}
  o.font=font(fs);const tw=Math.max(...L.map(l=>o.measureText(l).width));
  const top=st?-fs*.78:-fs*.36,bot=st?fs*.72:fs*.36;
  m.width=Math.ceil(tw+2*mg);m.height=Math.ceil(bot-top+2*mg);
- o.font=font(fs);o.textAlign='center';o.textBaseline='alphabetic';o.fillStyle='#000';
- const cx0=m.width/2,cy0=mg-top;
- if(st){o.fillText(L[0],cx0,cy0-fs*.05);o.fillText(L[1],cx0,cy0+fs*.72);}else o.fillText(L[0],cx0,cy0+fs*.36);
+ o.font=font(fs);o.textAlign='left';o.textBaseline='alphabetic';o.fillStyle='#000';
+ const cx0=m.width/2,cy0=mg-top,ys=st?[cy0-fs*.05,cy0+fs*.72]:[cy0+fs*.36];
+ L.forEach((nw,i)=>{const old=NUM.from?NUM.from[i]:nw,y=ys[i],x0=cx0-o.measureText(nw).width/2;
+  if(old===nw){o.fillText(nw,x0,y);return;}
+  if(old.length!==nw.length){const wo=o.measureText(old).width,wn=o.measureText(nw).width,xl=cx0-Math.max(wo,wn)/2;
+   flipUnit(o,old,nw,xl,y,Math.max(wo,wn),fs,p,cx0-wo/2,x0);return;}
+  for(let j=0;j<nw.length;j++){const x=x0+o.measureText(nw.slice(0,j)).width,w=o.measureText(nw[j]).width;
+   if(old[j]===nw[j])o.fillText(nw[j],x,y);else flipUnit(o,old[j],nw[j],x,y,w,fs,p);}});
  NUM.box=[-tw/2,top,tw/2,bot];NUM.mg=mg;NUM.cy=cy0;}
+function flipUnit(o,a,b,x,y,w,fs,p,xa=x,xb=x){const ym=y-fs*.355,y0=y-fs*.76,y1=y+fs*.05,X=x-fs*.03,Wd=w+fs*.06;  // the figures' cap height only, so stacked lines don't touch
+ const part=(t,top)=>{o.save();o.beginPath();o.rect(X,top?y0:ym,Wd,top?ym-y0:y1-ym);o.clip();o.fillText(t,t===a?xa:xb,y);o.restore();};
+ const flap=(t,top,k)=>{o.save();o.translate(0,ym);o.scale(1,Math.max(k,.001));o.translate(0,-ym);
+  o.clearRect(X,top?y0:ym,Wd,top?ym-y0:y1-ym);part(t,top);o.restore();};
+ part(b,true);part(a,false);                                    // behind: the new top, the old bottom
+ if(p<.5)flap(a,true,Math.cos(p*Math.PI));                      // the old top folds down to the middle...
+ else flap(b,false,-Math.cos(p*Math.PI));}                      // ...then the new bottom folds down over the old
 // where the hand of a clock would point at a fraction u of the minute, on the edge of a rounded rectangle round the
 // time: 15 s is straight right, 30 s straight down, as on a dial (found by halving along the ray)
 function roundPt(x0,y0,x1,y1,r,u){const a=u*2*Math.PI,dx=Math.sin(a),dy=-Math.cos(a),hx=(x1-x0)/2-r,hy=(y1-y0)/2-r,cy=(y0+y1)/2;
@@ -818,11 +840,12 @@ function drawDigits(R,mo,t,cut){const d=new Date(Date.now()+off);numMask(d,R);
  else{pass(PAL.hands,R*(fine?.012:.02),fine?.55:.7);   // soft outer pass: picks up the liquid's colours
   pass(PAL.core,R*.003,.9);}                        // crisper core
  if(STYLE.dot==='on'){                              // the seconds: a dot gliding round the time, with a faint wake
-  const P=dotPath(R),u=(d.getSeconds()+d.getMilliseconds()/1000)/60;cx.fillStyle=cut?PAL.sec:PAL.core;cx.filter='none';
+  const P=dotPath(R),u=(d.getSeconds()+d.getMilliseconds()/1000)/60;cx.fillStyle=cut?'#000':PAL.core;cx.filter='none';
+  if(cut)cx.globalCompositeOperation='destination-out';   // Cut-out: the dot is a window onto the liquid too
   cx.filter=`none`;for(let k=28;k>=1;k--){const q=roundPt(...P,u-k*.0025);cx.globalAlpha=.22*(1-k/29);cx.beginPath();cx.arc(q[0],q[1],R*.03*(1-k/45),0,7);cx.fill();}
   const q=roundPt(...P,u);
   cx.filter=`blur(${R*.01}px)`;cx.globalAlpha=.6;cx.beginPath();cx.arc(q[0],q[1],R*.065,0,7);cx.fill();
-  cx.filter=`blur(${R*.002}px)`;cx.globalAlpha=1;cx.beginPath();cx.arc(q[0],q[1],R*.042,0,7);cx.fill();}}
+  cx.filter=`blur(${R*.002}px)`;cx.globalAlpha=1;cx.beginPath();cx.arc(q[0],q[1],R*.042,0,7);cx.fill();cx.globalCompositeOperation='source-over';}}
 // the time's extent and the dot, in the liquid shader's units (it churns round the time and lights up at the dot)
 function digitUniforms(){const w=W*D,h=H*D,R=Math.min(w,h)*.42,k=1.6/Math.min(w,h),d=new Date(Date.now()+off);numMask(d,R);
  const b=NUM.box;gl.uniform2f(uBx,(b[2]-b[0])/2*k,(b[3]-b[1])/2*k);

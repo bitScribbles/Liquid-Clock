@@ -2,6 +2,12 @@
 
 One entry per version. The version is `VERSION` in `index.html`; it shows in About and in the feedback email's subject.
 
+## 1.18.0 — 10 December 2026
+From Hugh's first look on his iPhone.
+- **Digits and Stacked flip** when a figure changes, like a split-flap clock: the old top half folds down, then the new bottom half folds over the old (0.6 s; only the figures that change). Not with reduce motion.
+- **Cut-out: the seconds dot is a window too**, showing the liquid like the numbers (was a solid dot in the tips colour).
+- The Digits tile's dot no longer sits on the numbers; the tiles' numbers are now upright Space Grotesk text (they were slanted on iPhone).
+
 ## 1.17.0 — 10 December 2026
 Cut-out (Hugh's pick from the digits mock-ups, "could that work with analog as well?").
 - **Cut-out**, a switch under Liquid: the palette's background covers the screen and the liquid shows only through the clock. With hands, they're drawn wide (Bold or Fine), with the second hand and a dotted ring as windows too when they're on. With Digits or Stacked, through the numbers; the seconds dot glows in the tips colour.
