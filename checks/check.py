@@ -150,6 +150,10 @@ with sync_playwright() as p:
     pos = dg.evaluate("""[0,15,30,45].map(s=>{const R=200;numMask(new Date(2026,0,1,10,24),R);const P=dotPath(R),q=roundPt(...P,s/60);return [Math.round(q[0]),Math.round(q[1]-(P[1]+P[3])/2)]})""")
     ok(pos[0][0] == 0 and pos[0][1] < 0 and pos[1][0] > 0 and pos[1][1] == 0 and pos[2][0] == 0 and pos[2][1] > 0 and pos[3][0] < 0 and pos[3][1] == 0,
        f'digits: the dot is at the top at 0 s, right at 15, bottom at 30, left at 45 {pos}')
+    fl = dg.evaluate("""(()=>{const R=200,real=numLines;NUM.cur=null;NUM.key='';window.numLines=()=>['10:29'];numMask(new Date(),R);
+      window.numLines=()=>['10:30'];numMask(new Date(),R);const on=!!NUM.from&&NUM.from[0]==='10:29';
+      NUM.flipAt-=FLIP+1;numMask(new Date(),R);window.numLines=real;return on&&!NUM.from})()""")
+    ok(fl, 'digits: a change flips (from the old time), then settles')
     dg.wait_for_timeout(2500); dg.screenshot(path=S + "/digits.png")
     dg.context.close()
 
