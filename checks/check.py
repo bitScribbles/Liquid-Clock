@@ -79,7 +79,16 @@ with sync_playwright() as p:
     ok(not clipT, f'Settings: the chosen tile\'s ring is never clipped {clipT or ""}')
     audit(pg, 'Settings with digits')
     pg.click('.tile[data-v=hands]'); pg.wait_for_timeout(200)
+    ok(pg.evaluate("hub.classList.contains('new')&&tAbout.classList.contains('new')&&/updated/.test(hub.getAttribute('aria-label'))"),
+       "what's new: after an update, a dot at the centre and on the About tab")
     pg.click('#tAbout'); pg.wait_for_timeout(300); audit(pg, 'About')
+    ok(pg.evaluate("!hub.classList.contains('new')&&!tAbout.classList.contains('new')&&localStorage.getItem('lc.seen')===WHATS_NEW[0].v"),
+       "what's new: opening About clears both dots and remembers it")
+    ok(pg.evaluate("document.querySelector('#wn .v').textContent==='Version '+WHATS_NEW[0].v&&document.getElementById('wnOlder').hidden"), "what's new: the latest entry first, earlier ones folded away")
+    pg.click('#wnMore'); pg.wait_for_timeout(200)
+    ok(pg.evaluate("!document.getElementById('wnOlder').hidden&&document.getElementById('wnMore').getAttribute('aria-expanded')==='true'&&document.querySelectorAll('#wn .wv').length===WHATS_NEW.length"),
+       "what's new: Earlier updates opens the rest")
+    audit(pg, "About with What's new open")
     ok('final duel' in pg.inner_text('#vAbout') and 'final act' not in pg.inner_text('#vAbout'), 'About tells the origin right')
     ok(pg.inner_text('#ver') == pg.evaluate("VERSION"), 'About shows the version')
     ok(pg.evaluate("[...document.querySelectorAll('#vAbout a')].some(a=>a.href==='https://github.com/amandaghassaei/gpu-io')")
@@ -257,6 +266,7 @@ with sync_playwright() as p:
     shown = lambda w: w.evaluate("document.getElementById('ob').classList.contains('open')")
     w = iphone()
     ok(shown(w) and w.is_visible('#ob1') and not w.is_visible('#ob2'), 'welcome: opens on the first visit, at screen 1')
+    ok(w.evaluate("!hub.classList.contains('new')&&localStorage.getItem('lc.seen')===WHATS_NEW[0].v"), "what's new: new people (the welcome) see no update dot")
     ok(w.evaluate("document.activeElement.id") == 'obT1' and 'Touch the centre' in w.inner_text('#ob1'), 'welcome: focus on its title; says to touch the centre for settings')
     w.screenshot(path=S + "/welcome-1.png"); audit(w, 'Welcome 1', 'ob')
     w.click('#obNext'); w.wait_for_timeout(300)

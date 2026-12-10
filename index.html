@@ -27,6 +27,11 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:
  border:0;border-radius:50%;padding:0;background:transparent;cursor:pointer;z-index:2;
  -webkit-tap-highlight-color:transparent;touch-action:none}
 #hub:focus-visible{outline:2px solid #16B3A3;outline-offset:6px}
+/* after an update: a small teal dot breathes at the centre (where you touch) until About has been opened */
+#hub::after{content:"";position:absolute;left:50%;top:50%;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;background:#16B3A3;
+ box-shadow:0 0 0 2px rgba(250,250,249,.55);opacity:0;transition:opacity .4s;pointer-events:none}
+#hub.new::after{opacity:1;animation:wnBreathe 4s ease-in-out infinite}
+@keyframes wnBreathe{0%,100%{transform:scale(1);opacity:.95}50%{transform:scale(1.35);opacity:.55}}
 /* ---- settings panel: bitScribbles brand, dark only ---- */
 @font-face{font-family:'Space Grotesk';font-weight:500;font-display:swap;src:url(fonts/space-grotesk-latin-500-normal.woff2) format('woff2')}
 @font-face{font-family:'Space Grotesk';font-weight:700;font-display:swap;src:url(fonts/space-grotesk-latin-700-normal.woff2) format('woff2')}
@@ -109,6 +114,15 @@ button.row{width:100%;background:none;border-width:0 0 1px;text-align:left;curso
 #vAbout .lede{margin:0 0 6px;font:700 calc(17*var(--t))/1.35 var(--ui);color:var(--paper)}
 #vAbout .signoff{margin-top:12px;font:600 calc(22*var(--t))/1.25 'Caveat',cursive;color:var(--paper)}
 #vAbout .ver{font:500 calc(12*var(--t)) var(--mono);letter-spacing:.06em;color:var(--mid)}
+#pn h2 .tab{position:relative}
+#tAbout.new::after{content:"";position:absolute;right:-10px;top:12px;width:7px;height:7px;border-radius:50%;background:var(--teal)}
+#wn{margin:14px 0 4px;padding:14px 16px 10px;border:1px solid var(--rule);border-radius:16px;background:rgba(22,179,163,.08)}
+#vAbout #wn h3{margin:0 0 8px}
+#wn .v{font:700 calc(15*var(--t)) var(--ui);color:var(--paper)}#wn .d{font:400 calc(13*var(--t)) var(--body);color:var(--mid)}
+#wn .wv{margin:0}#wn ul{margin:8px 0 10px}
+#wn .older{border-top:1px solid var(--rule);padding-top:10px}
+#wn .older[hidden]{display:none}
+#wnMore{background:none;border:0;padding:0;min-height:44px;cursor:pointer;color:var(--teal);font:600 calc(14*var(--t)) var(--body)}
 #vAbout h3{margin:22px 0 8px;font:500 calc(12*var(--t))/1.2 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--purple-text)}
 #vAbout hr{border:0;border-top:1px solid var(--rule);margin:14px 0 0}
 #vAbout p,#vAbout li{margin:0 0 8px;font-size:calc(14*var(--t));line-height:1.55;color:var(--text);max-width:62ch}
@@ -163,7 +177,7 @@ button.row{width:100%;background:none;border-width:0 0 1px;text-align:left;curso
 #ob .acts .primary{background:var(--teal);border-color:var(--teal);color:var(--ink)}
 #ob button:focus-visible,#ob select:focus-visible,#ob a:focus-visible{outline:2px solid var(--teal);outline-offset:3px}
 #ob [hidden]{display:none!important}
-@media (prefers-reduced-motion:reduce){#pn,#pn.open,.sw,.sw::after{transition:none}#ob .dot::after{animation:none;opacity:0}}
+@media (prefers-reduced-motion:reduce){#hub.new::after{animation:none}#pn,#pn.open,.sw,.sw::after{transition:none}#ob .dot::after{animation:none;opacity:0}}
 </style></head>
 <body><canvas id="bg"></canvas><canvas id="clk"></canvas>
 <button id="hub" aria-label="Settings and About"></button>
@@ -218,6 +232,7 @@ button.row{width:100%;background:none;border-width:0 0 1px;text-align:left;curso
 <p class="lede">Time, kept in moving colour.</p>
 <p>Two hands, or the time in digits, over a living background, and very little else.</p>
 <p class="ver">Version <span id="ver"></span></p>
+<section id="wn" aria-labelledby="hWn"><h3 id="hWn">What's new</h3><div id="wnList"></div><button type="button" id="wnMore" aria-expanded="false" aria-controls="wnOlder">Earlier updates</button></section>
 <hr>
 
 <h3>How it moves</h3>
@@ -408,12 +423,32 @@ ps.addEventListener('click',e=>{const b=e.target.closest('.pc');if(!b)return;con
  palId=id;applyPalette();});
 cu.addEventListener('input',e=>{const k=e.target.dataset.k;if(!k)return;custom[k]=e.target.value;palId='custom';applyPalette();});
 
-const VERSION='1.18.0';
+const VERSION='1.19.0';
 document.getElementById('ver').textContent=VERSION;
 document.getElementById('mail').href='mailto:support@bitscribbles.com?subject='+encodeURIComponent('Liquid Clock '+VERSION);
 const hub=document.getElementById('hub'),tCol=document.getElementById('tCol'),tAbout=document.getElementById('tAbout');
 let tapAt=-1e9;                                    // a touch at the centre stirs the liquid
-function view(about){pn.classList.toggle('about',about);tCol.setAttribute('aria-selected',!about);tAbout.setAttribute('aria-selected',about);document.getElementById('pbody').scrollTop=0;}
+function view(about){pn.classList.toggle('about',about);tCol.setAttribute('aria-selected',!about);tAbout.setAttribute('aria-selected',about);document.getElementById('pbody').scrollTop=0;
+ if(about)markSeen();}
+// ---- What's new (1.19.0): the newest first, in plain words. Add an entry for each release people will notice; fixes can
+// go without one (and then show no cue). After an update with a new entry, a teal dot breathes at the centre and on the
+// About tab until About has been opened. New people (the welcome) never see it.
+const WHATS_NEW=[
+ {v:'1.19.0',d:'2026-12-10',items:["After an update, a small dot at the centre of the clock and on About shows there's something new, and this card says what."]},
+ {v:'1.18.0',d:'2026-12-10',items:['Show the time in digits, or stacked with the hour over the minutes: pick under Clock in Settings. The numbers flip as they change.',
+  'With digits, the seconds are a dot that travels round the time, and the liquid follows it.',
+  'Cut-out, under Liquid: the liquid shows only through the clock.','A tidier Settings, with switches and a one-line hint for each.']},
+ {v:'1.15.0',d:'2026-11-23',items:['Parallax and Deep are separate settings.','Paris dawn, the drops and the Ink edges are gone, so the liquid gets the spotlight.']},
+ {v:'1.14.0',d:'2026-11-23',items:['Stir: drag a finger across the liquid and the colours swirl after it.','The hour spins the liquid, and midnight gathers every colour into a knot, then lets it go in a new mix for the day.']}];
+const wnDate=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString(undefined,{year:'numeric',month:'long',day:'numeric'});};
+const wnEntry=e=>`<p class="wv"><span class="v">Version ${e.v}</span> <span class="d">· ${wnDate(e.d)}</span></p><ul>${e.items.map(i=>`<li>${i}</li>`).join('')}</ul>`;
+document.getElementById('wnList').innerHTML=wnEntry(WHATS_NEW[0])+`<div class="older" id="wnOlder" hidden>${WHATS_NEW.slice(1).map(wnEntry).join('')}</div>`;
+document.getElementById('wnMore').addEventListener('click',e=>{const o=document.getElementById('wnOlder'),open=o.hidden;o.hidden=!open;
+ e.currentTarget.setAttribute('aria-expanded',open);e.currentTarget.textContent=open?'Fewer updates':'Earlier updates';});
+const wnNew=()=>store.get('lc.seen')!==WHATS_NEW[0].v;
+function wnCue(){const on=wnNew();hub.classList.toggle('new',on);tAbout.classList.toggle('new',on);
+ hub.setAttribute('aria-label',on?"Settings and About (updated: see what's new in About)":'Settings and About');}
+function markSeen(){store.set('lc.seen',WHATS_NEW[0].v);wnCue();}
 function openPanel(){tapAt=performance.now();view(false);pn.classList.add('open');store.set('lc.hinted','1');setTimeout(()=>tCol.focus({preventScroll:true}),350);}
 function closePanel(){if(!pn.classList.contains('open'))return;pn.classList.remove('open');hub.focus({preventScroll:true});}
 hub.addEventListener('click',()=>pn.classList.contains('open')?closePanel():openPanel());
@@ -587,7 +622,8 @@ ob.addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation();close
 $o('howWrap').hidden=installed();
 $o('howTo').addEventListener('click',()=>{closePanel();openWelcome(2,hub);});
 // first visit: the welcome; anyone who has already been here (they've seen the old hint) isn't shown it
-if(!store.get('lc.welcomed')&&!store.get('lc.hinted'))setTimeout(()=>openWelcome(1),600);
+if(!store.get('lc.welcomed')&&!store.get('lc.hinted')){store.set('lc.seen',WHATS_NEW[0].v);setTimeout(()=>openWelcome(1),600);}
+wnCue();
 
 // ---- analog clock overlay ----
 const ck=document.getElementById('clk'),cx=ck.getContext('2d');
