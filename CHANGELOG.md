@@ -2,6 +2,11 @@
 
 One entry per version. The version is `VERSION` in `index.html`; it shows in About and in the feedback email's subject.
 
+## 1.19.0 — 10 December 2026
+What's new (Hugh, after Clear Tracker 1.9.0).
+- **What's new** card at the top of About: the latest version, its date and a few plain lines, with **Earlier updates** for the ones before (1.18.0, 1.15.0, 1.14.0). Entries live in `WHATS_NEW` in `index.html`; add one for each release people will notice.
+- **A quiet cue after an update** (Hugh's pick, A): a small teal dot breathes at the centre of the clock, where you touch, and a dot sits on the About tab, until About has been opened (`lc.seen`). Held still with reduce motion. The centre button's label says there's something new. New people, who get the welcome, never see it; fixes without an entry don't show it.
+
 ## 1.18.0 — 10 December 2026
 From Hugh's first look on his iPhone.
 - **Digits and Stacked flip** when a figure changes, like a split-flap clock: the old top half folds down, then the new bottom half folds over the old (0.6 s; only the figures that change). Not with reduce motion.
