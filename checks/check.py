@@ -155,6 +155,9 @@ with sync_playwright() as p:
     ok(dg.evaluate("STYLE.clock==='digits'&&STYLE.dot==='on'&&gl.getUniform(pr,uSec)===0"), 'digits: survives a reload, Seconds on by default, no second-hand wake')
     ln = dg.evaluate("[13,9].map(h=>numLines(new Date(2026,0,1,h,5)).join('|'))")
     ok(ln in (['1:05', '9:05'], ['13:05', '09:05']), f'digits: 12 or 24 hours, minutes always two figures {ln}')
+    ok(dg.evaluate("STYLE.h24===(REGION24?'on':'off')"), 'digits: 24-hour time starts from the region')
+    sw = dg.evaluate("(()=>{const b=document.querySelector('#oDigits [data-k=h24]');const was=STYLE.h24;b.click();const on=STYLE.h24==='on'?numLines(new Date(2026,0,1,13,5))[0]==='13:05'&&numLines(new Date(2026,0,1,9,5))[0]==='09:05':numLines(new Date(2026,0,1,13,5))[0]==='1:05';const r=[STYLE.h24!==was,b.getAttribute('aria-checked')===String(STYLE.h24==='on'),on,!b.closest('.opts').hidden];b.click();return r})()")
+    ok(all(sw), f'digits: the 24-hour time switch changes the time and says so {sw}')
     ok(dg.evaluate("STYLE.clock='stacked';const l=numLines(new Date(2026,0,1,9,5));STYLE.clock='digits';l.length===2&&l[1]==='05'&&l[0].length===2"), 'stacked: the hour over the minutes')
     pos = dg.evaluate("""[0,15,30,45].map(s=>{const R=200;numMask(new Date(2026,0,1,10,24),R);const P=dotPath(R),q=roundPt(...P,s/60);return [Math.round(q[0]),Math.round(q[1]-(P[1]+P[3])/2)]})""")
     ok(pos[0][0] == 0 and pos[0][1] < 0 and pos[1][0] > 0 and pos[1][1] == 0 and pos[2][0] == 0 and pos[2][1] > 0 and pos[3][0] < 0 and pos[3][1] == 0,
