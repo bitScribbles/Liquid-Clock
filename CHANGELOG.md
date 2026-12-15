@@ -2,6 +2,12 @@
 
 One entry per version. The version is `VERSION` in `index.html`; it shows in About and in the feedback email's subject.
 
+## 1.21.0 — 15 December 2026
+
+- Digits: the seconds marker is a **drop** (round at the front, its tail drawn out behind, along the path) instead of a dot with a wake; in Cut-out it's a window. Hugh: "just a drop … I don't want to diminish the swirling colours".
+- **Face markings follow the Hands weight:** with Bold hands, bars for every five minutes (longer at 12, 3, 6, 9), bigger minute dots and Space Grotesk 700 numerals. Fine hands keep the fine markings.
+- **Your own:** Colours has two groups, Originals and Your own. Your own holds up to three palettes, each with a name (a text field above its colours) and a two-tap Remove. A new one starts from the palette in use. Saved in `lc.mine`; an older Custom palette (`lc.custom`) carries over as the first. (Hugh dropped the seasonal palettes: they don't suit blended colours.)
+
 ## 1.20.0 — 15 December 2026
 
 - Digits: a **24-hour time** switch under Clock. It starts from the region, as before, but phones and laptops don't share their own 24-hour setting with web pages, so it can now be set by hand. (Hugh: the digits showed 12 hours on a phone set to 24.)

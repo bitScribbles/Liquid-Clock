@@ -54,7 +54,16 @@ with sync_playwright() as p:
     ok(pg.evaluate("!document.getElementById('pn').contains(document.activeElement)"), 'closed panel is out of the keyboard order')
     pg.touchscreen.tap(422, 195); pg.wait_for_timeout(600); ok(open_(), 'a tap at the centre opens the panel')
     audit(pg, 'Colours')
-    pg.click('.pc[data-id=custom]'); pg.wait_for_timeout(300); audit(pg, 'Custom colours')
+    pg.click('.pc[data-id=mine1]'); pg.wait_for_timeout(300); audit(pg, 'Custom colours')
+    yo = pg.evaluate("""(()=>{const r=[];r.push(palId==='mine1'&&!!mine[0]&&document.getElementById('cu').classList.contains('show'));
+      const nm=document.getElementById('cuName');nm.value='Night <b>owl</b>';nm.dispatchEvent(new Event('input',{bubbles:true}));
+      const t=document.querySelector('.pc[data-id=mine1]');r.push(t.textContent==='Night <b>owl</b>'&&!t.querySelector('b'));
+      r.push(JSON.parse(localStorage.getItem('lc.mine'))[0].name==='Night <b>owl</b>');
+      r.push(document.querySelectorAll('#ps h4').length===2&&[...document.querySelectorAll('#ps .pg')][1].children.length===3);
+      document.querySelector('.pc[data-id=mine3]').click();r.push(palId==='mine3'&&mine[2].name==='Palette 3'&&!mine[1]);
+      const d=document.getElementById('cuDel');d.click();r.push(!!mine[2]);d.click();r.push(!mine[2]&&palId==='marquis'&&!document.getElementById('cu').classList.contains('show'));
+      return r})()""")
+    ok(all(yo), f'Your own: three slots, a name that saves and shows as text, a new one starts from the palette in use, remove takes two taps {yo}')
     # the phone standard (brand guide, 12 November 2026): 44px targets, text that grows, nothing sideways
     small = pg.evaluate("""[...document.querySelectorAll('#pn button,#pn select,#pn .links a,#cu label')].filter(e=>e.offsetParent)
        .map(e=>{const r=e.getBoundingClientRect();return [e.id||e.textContent.trim().slice(0,20)||e.dataset.k,Math.round(r.width),Math.round(r.height)]})
@@ -151,6 +160,11 @@ with sync_playwright() as p:
     dg = page(viewport={"width": 390, "height": 664}, device_scale_factor=2)
     dg.goto(URL); dg.wait_for_timeout(800)
     ok(dg.evaluate("STYLE.clock==='hands'"), 'digits: an older saved style (no clock) stays on Hands')
+    mg = page(viewport={"width": 390, "height": 664})
+    mg.add_init_script("if(!sessionStorage.getItem('x')){sessionStorage.setItem('x',1);localStorage.setItem('lc.welcomed','1');localStorage.setItem('lc.palette','custom');localStorage.setItem('lc.custom',JSON.stringify({name:'Custom',base:'#101010',c1:'#ff0000',c2:'#00ff00',accent:'#0000ff',highlight:'#ffff00',hands:'#eeeeee',s1:'#111111',s2:'#222222',s3:'#333333'}))}")
+    mg.goto(URL); mg.wait_for_timeout(800)
+    ok(mg.evaluate("palId==='mine1'&&mine[0].base==='#101010'&&mine[0].name==='Custom'&&!mine[1]&&PAL.base==='#101010'"), 'Your own: an older Custom palette carries over as the first, still in use')
+    mg.context.close()
     dg.evaluate("STYLE.clock='digits';applyStyle()"); dg.reload(); dg.wait_for_timeout(1200)
     ok(dg.evaluate("STYLE.clock==='digits'&&STYLE.dot==='on'&&gl.getUniform(pr,uSec)===0"), 'digits: survives a reload, Seconds on by default, no second-hand wake')
     ln = dg.evaluate("[13,9].map(h=>numLines(new Date(2026,0,1,h,5)).join('|'))")
@@ -162,6 +176,10 @@ with sync_playwright() as p:
     pos = dg.evaluate("""[0,15,30,45].map(s=>{const R=200;numMask(new Date(2026,0,1,10,24),R);const P=dotPath(R),q=roundPt(...P,s/60);return [Math.round(q[0]),Math.round(q[1]-(P[1]+P[3])/2)]})""")
     ok(pos[0][0] == 0 and pos[0][1] < 0 and pos[1][0] > 0 and pos[1][1] == 0 and pos[2][0] == 0 and pos[2][1] > 0 and pos[3][0] < 0 and pos[3][1] == 0,
        f'digits: the dot is at the top at 0 s, right at 15, bottom at 30, left at 45 {pos}')
+    dr = dg.evaluate("(()=>{const o=dropPath;let n=0;dropPath=(r,L)=>{n++;o(r,L)};const R=200,t=0;STYLE.dot='on';drawDigits(R,.1,t,false);const on=n;STYLE.dot='off';drawDigits(R,.1,t,false);const off=n-on;STYLE.dot='on';dropPath=o;return [on,off]})()")
+    ok(dr == [2, 0], f'digits: the seconds are a drop (soft pass and core), none with Seconds off {dr}')
+    bf = dg.evaluate("(()=>{const o=drawBoldFace;let n=0;drawBoldFace=R=>{n++;o(R)};const r=[];for(const h of ['bold','fine']){n=0;STYLE.hands=h;drawFace(200);r.push(n)}drawBoldFace=o;STYLE.hands='bold';return r})()")
+    ok(bf == [1, 0], f'face markings follow the hands: bold with Bold, fine with Fine {bf}')
     fl = dg.evaluate("""(()=>{const R=200,real=numLines;NUM.cur=null;NUM.key='';window.numLines=()=>['10:29'];numMask(new Date(),R);
       window.numLines=()=>['10:30'];numMask(new Date(),R);const on=!!NUM.from&&NUM.from[0]==='10:29';
       NUM.flipAt-=FLIP+1;numMask(new Date(),R);window.numLines=real;return on&&!NUM.from})()""")
@@ -226,8 +244,8 @@ with sync_playwright() as p:
     # the panel's tabs and Done stay on screen on a short, sideways phone, even after scrolling to Custom
     ls = page(viewport={"width": 844, "height": 350}, has_touch=True, is_mobile=True)
     ls.goto(URL); ls.wait_for_timeout(800); ls.touchscreen.tap(422, 175); ls.wait_for_timeout(600)
-    ls.evaluate("document.querySelector('.pc[data-id=custom]').scrollIntoView({block:'center'})"); ls.wait_for_timeout(200)
-    bb = ls.query_selector('.pc[data-id=custom]').bounding_box(); ls.touchscreen.tap(bb['x']+bb['width']/2, bb['y']+bb['height']/2); ls.wait_for_timeout(400)
+    ls.evaluate("document.querySelector('.pc[data-id=mine1]').scrollIntoView({block:'center'})"); ls.wait_for_timeout(200)
+    bb = ls.query_selector('.pc[data-id=mine1]').bounding_box(); ls.touchscreen.tap(bb['x']+bb['width']/2, bb['y']+bb['height']/2); ls.wait_for_timeout(400)
     ls.evaluate("document.getElementById('pbody').scrollTop=9999"); ls.wait_for_timeout(200)
     d = ls.evaluate("(()=>{const r=document.getElementById('pd').getBoundingClientRect();return [r.top,r.bottom,innerHeight]})()")
     ok(d[0] >= 0 and d[1] <= d[2], f'panel: Done stays on screen sideways after scrolling to Custom (top {d[0]:.0f})')
@@ -254,7 +272,7 @@ with sync_playwright() as p:
     # larger text: at twice the usual size (as iPhone's largest standard Larger Text setting), nothing runs sideways
     for w_, h_ in [(390, 844), (320, 568)]:
         lt = page(viewport={"width": w_, "height": h_}, is_mobile=True, has_touch=True)
-        lt.goto(URL); lt.wait_for_timeout(800); lt.evaluate("document.documentElement.style.setProperty('--t','2px');palId='custom';custom={...PRESETS.marquis,name:'Custom'};applyPalette();openPanel()"); lt.wait_for_timeout(500)
+        lt.goto(URL); lt.wait_for_timeout(800); lt.evaluate("document.documentElement.style.setProperty('--t','2px');palId='mine1';mine[0]={...PRESETS.marquis,name:'A rather long palette nam'};applyPalette();openPanel()"); lt.wait_for_timeout(500)
         wide = lt.evaluate("""[...document.querySelectorAll('#pn *')].filter(e=>e.offsetParent&&e.getBoundingClientRect().right>innerWidth+1).map(e=>e.id||e.className||e.tagName).slice(0,5)""")
         lt.click('#tAbout'); lt.wait_for_timeout(200)
         wide += lt.evaluate("""[...document.querySelectorAll('#vAbout *')].filter(e=>e.offsetParent&&e.getBoundingClientRect().right>innerWidth+1).map(e=>e.id||e.className||e.tagName).slice(0,5)""")
