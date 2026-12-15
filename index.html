@@ -59,7 +59,9 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:
 #pn h2 .tab[aria-selected=true]{color:var(--paper);border-bottom-color:var(--teal)}
 #pn h2 #pd{color:var(--teal);font-weight:500;border-bottom:2px solid transparent;margin-bottom:-1px;padding-left:12px}
 #pn button:focus-visible,#pn a:focus-visible,#pn input:focus-visible{outline:2px solid var(--teal);outline-offset:3px;border-radius:6px}
-#ps{padding:5px;margin:-5px 0 0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,calc(78*var(--t))),1fr));gap:12px}
+#ps h4{margin:14px 0 8px;font:500 calc(11*var(--t))/1.2 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--mid)}
+#ps h4:first-child{margin-top:0}
+.pg{padding:5px;margin:-5px 0 0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,calc(78*var(--t))),1fr));gap:12px}
 .pc{background:none;border:0;color:var(--mid);font:400 calc(12*var(--t))/1.3 var(--body);cursor:pointer;padding:0;text-align:center}
 .pc i{display:block;aspect-ratio:1;max-height:72px;width:100%;margin-inline:auto;border-radius:14px;margin-bottom:6px;
  outline:2px solid transparent;outline-offset:3px;box-shadow:inset 0 0 0 1px var(--rule)}
@@ -69,6 +71,9 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:
 #cu fieldset{border:0;margin:0 0 10px;padding:0;min-width:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,calc(150*var(--t))),1fr));gap:0 18px}
 #cu legend{padding:0;margin:0 0 2px;font:600 calc(13*var(--t)) var(--body);color:var(--text)}
 #cu.show{display:block}
+#cu .nm{display:block;min-height:0;margin:0 0 12px;font:600 calc(13*var(--t)) var(--body);color:var(--text)}
+#cu input[type=text]{display:block;box-sizing:border-box;width:100%;height:auto;margin-top:6px;padding:10px 12px;border:1px solid var(--rule);border-radius:12px;background:rgba(250,250,249,.04);color:var(--paper);font:400 max(16px,calc(15*var(--t))) var(--body);cursor:text}
+#cuDel{background:none;border:0;padding:0;min-height:44px;cursor:pointer;color:var(--mid);font:400 calc(13*var(--t)) var(--body);text-decoration:underline;text-underline-offset:3px}
 #cu label{display:flex;min-height:44px;cursor:pointer;align-items:center;justify-content:space-between;gap:8px;font:400 calc(13*var(--t)) var(--body);color:var(--mid)}
 #cu input{width:44px;height:34px;flex:none;border:0;padding:0;background:none;border-radius:8px;cursor:pointer}
 #st section{margin-top:20px;padding-top:14px;border-top:1px solid var(--rule)}
@@ -389,13 +394,20 @@ const toHex=v=>'#'+v.map(x=>Math.round(Math.max(0,Math.min(1,x))*255).toString(1
 const mixc=(a,b,t)=>a.map((x,i)=>x*(1-t)+b[i]*t);
 const lum=v=>.2126*v[0]+.7152*v[1]+.0722*v[2];
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
-let palId=store.get('lc.palette')||'marquis',custom=null;
-try{custom=JSON.parse(store.get('lc.custom')||'null')}catch(e){}
-if(!PRESETS[palId]&&!(palId==='custom'&&custom))palId='marquis';
+// Your own (1.21.0): three palettes the person makes and names, kept in lc.mine; 1.20 and before had one Custom (lc.custom)
+let palId=store.get('lc.palette')||'marquis',mine=[null,null,null];
+try{const m=JSON.parse(store.get('lc.mine')||'null');if(Array.isArray(m))mine=[0,1,2].map(i=>m[i]&&m[i].base?m[i]:null);}catch(e){}
+try{const c=JSON.parse(store.get('lc.custom')||'null');if(c&&c.base&&!store.get('lc.mine'))mine[0]={...c,name:'Custom'};}catch(e){}
+if(palId==='custom')palId='mine1';
+const mineIdx=id=>/^mine[123]$/.test(id)?+id[4]-1:-1;
+const palOf=id=>mineIdx(id)>=0?mine[mineIdx(id)]:PRESETS[id];
+const mineName=i=>(mine[i].name||'').trim()||'Palette '+(i+1);
+const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+if(!palOf(palId))palId='marquis';
 let PAL={};
 const U={};['cBase','cW1','cW2','cAcc','cDeep','cHi','cPlum','cPlumD','cS1','cS2','cS3'].forEach(n=>U[n]=gl.getUniformLocation(pr,n));
 function applyPalette(){
- const p=palId==='custom'?custom:PRESETS[palId],B=hex(p.base),dark=lum(B)<.4,H=hex(p.hands);
+ const p=palOf(palId),B=hex(p.base),dark=lum(B)<.4,H=hex(p.hands);
  const core=dark?mixc(H,[1,1,1],.35):H.map(x=>x*.64);
  const deep=p.deep?hex(p.deep):(dark?mixc(hex(p.c1),hex(p.accent),.5).map(x=>x*.7):hex(p.c1).map(x=>x*.45));
  const set=(n,v)=>gl.uniform3f(U[n],v[0],v[1],v[2]);
@@ -404,24 +416,36 @@ function applyPalette(){
  set('cS1',hex(p.s1));set('cS2',hex(p.s2));set('cS3',hex(p.s3));
  PAL={base:p.base,dark,hands:p.hands,core:toHex(core),sec:toHex(dark?mixc(hex(p.highlight),[1,1,1],.15):hex(p.highlight).map(x=>x*.85))};
   document.querySelector('meta[name=theme-color]')?.setAttribute('content',p.base);
- store.set('lc.palette',palId);if(custom)store.set('lc.custom',JSON.stringify(custom));
+ store.set('lc.palette',palId);store.set('lc.mine',JSON.stringify(mine));
  renderUI();}
 
 // ---- palette UI ----
 const pn=document.getElementById('pn'),ps=document.getElementById('ps'),cu=document.getElementById('cu');
 const chip=p=>`linear-gradient(135deg,${p.base} 0 28%,${p.c1} 28% 46%,${p.c2} 46% 60%,${p.accent} 60% 76%,${p.hands} 76% 86%,${p.s1} 86%)`;
+const RAINBOW='conic-gradient(red,orange,yellow,lime,cyan,blue,magenta,red)';
+const pcBtn=(id,bg,label,on)=>`<button class="pc${on?' on':''}" data-id="${id}"><i style="background:${bg}"></i>${esc(label)}</button>`;
 function renderUI(){
- const all=[...Object.entries(PRESETS),['custom',custom||{...PRESETS[palId==='custom'?'marquis':palId],name:'Custom'}]];
- ps.innerHTML=all.map(([id,p])=>`<button class="pc${id===palId?' on':''}" data-id="${id}"><i style="background:${id==='custom'&&!custom?'conic-gradient(red,orange,yellow,lime,cyan,blue,magenta,red)':chip(p)}"></i>${id==='custom'?'Custom':p.name}</button>`).join('');
- const p=palId==='custom'?custom:PRESETS[palId];
- cu.classList.toggle('show',palId==='custom');
- if(palId==='custom'&&!cu.dataset.built){cu.dataset.built=1;
-  cu.innerHTML=FIELDS.map(([g,fs])=>`<fieldset><legend>${g}</legend>${fs.map(([k,l])=>`<label>${l}<input type="color" data-k="${k}"></label>`).join('')}</fieldset>`).join('');}
- cu.querySelectorAll('input').forEach(i=>{i.value=p[i.dataset.k]});}
-ps.addEventListener('click',e=>{const b=e.target.closest('.pc');if(!b)return;const id=b.dataset.id;
- if(id==='custom'&&!custom){const src=PRESETS[palId]||PRESETS.marquis;custom={...src,name:'Custom'};delete custom.deep;}
+ ps.innerHTML='<h4>Originals</h4><div class="pg">'+Object.entries(PRESETS).map(([id,p])=>pcBtn(id,chip(p),p.name,id===palId)).join('')+
+  '</div><h4>Your own</h4><div class="pg">'+mine.map((p,i)=>p?pcBtn('mine'+(i+1),chip(p),mineName(i),palId==='mine'+(i+1)):pcBtn('mine'+(i+1),RAINBOW,'New',false)).join('')+'</div>';
+ const i=mineIdx(palId),p=palOf(palId);
+ cu.classList.toggle('show',i>=0);
+ if(i>=0&&!cu.dataset.built){cu.dataset.built=1;
+  cu.innerHTML=`<label class="nm">Name<input type="text" id="cuName" maxlength="24" autocomplete="off" autocapitalize="words" spellcheck="false"></label>`+
+   FIELDS.map(([g,fs])=>`<fieldset><legend>${g}</legend>${fs.map(([k,l])=>`<label>${l}<input type="color" data-k="${k}"></label>`).join('')}</fieldset>`).join('')+
+   `<button id="cuDel" type="button">Remove this palette</button>`;}
+ if(i<0)return;
+ const nm=document.getElementById('cuName');if(document.activeElement!==nm)nm.value=mineName(i);
+ cu.querySelectorAll('input[type=color]').forEach(x=>{x.value=p[x.dataset.k]});
+ const del=document.getElementById('cuDel');if(!del.dataset.sure)del.textContent='Remove this palette';}
+ps.addEventListener('click',e=>{const b=e.target.closest('.pc');if(!b)return;const id=b.dataset.id,i=mineIdx(id);
+ if(i>=0&&!mine[i]){const src=palOf(palId)||PRESETS.marquis;mine[i]={...src,name:'Palette '+(i+1)};delete mine[i].deep;}   // a new one starts from the palette in use
  palId=id;applyPalette();});
-cu.addEventListener('input',e=>{const k=e.target.dataset.k;if(!k)return;custom[k]=e.target.value;palId='custom';applyPalette();});
+cu.addEventListener('input',e=>{const i=mineIdx(palId);if(i<0)return;
+ if(e.target.id==='cuName'){mine[i].name=e.target.value.slice(0,24);store.set('lc.mine',JSON.stringify(mine));renderUI();return;}
+ const k=e.target.dataset.k;if(!k)return;mine[i][k]=e.target.value;applyPalette();});
+cu.addEventListener('click',e=>{const b=e.target.closest('#cuDel');if(!b)return;const i=mineIdx(palId);if(i<0)return;
+ if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Tap again to remove '+mineName(i);setTimeout(()=>{delete b.dataset.sure;b.textContent='Remove this palette'},4000);return;}  // two taps, so one slip can't lose it
+ delete b.dataset.sure;mine[i]=null;palId='marquis';applyPalette();});
 
 const VERSION='1.21.0';
 document.getElementById('ver').textContent=VERSION;
@@ -434,7 +458,7 @@ function view(about){pn.classList.toggle('about',about);tCol.setAttribute('aria-
 // go without one (and then show no cue). After an update with a new entry, a teal dot breathes at the centre and on the
 // About tab until About has been opened. New people (the welcome) never see it.
 const WHATS_NEW=[
- {v:'1.21.0',d:'2026-12-15',items:['With digits, the seconds are now a drop gliding round the time.','Bold hands get bolder face markings to match: bars for every five minutes and heavier numbers.']},
+ {v:'1.21.0',d:'2026-12-15',items:['With digits, the seconds are now a drop gliding round the time.','Bold hands get bolder face markings to match: bars for every five minutes and heavier numbers.','Your own: make up to three palettes of your own, and name them. Your Custom colours carry over as the first.']},
  {v:'1.20.0',d:'2026-12-15',items:['24-hour time is now a switch under Clock in Settings, for when the digits should show 24 hours whatever your region.']},
  {v:'1.19.0',d:'2026-12-10',items:["After an update, a small dot at the centre of the clock and on About shows there's something new, and this card says what."]},
  {v:'1.18.0',d:'2026-12-10',items:['Show the time in digits, or stacked with the hour over the minutes: pick under Clock in Settings. The numbers flip as they change.',
