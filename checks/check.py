@@ -162,6 +162,10 @@ with sync_playwright() as p:
     pos = dg.evaluate("""[0,15,30,45].map(s=>{const R=200;numMask(new Date(2026,0,1,10,24),R);const P=dotPath(R),q=roundPt(...P,s/60);return [Math.round(q[0]),Math.round(q[1]-(P[1]+P[3])/2)]})""")
     ok(pos[0][0] == 0 and pos[0][1] < 0 and pos[1][0] > 0 and pos[1][1] == 0 and pos[2][0] == 0 and pos[2][1] > 0 and pos[3][0] < 0 and pos[3][1] == 0,
        f'digits: the dot is at the top at 0 s, right at 15, bottom at 30, left at 45 {pos}')
+    dr = dg.evaluate("(()=>{const o=dropPath;let n=0;dropPath=(r,L)=>{n++;o(r,L)};const R=200,t=0;STYLE.dot='on';drawDigits(R,.1,t,false);const on=n;STYLE.dot='off';drawDigits(R,.1,t,false);const off=n-on;STYLE.dot='on';dropPath=o;return [on,off]})()")
+    ok(dr == [2, 0], f'digits: the seconds are a drop (soft pass and core), none with Seconds off {dr}')
+    bf = dg.evaluate("(()=>{const o=drawBoldFace;let n=0;drawBoldFace=R=>{n++;o(R)};const r=[];for(const h of ['bold','fine']){n=0;STYLE.hands=h;drawFace(200);r.push(n)}drawBoldFace=o;STYLE.hands='bold';return r})()")
+    ok(bf == [1, 0], f'face markings follow the hands: bold with Bold, fine with Fine {bf}')
     fl = dg.evaluate("""(()=>{const R=200,real=numLines;NUM.cur=null;NUM.key='';window.numLines=()=>['10:29'];numMask(new Date(),R);
       window.numLines=()=>['10:30'];numMask(new Date(),R);const on=!!NUM.from&&NUM.from[0]==='10:29';
       NUM.flipAt-=FLIP+1;numMask(new Date(),R);window.numLines=real;return on&&!NUM.from})()""")
