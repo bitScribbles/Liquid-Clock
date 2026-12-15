@@ -2,6 +2,11 @@
 
 One entry per version. The version is `VERSION` in `index.html`; it shows in About and in the feedback email's subject.
 
+## 1.20.0 — 15 December 2026
+
+- Digits: a **24-hour time** switch under Clock. It starts from the region, as before, but phones and laptops don't share their own 24-hour setting with web pages, so it can now be set by hand. (Hugh: the digits showed 12 hours on a phone set to 24.)
+- The seconds dot on the Digits and Stacked tiles in Settings is the colour of the numbers, as on the clock, so it isn't mistaken for the teal What's new dot.
+
 ## 1.19.0 — 10 December 2026
 What's new (Hugh, after Clear Tracker 1.9.0).
 - **What's new** card at the top of About: the latest version, its date and a few plain lines, with **Earlier updates** for the ones before (1.18.0, 1.15.0, 1.14.0). Entries live in `WHATS_NEW` in `index.html`; add one for each release people will notice.
