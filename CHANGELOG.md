@@ -2,6 +2,10 @@
 
 One entry per version. The version is `VERSION` in `index.html`; it shows in About and in the feedback email's subject.
 
+## 1.22.0 — 16 December 2026
+
+- Digits: the seconds are the **dot with its wake** again (as 1.16–1.20), in place of 1.21.0's drop. Hugh preferred the dot. Everything else in 1.21.0 stays (bold markings, Your own).
+
 ## 1.21.0 — 15 December 2026
 
 - Digits: the seconds marker is a **drop** (round at the front, its tail drawn out behind, along the path) instead of a dot with a wake; in Cut-out it's a window. Hugh: "just a drop … I don't want to diminish the swirling colours".
