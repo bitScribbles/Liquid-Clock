@@ -2,6 +2,9 @@
 
 One entry per version. The version is `VERSION` in `index.html`; it shows in About and in the feedback email's subject.
 
+## 1.25.1 — 22 December 2026
+- **Motion on iPhone and iPad** (Hugh: "I need to turn them off and on again"): with Parallax or Deep on, the first touch after opening now brings up the phone's own question. It was asked at the start of a touch, which iPhone refuses. The question itself still comes each time the app is opened afresh: iPhone doesn't remember the answer for a web app.
+
 ## 1.25.0 — 22 December 2026
 Parallax and Deep for Sand (Hugh: "What about parallax, deep, and cut out?").
 - **Parallax:** as you tilt, the light swings across the sand, higher heaps shift further than the plate, and the time shifts furthest.
