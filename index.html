@@ -579,9 +579,11 @@ function listenTilt(){if(tiltOn)return;tiltOn=true;
   tiltAim=[c((x-tiltBase[0])/18),c((tiltBase[1]-y)/18)];});
  addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;mouseAt=performance.now();
   tiltAim=[(e.clientX/innerWidth)*2-1,1-(e.clientY/innerHeight)*2];});}
-function askTilt(){                                     // iPhone shares tilt only after a tap, once you allow it
- const D=window.DeviceOrientationEvent;
- if(D&&typeof D.requestPermission==='function')D.requestPermission().then(r=>{tiltDenied=r!=='granted';depthNote();}).catch(()=>{});}
+let tiltAsk='';                                          // '' not asked since opening, 'asking', or 'done'
+function askTilt(){                                     // iPhone shares tilt only after a tap, once you allow it, and forgets when the app closes
+ const D=window.DeviceOrientationEvent;if(tiltAsk==='asking')return;
+ if(!D||typeof D.requestPermission!=='function'){tiltAsk='done';return;}
+ tiltAsk='asking';D.requestPermission().then(r=>{tiltAsk='done';tiltDenied=r!=='granted';depthNote();}).catch(()=>{tiltAsk='';});}   // not a tap it accepts: the next one asks
 function depthNote(){const el=document.getElementById('dnote');
  el.textContent=!tilted()?'':CALM.matches?'Held still, as your phone is set to reduce motion.'
   :tiltDenied?'Motion access is off, so it drifts on its own.':'';}
@@ -591,7 +593,9 @@ function tiltStep(dt){
  else if(n-tiltAt>1500&&n-mouseAt>8000){const s=n/1000;aim=[.45*Math.sin(s*.21),.35*Math.sin(s*.13+1)];} // no sensor: a slow drift
  const k=Math.min(1,dt*5);tilt=[tilt[0]+(aim[0]-tilt[0])*k,tilt[1]+(aim[1]-tilt[1])*k];}
 applyPalette();applyStyle();
-addEventListener('pointerdown',()=>{if(tilted())askTilt();},{once:true});   // a saved Parallax or Deep asks again on the first touch
+// a saved Parallax or Deep asks again on the first touch after opening. iPhone accepts the end of a touch or a click, never its
+// start: until 1.25 this listened to pointerdown, so nothing was asked and the switch had to go off and on again
+for(const e of['touchend','click'])addEventListener(e,()=>{if(tilted()&&!tiltAsk)askTilt();},true);
 // ---- welcome: what it is and where the settings are; then, in a browser tab, how to install it ----
 // Device and browser detection follows Clear Tracker's (src/lib/install.ts); install clips per
 // claude/platform/install-clips/README.md: beside the written steps, browser tab only, iPhone only,

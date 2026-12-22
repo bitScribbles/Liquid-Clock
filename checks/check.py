@@ -315,6 +315,16 @@ with sync_playwright() as p:
     ok(full == [True, True], f'on the Home Screen the page asks for the full height, and nothing scrolls {full}')
     ip.context.close()
 
+    # motion on iPhone (1.25.0): a saved Parallax asks on the first touch, at its end (iPhone refuses the start), and only once
+    mc = b.new_context(viewport={"width": 390, "height": 664}, has_touch=True, is_mobile=True); mc.add_init_script(SEEN)
+    mc.add_init_script("""localStorage.setItem('lc.style','{"para":"on"}');window.asks=0;window.says='refuse';
+      window.DeviceOrientationEvent=class extends Event{};DeviceOrientationEvent.requestPermission=()=>{asks++;const e=window.event&&event.type;return says==='refuse'||!/touchend|click/.test(e)?Promise.reject(Error('gesture')):Promise.resolve(says)}""")
+    mt = mc.new_page(); mt.goto(URL); mt.wait_for_timeout(600); a0 = mt.evaluate("asks")
+    mt.touchscreen.tap(60, 80); mt.wait_for_timeout(150); a1 = mt.evaluate("[asks>0,tiltAsk]"); mt.evaluate("asks=0;says='granted'")
+    mt.touchscreen.tap(60, 80); mt.wait_for_timeout(150); mt.touchscreen.tap(60, 120); mt.wait_for_timeout(150)
+    ok(a0 == 0 and a1 == [True, ''] and mt.evaluate("[asks,tiltAsk,tiltDenied].join()") == '1,done,false', f'motion: asked on the first touch, again if iPhone refused it, then not again {[a0, a1]}')
+    mc.close()
+
     # larger text: at twice the usual size (as iPhone's largest standard Larger Text setting), nothing runs sideways
     for w_, h_ in [(390, 844), (320, 568)]:
         lt = page(viewport={"width": w_, "height": h_}, is_mobile=True, has_touch=True)
