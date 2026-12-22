@@ -2,6 +2,13 @@
 
 One entry per version. The version is `VERSION` in `index.html`; it shows in About and in the feedback email's subject.
 
+## 1.24.1 — 22 December 2026
+The time sits in the sand, and two fixes for the Home Screen app held upright (all from Hugh's iPad).
+- **Sand, Digits and Stacked:** no more dark block around the time. The sand used to keep out of a box round the figures; now a still line runs round their own outline, close in, and the pattern's lines run into it (`outline()` in `sand.js`). Hands already had this shape of margin and are unchanged.
+- **Settings was half off the left edge.** The panel was drawn half its width to the left of where it belonged, with its blur left behind in the right place. It's now centred by its margins, has no transform once open, and its background is solid rather than 97% with a blur behind.
+- **A black strip along the bottom.** An upright Home Screen app opens one status bar short of the screen ([WebKit 301108](https://bugs.webkit.org/show_bug.cgi?id=301108)); the page now asks for the screen's full height there, so the clock should fill it.
+- Palette swatches in a row line up when one has a two-line name.
+
 ## 1.24.0 — 21 December 2026
 The clock moves with the liquid (Hugh, after trying the sand: "The clock and hands move with the sand. That isn't the same with the liquid").
 - **Stir carries the clock too:** the hands, second hand, markings, digits and Cut-out's windows bend and swirl with the liquid, then flow back into place about three seconds after the finger lifts. Only a finger moves them: the hourly spin and midnight leave the time where it is.

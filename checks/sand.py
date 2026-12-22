@@ -82,6 +82,8 @@ with sync_playwright() as p:
     k = pg.evaluate("(()=>{const L=x=>share((a,b)=>a<-.05&&a>-1&&Math.abs(b)<.3);const w=L();run(10,9,0,0);let lo=1;for(let i=0;i<14;i++){run(10,9,i/20,0);lo=Math.min(lo,L())}return [w,lo]})()")
     ok(k[1] > k[0] * .8, f'digits: figures that do not change stay standing as the minute turns {[round(v,3) for v in k]}')
     pg.screenshot(path=S + "/sand-digits.png")
+    k = pg.evaluate("(()=>{const a=SAND.places(),n=a.length*.87,o=[0,0];for(let i=0;i<n;i+=2){const x=Math.abs(a[i]),y=Math.abs(a[i+1]);if(x<.7&&y>.22&&y<.34)o[0]++;if(x<.75&&y<.15)o[1]++;}return o.map(v=>v/n*2)})()")
+    ok(k[0] > .025 and k[1] < .004, f"digits: the plate's sand comes right up to the figures, and stays out of them {[round(v,4) for v in k]}")   # it kept to a box round them until 1.24.1
     pg.evaluate("STYLE.clock='stacked';applyStyle();run(10,9,30,4)")
     w = pg.evaluate("[share((x,y)=>Math.abs(x)<.5&&y>.05&&y<.65),share((x,y)=>Math.abs(x)<.5&&y<-.05&&y>-.65)]"); ok(min(w) > .035, f'stacked: the hour over the minutes {[round(v,3) for v in w]}')
     ring = "share((x,y)=>Math.abs(Math.hypot(x,y)-1.06)<.035)"
