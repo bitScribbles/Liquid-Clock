@@ -2,6 +2,11 @@
 
 One entry per version. The version is `VERSION` in `index.html`; it shows in About and in the feedback email's subject.
 
+## 1.24.0 — 21 December 2026
+The clock moves with the liquid (Hugh, after trying the sand: "The clock and hands move with the sand. That isn't the same with the liquid").
+- **Stir carries the clock too:** the hands, second hand, markings, digits and Cut-out's windows bend and swirl with the liquid, then flow back into place about three seconds after the finger lifts. Only a finger moves them: the hourly spin and midnight leave the time where it is.
+- How: the fluid keeps a second map, for the clock, that heals sooner than the colours' (`cmap`, `FL.clockOn()`). While it's in use the clock's canvas is laid on in WebGL, read through that map (`lay`); the rest of the time it's its own canvas on top, as before. The liquid is still drawn at half size. Parallax's shadow fades while the hands are bent.
+
 ## 1.23.0 — 21 December 2026
 Sand (Hugh: "more like the sands from the Rings of Power … as an option", after the show's opening titles).
 - **Material**, a new section in Settings: the clock is made of **Liquid** or **Sand**. Liquid is unchanged and stays the default. Parallax, Deep and Cut-out are for the liquid and are put away with Sand. Each keeps its own palette, second hand and face markings (`STYLE.kept`).
