@@ -2,6 +2,10 @@
 
 One entry per version. The version is `VERSION` in `index.html`; it shows in About and in the feedback email's subject.
 
+## 1.26.1 — 22 December 2026
+- **Focus ring cut off on the left** (Hugh, on his iPhone: "The left edge of the box gets cut off"): the scrolling part of Settings and About clipped it. It now has the same room on the left as on the right, so the ring is whole round everything there.
+- Nudges: the time sits at the left of its box on iPhone, like the words above it (iPhone centres it by itself).
+
 ## 1.26.0 — 22 December 2026
 Nudges (Hugh: "now that we have Float could we have that trigger a reminder"; the name is his too, as in Clear Tracker and Notelets).
 - **Nudges**, a new section in Settings: up to 20 reminders in your own words, each once, daily or on chosen days, with a switch. A once turns itself off afterwards.

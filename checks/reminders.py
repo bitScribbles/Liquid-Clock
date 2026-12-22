@@ -60,6 +60,10 @@ with sync_playwright() as p:
     ok(not fl.calls and pg.evaluate("__asked") == 0, 'nothing is asked or sent until a reminder is made')
     style = pg.evaluate("JSON.stringify(STYLE)")
     pg.click('#rmAdd'); audit(pg, 'the form')
+    # the focus ring (3px out, 2px wide) must fit inside the scrolling body, which clips it
+    cut = pg.evaluate("""(()=>{const b=document.getElementById('pbody').getBoundingClientRect(),out=[];for(const e of document.querySelectorAll('#pbody input,#pbody button,#pbody a')){
+      if(!e.offsetParent)continue;const r=e.getBoundingClientRect();if(r.left-5<b.left||r.right+5>b.right)out.push(e.id||e.className||e.textContent.slice(0,20))}return [...new Set(out)]})()""")
+    ok(not cut, f'the ring round whatever is in use is whole on both sides {cut or ""}')
     pg.click('.rmActs [type=submit]'); ok('few words' in pg.inner_text('#rmErr'), 'a reminder needs words')
     pg.fill('#rmWords', 'x'); pg.click('.rmForm .seg button:text-is("Days")'); pg.click('.rmActs [type=submit]'); ok('at least one day' in pg.inner_text('#rmErr'), 'and, for Days, a day')
     pg.click('.rmGhost'); ok(pg.locator('.rem').count() == 0 and pg.evaluate("document.activeElement.id") == 'rmAdd', 'Cancel keeps nothing, and focus goes back')
