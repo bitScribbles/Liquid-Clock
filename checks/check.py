@@ -2,6 +2,7 @@
 
 Run from the repo root after `cd checks && npm install`:
     python3 checks/check.py
+(checks/sand.py covers the sand, and can run at the same time.)
 Needs Python Playwright with Chromium. Screenshots go to checks/out/.
 """
 import http.server, os, socketserver, threading, functools
@@ -76,7 +77,7 @@ with sync_playwright() as p:
       const nm=document.getElementById('cuName');nm.value='Night <b>owl</b>';nm.dispatchEvent(new Event('input',{bubbles:true}));
       const t=document.querySelector('.pc[data-id=mine1]');r.push(t.textContent==='Night <b>owl</b>'&&!t.querySelector('b'));
       r.push(JSON.parse(localStorage.getItem('lc.mine'))[0].name==='Night <b>owl</b>');
-      r.push(document.querySelectorAll('#ps h4').length===2&&[...document.querySelectorAll('#ps .pg')][1].children.length===3);
+      r.push(document.querySelectorAll('#ps h4').length===3&&[...document.querySelectorAll('#ps .pg')][2].children.length===3);
       document.querySelector('.pc[data-id=mine3]').click();r.push(palId==='mine3'&&mine[2].name==='Palette 3'&&!mine[1]);
       const d=document.getElementById('cuDel');d.click();r.push(!!mine[2]);d.click();r.push(!mine[2]&&palId==='marquis'&&!document.getElementById('cu').classList.contains('show'));
       return r})()""")
@@ -91,8 +92,8 @@ with sync_playwright() as p:
       for(const id of Object.keys(PRESETS)){palId=id;applyPalette();const r=document.querySelector('.pc.on i').getBoundingClientRect();
         if(r.left-5<b.left-.5||r.right+5>b.right+.5)out.push(id)}palId='marquis';applyPalette();return out})()""")
     ok(not clip, f'Settings: the selected ring is never clipped {clip or ""}')
-    ok(pg.evaluate("[...document.querySelectorAll('#st h3')].map(h=>h.textContent).join()") == 'Clock,Colours,Liquid,Moments' and pg.text_content('#tCol') == 'Settings',
-       'Settings: grouped as Clock, Colours, Liquid, Moments')
+    ok(pg.evaluate("[...document.querySelectorAll('#st h3')].map(h=>h.textContent).join()") == 'Clock,Material,Colours,Moments' and pg.text_content('#tCol') == 'Settings',
+       'Settings: grouped as Clock, Material, Colours, Moments')
     # Clock: three tiles; only the chosen clock's options show
     tiles = lambda: pg.evaluate("[...document.querySelectorAll('.tile')].map(b=>b.lastChild.textContent+':'+b.getAttribute('aria-pressed')).join()")
     shown = lambda: pg.evaluate("[...document.querySelectorAll('#st .opts')].filter(o=>!o.hidden).map(o=>o.id).join()")
@@ -139,7 +140,7 @@ with sync_playwright() as p:
     ok(pg.evaluate("gl.getUniform(pr,uPara)===0&&gl.getUniform(pr,uLit)===1"), 'Deep works without Parallax')
     pg.click('[role=switch][data-k=cut]'); pg.wait_for_timeout(1500)
     ok(sw('cut') == 'true' and pg.evaluate("STYLE.cut==='on'&&gl.getUniform(pr,uCt)===1&&ck.style.mixBlendMode==='normal'"),
-       'Cut-out: a switch under Liquid; the clock canvas covers the liquid (no blending, no hand shadow)')
+       'Cut-out: a switch under Material; the clock canvas covers the liquid (no blending, no hand shadow)')
     ok(pg.evaluate("(()=>{const w=ck.width,h=ck.height,g=cx.getImageData(0,0,w,h).data,at=(x,y)=>g[(y*w+x)*4+3];return at(4,4)===255&&at(w/2|0,h/2|0)<20})()"),
        'Cut-out: the background is solid at the corner and open at the centre of the hands')
     pg.click('[role=switch][data-k=cut]'); pg.wait_for_timeout(300)

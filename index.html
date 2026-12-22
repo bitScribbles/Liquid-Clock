@@ -22,6 +22,7 @@ html{-webkit-text-size-adjust:100%}
 :root{--bg:#000;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 html,body{height:100%;margin:0;background:var(--bg);overflow:hidden}
 #clk{mix-blend-mode:multiply}
+canvas[hidden]{display:none!important}
 canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}   /* a drag stirs the liquid rather than panning the page */
 #hub{position:fixed;left:50%;top:50%;width:min(28vmin,128px);height:min(28vmin,128px);transform:translate(-50%,-50%);
  border:0;border-radius:50%;padding:0;background:transparent;cursor:pointer;z-index:2;
@@ -92,6 +93,8 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:
 .tile[aria-pressed=true]{color:var(--paper);font-weight:600}
 .tile[aria-pressed=true] i{outline-color:var(--teal);background:rgba(22,179,163,.12)}
 .opts[hidden]{display:none}
+.row small:empty{display:none}
+.seg.last,#oLiquid>:last-child{border-bottom:0}
 /* rows: a label (with an optional one-line hint) and, at the end, a switch or a pair of pills */
 .row,.seg{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 12px;min-height:52px;padding:4px 0;box-sizing:border-box;
  border-bottom:1px solid var(--rule);font:400 calc(15*var(--t))/1.3 var(--body);color:var(--text)}
@@ -184,7 +187,7 @@ button.row{width:100%;background:none;border-width:0 0 1px;text-align:left;curso
 #ob [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){#hub.new::after{animation:none}#pn,#pn.open,.sw,.sw::after{transition:none}#ob .dot::after{animation:none;opacity:0}}
 </style></head>
-<body><canvas id="bg"></canvas><canvas id="clk"></canvas>
+<body><canvas id="bg"></canvas><canvas id="clk"></canvas><div id="sandBox"></div>
 <button id="hub" aria-label="Settings and About"></button>
 <div id="ob" role="dialog" aria-modal="true" aria-labelledby="obT1"><div class="card">
 <section id="ob1">
@@ -217,25 +220,29 @@ button.row{width:100%;background:none;border-width:0 0 1px;text-align:left;curso
 <div id="pbody"><div id="vCol"><div id="st">
 <section aria-labelledby="hClock"><h3 id="hClock">Clock</h3>
 <div class="tiles" role="group" aria-labelledby="hClock"><button class="tile" data-v="hands"><i aria-hidden="true"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-linecap="round"><circle cx="20" cy="20" r="17" stroke-width="1.6" stroke-dasharray=".1 3.45"/><path d="M20 20 13 13M20 20 27 9" stroke-width="2.6"/></svg></i>Hands</button><button class="tile" data-v="digits"><i aria-hidden="true"><span class="tn">10:24</span><span class="td" style="right:12%;top:22%"></span></i>Digits</button><button class="tile" data-v="stacked"><i aria-hidden="true"><span class="tn st">10<br>24</span><span class="td" style="right:20%;top:14%"></span></i>Stacked</button></div>
-<div class="opts" id="oHands"><div class="seg" data-k="hands"><span>Hands</span><div><button data-v="bold">Bold</button><button data-v="fine">Fine</button></div></div><button class="row" role="switch" data-k="secs" data-on="on" data-off="off"><span class="l">Second hand</span><span class="sw" aria-hidden="true"></span></button><button class="row" role="switch" data-k="face" data-on="marks" data-off="plain"><span class="l">Face markings</span><span class="sw" aria-hidden="true"></span></button></div>
+<div class="opts" id="oHands"><div class="seg" data-k="hands"><span>Hands</span><div><button data-v="bold">Bold</button><button data-v="fine">Fine</button></div></div><button class="row" role="switch" data-k="secs" data-on="on" data-off="off"><span class="l">Second hand<small id="secHint"></small></span><span class="sw" aria-hidden="true"></span></button><button class="row" role="switch" data-k="face" data-on="marks" data-off="plain"><span class="l">Face markings</span><span class="sw" aria-hidden="true"></span></button></div>
 <div class="opts" id="oDigits" hidden><div class="seg" data-k="nums"><span>Numbers</span><div><button data-v="bold">Bold</button><button data-v="fine">Fine</button></div></div><button class="row" role="switch" data-k="dot" data-on="on" data-off="off"><span class="l">Seconds<small>A dot that travels round the time</small></span><span class="sw" aria-hidden="true"></span></button><button class="row" role="switch" data-k="h24" data-on="on" data-off="off"><span class="l">24-hour time</span><span class="sw" aria-hidden="true"></span></button></div>
 </section>
-<section aria-labelledby="hCol"><h3 id="hCol">Colours</h3><div id="ps" role="group" aria-labelledby="hCol"></div><div id="cu"></div></section>
-<section aria-labelledby="hLiquid"><h3 id="hLiquid">Liquid</h3>
+<section aria-labelledby="hMat"><h3 id="hMat">Material</h3>
+<div class="seg" data-k="mat"><span>Made of</span><div><button data-v="liquid">Liquid</button><button data-v="sand">Sand</button></div></div>
+<p id="snote" class="note" role="status"></p>
+<div id="oLiquid">
 <button class="row" role="switch" data-k="para" data-on="on" data-off="off"><span class="l">Parallax<small>The clock floats over the liquid as you tilt</small></span><span class="sw" aria-hidden="true"></span></button>
 <button class="row" role="switch" data-k="deep" data-on="on" data-off="off"><span class="l">Deep<small>The liquid becomes glossy paint that catches the light</small></span><span class="sw" aria-hidden="true"></span></button>
 <button class="row" role="switch" data-k="cut" data-on="on" data-off="off"><span class="l">Cut-out<small>The liquid shows only inside the clock</small></span><span class="sw" aria-hidden="true"></span></button>
+</div>
 <p id="dnote" class="note"></p>
 </section>
+<section aria-labelledby="hCol"><h3 id="hCol">Colours</h3><div id="ps" role="group" aria-labelledby="hCol"></div><div id="cu"></div></section>
 <section aria-labelledby="hMoments"><h3 id="hMoments">Moments</h3>
-<button class="row" role="switch" data-k="hours" data-on="spin" data-off="off"><span class="l">Spin on the hour<small>The liquid turns through the minute before and after each hour</small></span><span class="sw" aria-hidden="true"></span></button>
+<button class="row" role="switch" data-k="hours" data-on="spin" data-off="off"><span class="l">Spin on the hour<small>The liquid or sand turns through the minute before and after each hour</small></span><span class="sw" aria-hidden="true"></span></button>
 </section>
 </div></div>
 <div id="vAbout">
 <p class="title">Liquid Clock</p>
 <p class="by"><span class="b">by</span><span class="bit">&lt;bit/&gt;</span><span class="scr">Scribbles</span></p>
 <p class="lede">Time, kept in moving colour.</p>
-<p>Two hands, or the time in digits, over a living background, and very little else.</p>
+<p>Two hands, or the time in digits, over moving liquid or sand, and very little else.</p>
 <p class="ver">Version <span id="ver"></span></p>
 <section id="wn" aria-labelledby="hWn"><h3 id="hWn">What's new</h3><div id="wnList"></div><button type="button" id="wnMore" aria-expanded="false" aria-controls="wnOlder">Earlier updates</button></section>
 <hr>
@@ -247,9 +254,10 @@ button.row{width:100%;background:none;border-width:0 0 1px;text-align:left;curso
 <li>In the last ten seconds of every minute it builds, peaks as the minute turns, then settles.</li>
 <li>Through the minute before each hour, the liquid starts turning counterclockwise around the hands, small at the centre at first, then growing out to the minute ring. Through the minute after, it unwinds clockwise from the edge back to the centre. You can turn it off with On the hour, under Moments in Settings.</li>
 <li>Midnight is different. Through the last minute, all the colour is drawn, spiralling counterclockwise, into a small knot at the centre, leaving the clock bare. At 12:00 everything stops dead for a few seconds. Then the knot lets go and the colours spin slowly back out across the screen, in a new mix for the new day.</li>
-<li>Second hand, under Clock in Settings, adds a thin second hand in the palette's tips colour. It sweeps smoothly and leaves a faint wake in the liquid.</li>
-<li>Parallax, under Liquid in Settings, lifts the clock off the liquid. Tilt the phone and it shifts over it (the hands with their shadow). Deep, also under Liquid, turns the colours into a raised, glossy surface that catches the light as you tilt. On a computer, move the mouse instead.</li>
-<li>Cut-out, under Liquid in Settings, covers the liquid with the palette's background and lets it show only through the clock: wide hands (with the second hand and the dotted ring, if they're on) or the numbers themselves.</li>
+<li>Sand, under Material in Settings, swaps the liquid for thousands of loose grains. They settle where the plate beneath them is still, as sand does on a plate that's humming. As each minute ends the plate trembles, and the grains jump into a new pattern. The hands, or the digits, are heaps of paler sand. On the hour the pattern winds round the clock; at midnight every grain is drawn into one heap, then spreads out again. Drag a finger through it, and the time finds its way back.</li>
+<li>Second hand, under Clock in Settings, adds a thin second hand in the palette's tips colour. It sweeps smoothly and leaves a faint wake in the liquid. With Sand, it's a trail of grains running round the clock.</li>
+<li>Parallax, for the liquid under Material in Settings, lifts the clock off the liquid. Tilt the phone and it shifts over it (the hands with their shadow). Deep, beside it, turns the colours into a raised, glossy surface that catches the light as you tilt. On a computer, move the mouse instead.</li>
+<li>Cut-out, beside them, covers the liquid with the palette's background and lets it show only through the clock: wide hands (with the second hand and the dotted ring, if they're on) or the numbers themselves.</li>
 <li>Drag a finger across the liquid to stir it. The colours swirl after your finger, then slowly settle.</li>
 <li>Touch the centre of the clock to open Settings and About. Nothing else is a button.</li>
 </ul>
@@ -260,17 +268,18 @@ button.row{width:100%;background:none;border-width:0 0 1px;text-align:left;curso
 <p>Touch the clock once after opening it, and it asks the screen to stay on. If your phone still dims, set Auto-Lock (iPhone) or Screen timeout (Android) to a longer time while the clock is on display.</p>
 <p id="awake"></p>
 <p>Once it has opened, the clock keeps working without a connection.</p>
-<p>If your phone is set to reduce motion, the liquid stays calmer, the big moments are gentler, and Parallax and Deep hold still.</p>
+<p>If your phone is set to reduce motion, the liquid and the sand stay calmer, the big moments are gentler, and Parallax and Deep hold still.</p>
 
 <h3>Made by bitScribbles</h3>
 <p>Small apps, carefully made. Every one starts as a scribble. More at <a href="https://bitscribbles.com" target="_blank" rel="noopener">bitscribbles.com</a>.</p>
 <p>This one started with the giant wall clock behind the Marquis, glimpsed during the hour-long run across Paris that leads up to the final duel in John Wick: Chapter 4, and the question of whether a phone on a desk could feel like that.</p>
+<p>The sand came later, after the opening titles of The Lord of the Rings: The Rings of Power, where grains gather into patterns as if moved by sound.</p>
 
 <h3>Private by design</h3>
 <p>No account, no ads, no tracking, and nothing is sent anywhere. Your settings are remembered in this browser only. With Parallax or Deep on, the phone's tilt is read to move the picture and never leaves it.</p>
 
 <h3>Disclaimer</h3>
-<p>Liquid Clock is a fan-made tribute. It isn't affiliated with or endorsed by the makers of the John Wick films. It's provided as is, without warranty. When the time really matters, check another clock too.</p>
+<p>Liquid Clock is a fan-made tribute. It isn't affiliated with or endorsed by the makers of the John Wick films or The Lord of the Rings: The Rings of Power. It's provided as is, without warranty. When the time really matters, check another clock too.</p>
 <p class="signoff">The hour is always closer than you think. Tick tock.</p>
 
 <h3>Support</h3>
@@ -283,10 +292,11 @@ button.row{width:100%;background:none;border-width:0 0 1px;text-align:left;curso
 <p>Open source under the MIT licence. The code is on <a href="https://github.com/bitScribbles/Liquid-Clock" target="_blank" rel="noopener">GitHub</a>.</p>
 <p>Fonts: Space Grotesk, Inter, JetBrains Mono and Caveat, under the SIL Open Font License (<a href="fonts/OFL.txt" target="_blank" rel="noopener">the licence</a>).</p>
 <p>The liquid is domain-warped noise, after <a href="https://iquilezles.org/articles/warp/" target="_blank" rel="noopener">Inigo Quilez's article</a> on the technique.</p>
-<p>The fluid that stirs it, turns it on the hour and gathers it at midnight runs on <a href="https://github.com/amandaghassaei/gpu-io" target="_blank" rel="noopener">gpu-io</a>, Amanda Ghassaei's library for simulations on the GPU, under the MIT licence (<a href="lib/gpu-io-LICENSE.txt" target="_blank" rel="noopener">the licence</a>). The fluid itself follows Jos Stam's Stable Fluids. Everything else is written for Liquid Clock.</p>
+<p>The fluid that stirs it, turns it on the hour and gathers it at midnight runs on <a href="https://github.com/amandaghassaei/gpu-io" target="_blank" rel="noopener">gpu-io</a>, Amanda Ghassaei's library for simulations on the GPU, under the MIT licence (<a href="lib/gpu-io-LICENSE.txt" target="_blank" rel="noopener">the licence</a>). The fluid itself follows Jos Stam's Stable Fluids. The sand and everything else is written for Liquid Clock.</p>
 <p>© 2026 bitScribbles Studio Ltd.</p>
 </div></div></div>
 <script src="lib/gpu-io.min.js"></script>
+<script src="sand.js"></script>
 <script>
 // ---- liquid background (WebGL, domain-warped noise) ----
 // Domain warping after Inigo Quilez, https://iquilezles.org/articles/warp/ (credited in About).
@@ -385,7 +395,15 @@ const PRESETS={
  continental:{name:'Continental',base:'#0e0b08',c1:'#c8962e',c2:'#e8c46a',accent:'#7a1020',highlight:'#f4e2b0',hands:'#e6d3a8',s1:'#2f8f8a',s2:'#f6efe0',s3:'#a8622f'},
  ballerina:{name:'Ballerina',base:'#f3f5f9',c1:'#e0708a',c2:'#f4b7c3',accent:'#ff6a2b',highlight:'#ff3d7f',hands:'#6e2a44',s1:'#8ec5ee',s2:'#e9c46a',s3:'#ff8a3d'},
  seine:{name:'Seine',base:'#3d9fe6',c1:'#f4f7fb',c2:'#d3e6f6',accent:'#d7263d',highlight:'#ff5a4f',hands:'#4a1a24',s1:'#c99a2e',s2:'#eef4f9',s3:'#b81d2c',deep:'#5b1520',wisp:'#eef3f9'},
- berlin:{name:'Berlin',base:'#07090f',c1:'#1d6bff',c2:'#00c2d1',accent:'#ff3d3d',highlight:'#c43dff',hands:'#ffb0a0',s1:'#ffd23d',s2:'#ff3d8a',s3:'#7dff5a'}};
+ berlin:{name:'Berlin',base:'#07090f',c1:'#1d6bff',c2:'#00c2d1',accent:'#ff3d3d',highlight:'#c43dff',hands:'#ffb0a0',s1:'#ffd23d',s2:'#ff3d8a',s3:'#7dff5a'},
+ // the Sand group (1.23.0), after places in The Rings of Power; they work with the liquid too
+ golden:{name:'Golden sand',sand:1,base:'#14100c',c1:'#d08f30',c2:'#a8621e',accent:'#e9b75a',highlight:'#fff0c8',hands:'#ffd584',s1:'#33251a',s2:'#ffe3a3',s3:'#7a4a1e'},
+ goldsilver:{name:'Gold and silver',sand:1,base:'#0d1017',c1:'#e0a83e',c2:'#b9c4d6',accent:'#f3d98c',highlight:'#ffd76a',hands:'#fff6e6',s1:'#6f7d96',s2:'#fffaf0',s3:'#a87a26'},
+ autumn:{name:'Autumn wood',sand:1,base:'#0e1a14',c1:'#d9982b',c2:'#b4532a',accent:'#7d9a4a',highlight:'#ffb84a',hands:'#ffe9b0',s1:'#e8c976',s2:'#fff1c9',s3:'#4f6b34'},
+ mountain:{name:'Under the mountain',sand:1,base:'#10151c',c1:'#8fa3b8',c2:'#4f6478',accent:'#e07b2c',highlight:'#ff9a45',hands:'#dfeeff',s1:'#c9d6e2',s2:'#ffb066',s3:'#33465a'},
+ island:{name:'Island sea',sand:1,base:'#06222b',c1:'#2fa3a5',c2:'#e6d3a3',accent:'#1b6f8c',highlight:'#ff8a66',hands:'#fff1d2',s1:'#e2734f',s2:'#fff6e2',s3:'#0f8f8a'},
+ ember:{name:'Ash and ember',sand:1,base:'#0f0c0c',c1:'#d63a14',c2:'#6b6260',accent:'#ff8a1f',highlight:'#ff7a3a',hands:'#ffc98a',s1:'#332c2b',s2:'#ffd9a8',s3:'#8c1f0c'},
+ meadow:{name:'Wild meadow',sand:1,base:'#f1ebdc',c1:'#6f7f3a',c2:'#b5652b',accent:'#c99a2e',highlight:'#9c3f5c',hands:'#5c432c',s1:'#7d3550',s2:'#d9b24a',s3:'#4f7a5a'}};
 // Custom colours, named for what they colour on screen, in three groups
 const FIELDS=[['Liquid',[['base','Background'],['c1','Swirl'],['c2','Swirl blend'],['accent','Blooms']]],
  ['Details',[['s1','Fleck 1'],['s2','Fleck 2'],['s3','Fleck 3']]],
@@ -406,8 +424,10 @@ const mineName=i=>(mine[i].name||'').trim()||'Palette '+(i+1);
 const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 if(!palOf(palId))palId='marquis';
 let PAL={};
+let STYLE={};const sandOn=()=>STYLE.mat==='sand';   // filled in below, with the rest of the style
 const U={};['cBase','cW1','cW2','cAcc','cDeep','cHi','cPlum','cPlumD','cS1','cS2','cS3'].forEach(n=>U[n]=gl.getUniformLocation(pr,n));
 function applyPalette(){
+ gl.useProgram(pr);                                   // the fluid may have left its own program in use, most of all while the sand is showing
  const p=palOf(palId),B=hex(p.base),dark=lum(B)<.4,H=hex(p.hands);
  const core=dark?mixc(H,[1,1,1],.35):H.map(x=>x*.64);
  const deep=p.deep?hex(p.deep):(dark?mixc(hex(p.c1),hex(p.accent),.5).map(x=>x*.7):hex(p.c1).map(x=>x*.45));
@@ -416,6 +436,7 @@ function applyPalette(){
  set('cHi',hex(p.highlight));const wisp=p.wisp?hex(p.wisp):dark?mixc(H,hex(p.accent),.6):H;set('cPlum',wisp);set('cPlumD',p.wisp||dark?mixc(wisp,B,.35):H.map(x=>x*.64));
  set('cS1',hex(p.s1));set('cS2',hex(p.s2));set('cS3',hex(p.s3));
  PAL={base:p.base,dark,hands:p.hands,core:toHex(core),sec:toHex(dark?mixc(hex(p.highlight),[1,1,1],.15):hex(p.highlight).map(x=>x*.85))};
+ PAL.sand={plate:B,grains:[p.c1,p.c2,p.accent,p.s1].map(hex),hand:core,dark};PAL.sand.sec=hex(PAL.sec);
   document.querySelector('meta[name=theme-color]')?.setAttribute('content',p.base);
  store.set('lc.palette',palId);store.set('lc.mine',JSON.stringify(mine));
  renderUI();}
@@ -426,8 +447,9 @@ const chip=p=>`linear-gradient(135deg,${p.base} 0 28%,${p.c1} 28% 46%,${p.c2} 46
 const RAINBOW='conic-gradient(red,orange,yellow,lime,cyan,blue,magenta,red)';
 const pcBtn=(id,bg,label,on)=>`<button class="pc${on?' on':''}" data-id="${id}"><i style="background:${bg}"></i>${esc(label)}</button>`;
 function renderUI(){
- ps.innerHTML='<h4>Originals</h4><div class="pg">'+Object.entries(PRESETS).map(([id,p])=>pcBtn(id,chip(p),p.name,id===palId)).join('')+
-  '</div><h4>Your own</h4><div class="pg">'+mine.map((p,i)=>p?pcBtn('mine'+(i+1),chip(p),mineName(i),palId==='mine'+(i+1)):pcBtn('mine'+(i+1),RAINBOW,'New',false)).join('')+'</div>';
+ const group=(t,sand)=>`<h4>${t}</h4><div class="pg">`+Object.entries(PRESETS).filter(([,p])=>!!p.sand===sand).map(([id,p])=>pcBtn(id,chip(p),p.name,id===palId)).join('')+'</div>';
+ const G=[group('Originals',false),group('Sand',true)];if(sandOn())G.reverse();      // the group made for what's showing comes first
+ ps.innerHTML=G.join('')+'<h4>Your own</h4><div class="pg">'+mine.map((p,i)=>p?pcBtn('mine'+(i+1),chip(p),mineName(i),palId==='mine'+(i+1)):pcBtn('mine'+(i+1),RAINBOW,'New',false)).join('')+'</div>';
  const i=mineIdx(palId),p=palOf(palId);
  cu.classList.toggle('show',i>=0);
  if(i>=0&&!cu.dataset.built){cu.dataset.built=1;
@@ -448,7 +470,7 @@ cu.addEventListener('click',e=>{const b=e.target.closest('#cuDel');if(!b)return;
  if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Tap again to remove '+mineName(i);setTimeout(()=>{delete b.dataset.sure;b.textContent='Remove this palette'},4000);return;}  // two taps, so one slip can't lose it
  delete b.dataset.sure;mine[i]=null;palId='marquis';applyPalette();});
 
-const VERSION='1.22.1';
+const VERSION='1.23.0';
 document.getElementById('ver').textContent=VERSION;
 document.getElementById('mail').href='mailto:support@bitscribbles.com?subject='+encodeURIComponent('Liquid Clock '+VERSION);
 const hub=document.getElementById('hub'),tCol=document.getElementById('tCol'),tAbout=document.getElementById('tAbout');
@@ -459,6 +481,7 @@ function view(about){pn.classList.toggle('about',about);tCol.setAttribute('aria-
 // go without one (and then show no cue). After an update with a new entry, a teal dot breathes at the centre and on the
 // About tab until About has been opened. New people (the welcome) never see it.
 const WHATS_NEW=[
+ {v:'1.23.0',d:'2026-12-21',items:['Sand: the clock can now be made of moving sand instead of liquid. Choose it under Material in Settings. It takes a new pattern every minute, and you can drag a finger through it.','Seven new palettes, in their own Sand group under Colours. They work with the liquid too.']},
  {v:'1.22.0',d:'2026-12-16',items:['With digits, the seconds are a dot with its soft wake again, in place of the drop.']},
  {v:'1.21.0',d:'2026-12-15',items:['Bold hands get bolder face markings to match: bars for every five minutes and heavier numbers.','Your own: make up to three palettes of your own, and name them. Your Custom colours carry over as the first.']},
  {v:'1.20.0',d:'2026-12-15',items:['24-hour time is now a switch under Clock in Settings, for when the digits should show 24 hours whatever your region.']},
@@ -489,18 +512,33 @@ applyPalette();
 // ---- style: the clock (hands, digits or stacked) and its options, parallax, deep, on the hour ----
 // 12 or 24 hours starts from the region (phones don't share their own 24-hour switch with web pages), then it's a setting
 const REGION24=(()=>{try{const c=new Intl.DateTimeFormat(undefined,{hour:'numeric'}).resolvedOptions().hourCycle;return c==='h23'||c==='h24'}catch(e){return false}})();
-let STYLE={clock:'hands',hands:'bold',face:'plain',secs:'off',nums:'bold',dot:'on',cut:'off',hours:'spin',para:'off',deep:'off',h24:REGION24?'on':'off'};try{Object.assign(STYLE,JSON.parse(store.get('lc.style')||'{}'))}catch(e){}
+STYLE={mat:'liquid',clock:'hands',hands:'bold',face:'plain',secs:'off',nums:'bold',dot:'on',cut:'off',hours:'spin',para:'off',deep:'off',h24:REGION24?'on':'off'};try{Object.assign(STYLE,JSON.parse(store.get('lc.style')||'{}'))}catch(e){}
 if(STYLE.hours!=='off')STYLE.hours='spin';     // 1.12's On and 1.13's Drop (the drops are gone in 1.15) become Spin
 if(STYLE.depth){STYLE.para=STYLE.depth==='off'?'off':'on';STYLE.deep=STYLE.depth==='deep'?'on':'off';}   // 1.14 and before: one Depth setting
 delete STYLE.depth;delete STYLE.ink;            // and Edges (Ink) is gone
 if(!['hands','digits','stacked'].includes(STYLE.clock))STYLE.clock='hands';
 const digital=()=>STYLE.clock!=='hands';
-const tilted=()=>STYLE.para==='on'||STYLE.deep==='on';
+if(STYLE.mat!=='sand')STYLE.mat='liquid';
+// Liquid or Sand (1.23.0). Each keeps its own palette, second hand and face markings (STYLE.kept), so trying one doesn't
+// change the other; sand starts with its own gold, the ring and the runner.
+let SAND=null,sandNo=false;
+function setMat(m){if(m===STYLE.mat)return;const k=STYLE.kept||{};k[STYLE.mat]={pal:palId,secs:STYLE.secs,face:STYLE.face};
+ const w=k[m]||{pal:'golden',secs:'on',face:'marks'};STYLE.kept=k;STYLE.mat=m;STYLE.secs=w.secs;STYLE.face=w.face;palId=palOf(w.pal)?w.pal:m==='sand'?'golden':'marquis';}
+function sandReady(){                                  // makes the sand the first time it's wanted; without WebGL 2 the liquid stays
+ if(SAND&&SAND.lost){SAND.canvas.remove();SAND=null;}
+ if(SAND||sandNo)return !!SAND;
+ try{SAND=window.makeSand?makeSand(()=>CALM.matches):null;}catch(e){console.warn('Sand unavailable',e);}
+ if(!SAND){sandNo=true;return false;}
+ document.getElementById('sandBox').append(SAND.canvas);if(window.innerWidth)SAND.resize(innerWidth,innerHeight,Math.min(devicePixelRatio||1,2));return true;}
+const tilted=()=>!sandOn()&&(STYLE.para==='on'||STYLE.deep==='on');
 const stEl=document.getElementById('st'),
       uPara=gl.getUniformLocation(pr,'para'),uLit=gl.getUniformLocation(pr,'lit'),uHw=gl.getUniformLocation(pr,'hw'),uSec=gl.getUniformLocation(pr,'sec'),uSa=gl.getUniformLocation(pr,'sa'),uTl=gl.getUniformLocation(pr,'tl'),
       uDg=gl.getUniformLocation(pr,'dg'),uCt=gl.getUniformLocation(pr,'ct'),uBx=gl.getUniformLocation(pr,'bx'),uDp=gl.getUniformLocation(pr,'dp');
 function applyStyle(){
- gl.uniform1f(uPara,STYLE.para==='on'?1:0);gl.uniform1f(uLit,STYLE.deep==='on'?1:0);gl.uniform1f(uHw,STYLE.hands==='fine'?0:1);gl.uniform1f(uSec,!digital()&&STYLE.secs==='on'?1:0);gl.uniform1f(uDg,digital()?1:0);gl.uniform1f(uCt,STYLE.cut==='on'?1:0);
+ if(sandOn()&&!sandReady()){setMat('liquid');applyPalette();document.getElementById('snote').textContent="This browser can't draw the sand, so the clock stays liquid.";}
+ const sand=sandOn();bg.hidden=document.getElementById('clk').hidden=sand;if(SAND)SAND.canvas.hidden=!sand;
+ document.getElementById('oLiquid').hidden=sand;stEl.querySelector('[data-k=mat]').classList.toggle('last',sand);document.getElementById('secHint').textContent=sand?'A trail of sand that runs round the clock':'';
+ gl.useProgram(pr);gl.uniform1f(uPara,STYLE.para==='on'?1:0);gl.uniform1f(uLit,STYLE.deep==='on'?1:0);gl.uniform1f(uHw,STYLE.hands==='fine'?0:1);gl.uniform1f(uSec,!digital()&&STYLE.secs==='on'?1:0);gl.uniform1f(uDg,digital()?1:0);gl.uniform1f(uCt,STYLE.cut==='on'?1:0);
  if(tilted())listenTilt();depthNote();
  stEl.querySelectorAll('.seg').forEach(g=>g.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',STYLE[g.dataset.k]===b.dataset.v)));
  stEl.querySelectorAll('[role=switch]').forEach(b=>b.setAttribute('aria-checked',STYLE[b.dataset.k]===b.dataset.on));
@@ -511,6 +549,7 @@ stEl.addEventListener('click',e=>{let k,v;const b=e.target.closest('.seg button,
  if(b.matches('.tile')){k='clock';v=b.dataset.v;}
  else if(b.matches('[role=switch]')){k=b.dataset.k;v=STYLE[k]===b.dataset.on?b.dataset.off:b.dataset.on;}
  else{k=b.closest('.seg').dataset.k;v=b.dataset.v;}
+ if(k==='mat'){document.getElementById('snote').textContent='';setMat(v);applyPalette();applyStyle();return;}
  STYLE[k]=v;if((k==='para'||k==='deep')&&v==='on')askTilt();applyStyle();});
 
 // ---- depth: tilt the phone (or move the mouse) and the hands, their shadow, the liquid and its light shift ----
@@ -539,7 +578,7 @@ function tiltStep(dt){
  if(CALM.matches)aim=[0,0];                             // reduce motion: hold still
  else if(n-tiltAt>1500&&n-mouseAt>8000){const s=n/1000;aim=[.45*Math.sin(s*.21),.35*Math.sin(s*.13+1)];} // no sensor: a slow drift
  const k=Math.min(1,dt*5);tilt=[tilt[0]+(aim[0]-tilt[0])*k,tilt[1]+(aim[1]-tilt[1])*k];}
-applyStyle();
+applyPalette();applyStyle();
 addEventListener('pointerdown',()=>{if(tilted())askTilt();},{once:true});   // a saved Parallax or Deep asks again on the first touch
 // ---- welcome: what it is and where the settings are; then, in a browser tab, how to install it ----
 // Device and browser detection follows Clear Tracker's (src/lib/install.ts); install clips per
@@ -661,7 +700,7 @@ const uFmap=gl.getUniformLocation(pr,'fmap'),uFon=gl.getUniformLocation(pr,'fon'
       uHa=gl.getUniformLocation(pr,'ha'),uMa=gl.getUniformLocation(pr,'ma');
 let W,H,D,Ph=0,last=0,tFz=0;
 function size(){D=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;
- bg.width=W*D*.5;bg.height=H*D*.5;ck.width=W*D;ck.height=H*D;gl.viewport(0,0,bg.width,bg.height);if(window.FL)FL.resize();}
+ bg.width=W*D*.5;bg.height=H*D*.5;ck.width=W*D;ck.height=H*D;gl.viewport(0,0,bg.width,bg.height);if(window.FL)FL.resize();if(SAND)SAND.resize(W,H,D);}
 addEventListener('resize',size);
 
 // ---- Stir (prototype): drag a finger and the liquid follows, leaving a wake that heals ----
@@ -731,8 +770,10 @@ const FL=(()=>{if(!window.GPUIO)return null;try{
 window.FL=FL;size();
 // a finger (or a held mouse) dragged anywhere but the settings stirs the liquid
 const drags={};
-addEventListener('pointerdown',e=>{if(!FL||pn.classList.contains('open')||e.target.closest&&e.target.closest('#pn,#ob'))return;drags[e.pointerId]=[e.clientX,e.clientY];});
-addEventListener('pointermove',e=>{const d=drags[e.pointerId];if(!d)return;FL.stir(d[0],d[1],e.clientX,e.clientY);drags[e.pointerId]=[e.clientX,e.clientY];});
+addEventListener('pointerdown',e=>{if(!FL&&!SAND||pn.classList.contains('open')||e.target.closest&&e.target.closest('#pn,#ob'))return;drags[e.pointerId]=[e.clientX,e.clientY,e.timeStamp];});
+addEventListener('pointermove',e=>{const d=drags[e.pointerId];if(!d)return;
+ if(sandOn()&&SAND)SAND.stir(d[0],d[1],e.clientX,e.clientY,(e.timeStamp-d[2])/1000);else if(FL)FL.stir(d[0],d[1],e.clientX,e.clientY);
+ drags[e.pointerId]=[e.clientX,e.clientY,e.timeStamp];});
 ['pointerup','pointercancel','pointerleave'].forEach(n=>addEventListener(n,e=>delete drags[e.pointerId]));
 
 // preview a time: add ?t=23:59:30 to the URL, or ?hour for the spin into the next hour
@@ -931,12 +972,29 @@ let lastDraw=-1e9;
 function frameGap(S,sinceTap){                      // milliseconds to wait between drawn frames
  if(S.gth&&S.gth[0]>0||sinceTap<1500)return 0;     // midnight, or just touched or stirred: every frame
  return 1000/30-3;}                                  // calm: 30 fps
+// ---- sand (1.23.0; sand.js moves and draws the grains): what it shows now. A new pattern each minute, and each day starts
+// from a different one. The hour turns the pattern as it turns the liquid; midnight draws every grain into one heap,
+// holds it, then lets it spread into the new day's pattern.
+function sandGather(x){const k=CALM.matches?.5:1;if(x<-60||x>=G_HOLD+G_OUT)return[0,0,0,0];
+ if(x<0){const p=(x+60)/60;return[p*p*(3-2*p),Math.min(1,p*1.6),5*k*p,0];}
+ if(x<G_HOLD)return[1,1,5*k,1];
+ const u=(x-G_HOLD)/G_OUT,e=Math.pow(1-u,5);return[e,u<.45?1:Math.max(0,1-(u-.45)/.4),5*k*e,0];}
+function sandState(S,sinceTap){const d=new Date(Date.now()+off),fig=digital();
+ return{ha:S.ha,ma:S.ma,sa:S.sa,s:d.getSeconds()+d.getMilliseconds()/1000,min:d.getHours()*60+d.getMinutes()+d.getDate()*3,
+  lines:fig?numLines(d):null,weight:STYLE.nums==='fine'?500:700,fine:!fig&&STYLE.hands==='fine',ring:fig?STYLE.dot==='on':STYLE.face==='marks',run:fig?STYLE.dot==='on':STYLE.secs==='on',
+  tap:Math.exp(-sinceTap/700),hsp:S.hsp,spw:S.spw,g:sandGather(S.mx)};}
+let slow=0,rafAt=0;                                  // a device that can't keep up (under about 22 pictures a second) gets fewer, larger grains
+function sandPace(ms){const g=ms-rafAt;rafAt=ms;if(g>1000)return;slow=Math.max(0,slow+(g>45?1:-1));if(slow>45){slow=0;SAND.ease();}}
+function sandFrame(S,dt,sinceTap){if(SAND.lost&&!sandReady()){applyStyle();return;}
+ const s=sandState(S,sinceTap);SAND.step(dt,s);SAND.draw(PAL.sand,s);}
 function frame(ms){
  requestAnimationFrame(frame);
  const S=state(),now=performance.now(),sinceTap=now-tapAt;S.pu=Math.max(S.pu,Math.exp(-sinceTap/700));
- if(ms-lastDraw<frameGap(S,Math.min(sinceTap,FL?now-FL.at:1e9)))return;
+ if(sandOn())sandPace(ms);
+ if(ms-lastDraw<frameGap(S,Math.min(sinceTap,sandOn()?now-SAND.at:FL?now-FL.at:1e9)))return;
  lastDraw=ms;
  const t=ms/1000,dt=Math.min(.1,(ms-last)/1000);last=ms;
+ if(sandOn()){sandFrame(S,dt,sinceTap);return;}
  if(FL){FL.drive(fluidDrive(S));if(!S.frz)FL.step(dt);gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,bg.width,bg.height);gl.disable(gl.BLEND);  // gpu-io shares the
   gl.useProgram(pr);gl.bindBuffer(gl.ARRAY_BUFFER,vbuf);gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,2,gl.FLOAT,false,0,0);  // context: put
   gl.activeTexture(gl.TEXTURE4);gl.bindTexture(gl.TEXTURE_2D,FL.on?FL.tex():null);gl.uniform1i(uFmap,4);gl.uniform1f(uFon,FL.on?1:0);gl.activeTexture(gl.TEXTURE0);}  // ours back
