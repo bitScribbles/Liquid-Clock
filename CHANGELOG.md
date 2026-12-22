@@ -2,6 +2,13 @@
 
 One entry per version. The version is `VERSION` in `index.html`; it shows in About and in the feedback email's subject.
 
+## 1.27.0 — 22 December 2026
+The clock can run inside another page, for the Liquid Clock card on bitscribbles.com/apps (Hugh: "Perfect! Let's build it"). Nothing changes for anyone using the clock itself.
+- **`?embed`:** only the clock, with no settings, welcome, nudges, wake lock or offline copy. It neither reads nor saves settings, so a visitor's own clock is left alone.
+- A drag on it stirs and never scrolls the page around it.
+- The page around it sends `{lc:{mat,clock,run}}`: liquid or sand; hands, digits or stacked; run or pause. The clock answers `loaded`, `ready` (it's drawing) and `mat` (which material it's showing, as the sand needs WebGL 2). Its hands sweep round from ten past ten, where the site's still picture has them.
+- New `checks/embed.py`.
+
 ## 1.26.1 — 22 December 2026
 - **Focus ring cut off on the left** (Hugh, on his iPhone: "The left edge of the box gets cut off"): the scrolling part of Settings and About clipped it. It now has the same room on the left as on the right, so the ring is whole round everything there.
 - Nudges: the time sits at the left of its box on iPhone, like the words above it (iPhone centres it by itself).
