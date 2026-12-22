@@ -252,6 +252,21 @@ with sync_playwright() as p:
     pg.evaluate("off=new Date(2026,0,5,10,10,20).getTime()-Date.now();if(pn.classList.contains('open'))closePanel();FL.reset();FL.on=false;FL.at=-1e9"); pg.wait_for_timeout(300)   # a calm moment, nothing driving the fluid
     pg.mouse.move(150, 100); pg.mouse.down(); pg.mouse.move(320, 130, steps=6); pg.mouse.up(); pg.wait_for_timeout(100)
     ok(pg.evaluate("FL.on && FL.at>0"), 'stir: a drag across the liquid stirs it')
+    ok(pg.evaluate("FL.clockOn()>0"), 'stir: the clock goes with the liquid')
+    fw = page(viewport={"width": 390, "height": 664})   # stepped by hand, with its own time: the clock bends, then is back; a moment never moves it
+    fw.add_init_script("window.requestAnimationFrame=()=>0;window.__ms=1000;performance.now=()=>window.__ms")
+    fw.goto(URL); fw.wait_for_timeout(600)
+    fw.evaluate("""window.go=(n,stir,at)=>{for(let i=0;i<n;i++){__ms+=33;if(stir)FL.stir(200+i*8,300,208+i*8,300);off=at-Date.now();lastDraw=-1e9;frame(__ms);}
+      const t=FL.clockTex(),f=gl.createFramebuffer(),w=Math.ceil(innerWidth/3),h=Math.ceil(innerHeight/3),a=new Float32Array(w*h*4);gl.bindFramebuffer(gl.FRAMEBUFFER,f);
+      gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,t,0);gl.readPixels(0,0,w,h,gl.RGBA,gl.FLOAT,a);const e=gl.getError();gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.deleteFramebuffer(f);
+      let m=0;for(let i=0;i<a.length;i+=4)m=Math.max(m,Math.abs(a[i])*innerWidth,Math.abs(a[i+1])*innerHeight);return [m,ck.style.visibility,e]}""")
+    T_ = "new Date(2026,0,5,10,10,20).getTime()"
+    bent = fw.evaluate(f"go(12,true,{T_})"); back = fw.evaluate(f"go(105,false,{T_})"); rest = fw.evaluate(f"go(150,false,{T_})")
+    ok(bent[0] > 20 and bent[1] == 'hidden' and bent[2] == 0, f'stir: the hands bend with the liquid (up to {bent[0]:.0f} px)')
+    ok(back[0] < bent[0] * .25, f'stir: the time is flowing back 3.5 s later ({back[0]:.1f} px)')
+    ok(rest[0] == 0 and rest[1] == '', 'stir: then the clock is its own canvas again, in place')
+    hr = fw.evaluate("go(20,false,new Date(2026,0,5,10,59,40).getTime())"); hs = fw.evaluate("go(10,true,new Date(2026,0,5,10,59,41).getTime())")
+    ok(hr[0] == 0 and hs[0] == 0, "stir: the hour's spin never moves the hands"); fw.context.close()
     ok(pg.evaluate("FL.at=performance.now()-16e3;FL.drive(null);FL.step(.016);!FL.on"), 'stir: after 15 s untouched the fluid rests')
     pg.evaluate("FL.at=-1e9"); pg.click('#hub', force=True); pg.wait_for_timeout(500)
     bb = pg.query_selector('#pn').bounding_box(); pg.mouse.move(bb['x']+20, bb['y']+bb['height']/2); pg.mouse.down()

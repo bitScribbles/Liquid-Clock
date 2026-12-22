@@ -258,7 +258,7 @@ button.row{width:100%;background:none;border-width:0 0 1px;text-align:left;curso
 <li>Second hand, under Clock in Settings, adds a thin second hand in the palette's tips colour. It sweeps smoothly and leaves a faint wake in the liquid. With Sand, it's a trail of grains running round the clock.</li>
 <li>Parallax, for the liquid under Material in Settings, lifts the clock off the liquid. Tilt the phone and it shifts over it (the hands with their shadow). Deep, beside it, turns the colours into a raised, glossy surface that catches the light as you tilt. On a computer, move the mouse instead.</li>
 <li>Cut-out, beside them, covers the liquid with the palette's background and lets it show only through the clock: wide hands (with the second hand and the dotted ring, if they're on) or the numbers themselves.</li>
-<li>Drag a finger across the liquid to stir it. The colours swirl after your finger, then slowly settle.</li>
+<li>Drag a finger across the liquid to stir it. The colours swirl after your finger, and the hands or digits bend with them. The time flows back into place in a few seconds; the colours take a little longer.</li>
 <li>Touch the centre of the clock to open Settings and About. Nothing else is a button.</li>
 </ul>
 
@@ -470,7 +470,7 @@ cu.addEventListener('click',e=>{const b=e.target.closest('#cuDel');if(!b)return;
  if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Tap again to remove '+mineName(i);setTimeout(()=>{delete b.dataset.sure;b.textContent='Remove this palette'},4000);return;}  // two taps, so one slip can't lose it
  delete b.dataset.sure;mine[i]=null;palId='marquis';applyPalette();});
 
-const VERSION='1.23.0';
+const VERSION='1.24.0';
 document.getElementById('ver').textContent=VERSION;
 document.getElementById('mail').href='mailto:support@bitscribbles.com?subject='+encodeURIComponent('Liquid Clock '+VERSION);
 const hub=document.getElementById('hub'),tCol=document.getElementById('tCol'),tAbout=document.getElementById('tAbout');
@@ -481,6 +481,7 @@ function view(about){pn.classList.toggle('about',about);tCol.setAttribute('aria-
 // go without one (and then show no cue). After an update with a new entry, a teal dot breathes at the centre and on the
 // About tab until About has been opened. New people (the welcome) never see it.
 const WHATS_NEW=[
+ {v:'1.24.0',d:'2026-12-21',items:['Drag a finger through the liquid and the clock now goes with it, as it does in the sand. The hands or digits bend and swirl, then flow back into place in a few seconds.']},
  {v:'1.23.0',d:'2026-12-21',items:['Sand: the clock can now be made of moving sand instead of liquid. Choose it under Material in Settings. It takes a new pattern every minute, and you can drag a finger through it.','Seven new palettes, in their own Sand group under Colours. They work with the liquid too.']},
  {v:'1.22.0',d:'2026-12-16',items:['With digits, the seconds are a dot with its soft wake again, in place of the drop.']},
  {v:'1.21.0',d:'2026-12-15',items:['Bold hands get bolder face markings to match: bars for every five minutes and heavier numbers.','Your own: make up to three palettes of your own, and name them. Your Custom colours carry over as the first.']},
@@ -699,8 +700,31 @@ const ck=document.getElementById('clk'),cx=ck.getContext('2d');
 const uFmap=gl.getUniformLocation(pr,'fmap'),uFon=gl.getUniformLocation(pr,'fon'),uP=gl.getUniformLocation(pr,'P'),uPu=gl.getUniformLocation(pr,'pu'),
       uHa=gl.getUniformLocation(pr,'ha'),uMa=gl.getUniformLocation(pr,'ma');
 let W,H,D,Ph=0,last=0,tFz=0;
+// The liquid is drawn at half size into a texture (lay.w x lay.h), then laid onto the full-size canvas. While the liquid is
+// being stirred (1.24.0) the clock is laid on here too, read through the fluid's own map of the clock, so the hands, figures
+// and markings bend and flow with it. The rest of the time the clock is its own canvas on top, and this costs almost nothing.
+const lay=(()=>{const p=gl.createProgram();gl.attachShader(p,sh(gl.VERTEX_SHADER,vs));gl.attachShader(p,sh(gl.FRAGMENT_SHADER,`precision highp float;
+ uniform vec2 r;uniform sampler2D liq,clk,cmap;uniform float on,mode;   // mode: 0 multiply, 1 screen, 2 cut-out
+ void main(){vec2 q=gl_FragCoord.xy/r;vec3 b=texture2D(liq,q).rgb;
+  if(on>0.){vec4 c=texture2D(clk,q+texture2D(cmap,q).xy);b=mode<.5?b*(1.-c.a)+b*c.rgb:mode<1.5?b+c.rgb-b*c.rgb:b*(1.-c.a)+c.rgb;}
+  gl_FragColor=vec4(b,1.);}`));gl.bindAttribLocation(p,0,'p');gl.linkProgram(p);
+ const u={};['r','liq','clk','cmap','on','mode'].forEach(n=>u[n]=gl.getUniformLocation(p,n));
+ const tex=()=>{const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);for(const[k,v]of[[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,k,v);return t;};
+ gl.activeTexture(gl.TEXTURE5);const liq=tex();gl.activeTexture(gl.TEXTURE6);const clk=tex(),fb=gl.createFramebuffer();gl.activeTexture(gl.TEXTURE0);
+ return{p,w:1,h:1,
+  resize(){this.w=Math.max(1,Math.round(W*D/2));this.h=Math.max(1,Math.round(H*D/2));gl.activeTexture(gl.TEXTURE5);gl.bindTexture(gl.TEXTURE_2D,liq);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,0);
+   gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,this.w,this.h,0,gl.RGBA,gl.UNSIGNED_BYTE,null);gl.bindFramebuffer(gl.FRAMEBUFFER,fb);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,liq,0);
+   gl.bindTexture(gl.TEXTURE_2D,null);gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.activeTexture(gl.TEXTURE0);},
+  begin(){gl.activeTexture(gl.TEXTURE5);gl.bindTexture(gl.TEXTURE_2D,null);gl.activeTexture(gl.TEXTURE0);gl.bindFramebuffer(gl.FRAMEBUFFER,fb);gl.viewport(0,0,this.w,this.h);},
+  end(on){gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,bg.width,bg.height);gl.useProgram(p);
+   gl.activeTexture(gl.TEXTURE5);gl.bindTexture(gl.TEXTURE_2D,liq);gl.activeTexture(gl.TEXTURE6);gl.bindTexture(gl.TEXTURE_2D,clk);
+   if(on){gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,1);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,1);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,ck);
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,0);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,0);gl.activeTexture(gl.TEXTURE7);gl.bindTexture(gl.TEXTURE_2D,FL.clockTex());}
+   gl.uniform2f(u.r,bg.width,bg.height);gl.uniform1i(u.liq,5);gl.uniform1i(u.clk,6);gl.uniform1i(u.cmap,7);gl.uniform1f(u.on,on?1:0);
+   gl.uniform1f(u.mode,STYLE.cut==='on'?2:PAL.dark?1:0);gl.drawArrays(gl.TRIANGLES,0,3);gl.activeTexture(gl.TEXTURE0);gl.useProgram(pr);
+   const v=on?'hidden':'';if(ck.style.visibility!==v)ck.style.visibility=v;}};})();
 function size(){D=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;
- bg.width=W*D*.5;bg.height=H*D*.5;ck.width=W*D;ck.height=H*D;gl.viewport(0,0,bg.width,bg.height);if(window.FL)FL.resize();if(SAND)SAND.resize(W,H,D);}
+ bg.width=ck.width=W*D;bg.height=ck.height=H*D;lay.resize();if(window.FL)FL.resize();if(SAND)SAND.resize(W,H,D);}
 addEventListener('resize',size);
 
 // ---- Stir (prototype): drag a finger and the liquid follows, leaving a wake that heals ----
@@ -714,7 +738,7 @@ const FL=(()=>{if(!window.GPUIO)return null;try{
  const L=(name,w,h,n,f,b)=>new GPULayer(composer,{name,dimensions:[w,h],type:FLOAT,filter:f,numComponents:n,wrapX:CLAMP_TO_EDGE,wrapY:CLAMP_TO_EDGE,numBuffers:b});
  const P=(name,src,u)=>new GPUProgram(composer,{name,fragmentShader:src,uniforms:u});
  const I=(name,value)=>({name,value,type:INT}),F=(name,value)=>({name,value,type:FLOAT});
- let vel,div,pre,map,hat,px=[1,1];
+ let vel,div,pre,map,hat,cmap,px=[1,1];
  const advV=P('advV',`in vec2 v_uv;uniform sampler2D u_v;uniform vec2 u_dim;uniform float u_damp;out vec2 out_v;
   void main(){out_v=texture(u_v,v_uv-texture(u_v,v_uv).xy/u_dim).xy*u_damp;}`,[I('u_v',0),F('u_dim',[1,1]),F('u_damp',.985)]);
  const divP=P('div',`in vec2 v_uv;uniform sampler2D u_v;uniform vec2 u_px;out float out_d;
@@ -743,27 +767,37 @@ const FL=(()=>{if(!window.GPUIO)return null;try{
   void main(){vec2 v=texture(u_v,v_uv).xy,p=v_uv*u_dim-u_c;float r=max(length(p),1e-3);
   float m=smoothstep(u_rin-60.,u_rin,r)*(1.-smoothstep(u_rout-u_w*.85,u_rout+u_w*.15,r)),sp=u_vort>.5?u_om*(r<60.?r:3600./r):u_om*r;
   out_v=mix(v,vec2(-p.y,p.x)/r*sp,u_k*m);}`,[I('u_v',0),F('u_dim',[1,1]),F('u_c',[0,0]),F('u_om',0),F('u_rin',0),F('u_rout',0),F('u_k',0),F('u_vort',0),F('u_w',80)]);
+ const still=P('still',`in vec2 v_uv;uniform sampler2D u_m;out vec2 out_m;void main(){out_m=texture(u_m,v_uv).xy;}`,[I('u_m',0)]);   // the clock's map let go,
+ const ease=P('ease',`in vec2 v_uv;uniform sampler2D u_m;out vec2 out_m;void main(){out_m=texture(u_m,v_uv).xy*.9;}`,[I('u_m',0)]);   // while a moment drives the fluid
  const touch=P('touch',`in vec2 v_uv;in vec2 v_uv_local;uniform sampler2D u_v;uniform vec2 u_vec;out vec2 out_v;
   void main(){vec2 r=v_uv_local*2.-1.;vec2 v=texture(u_v,v_uv).xy+max(0.,1.-dot(r,r))*u_vec*1.5;float m=length(v);
   out_v=m>${MAXV}.?v/m*${MAXV}.:v;}`,[I('u_v',0),F('u_vec',[0,0])]);
+ const CLOCK_MS=8000;                                 // the clock is back in place well before this
  const api={at:-1e9,on:false,d:null,tex:()=>map.currentState.texture,
+  // the clock has its own map (1.24.0): only a finger moves it, never the hour's spin or midnight, and it heals sooner than the
+  // colours, so the time is soon readable again. clockOn: how far through its return it is not (1 just stirred, 0 in place).
+  clockAt:-1e9,clockTex:()=>cmap.currentState.texture,clockOn(){return api.on?Math.max(0,1-(performance.now()-api.clockAt)/CLOCK_MS):0;},
   // the clock's own moments drive the fluid too: d = {om, rin, rout, k, vort, inflow, relax} or null
   drive(d){api.d=d;if(d){api.on=true;api.at=performance.now();force.setUniform('u_om',d.om||0);force.setUniform('u_rin',d.rin||0);
     force.setUniform('u_rout',d.rout||0);force.setUniform('u_k',d.k||0);force.setUniform('u_vort',d.vort||0);force.setUniform('u_w',d.w||80);}
    [advM,fixM].forEach(p=>p.setUniform('u_in',d&&d.inflow||0));fixM.setUniform('u_relax',d&&d.relax||.996);},
-  reset(){vel.clear(true);map.clear(true);},
-  resize(){composer.resize([bg.width,bg.height]);[vel,div,pre,map,hat].forEach(l=>l&&l.dispose());
+  reset(){vel.clear(true);map.clear(true);cmap.clear(true);api.clockAt=-1e9;},
+  resize(){composer.resize([bg.width,bg.height]);[vel,div,pre,map,hat,cmap].forEach(l=>l&&l.dispose());
    const w=Math.ceil(innerWidth/VS),h=Math.ceil(innerHeight/VS);px=[1/w,1/h];
    vel=L('vel',w,h,2,LINEAR,2);div=L('div',w,h,1,NEAREST,1);pre=L('pre',w,h,1,NEAREST,2);
-   map=L('map',Math.ceil(innerWidth/MS),Math.ceil(innerHeight/MS),2,LINEAR,2);hat=L('hat',map.width,map.height,2,LINEAR,1);
+   map=L('map',Math.ceil(innerWidth/MS),Math.ceil(innerHeight/MS),2,LINEAR,2);hat=L('hat',map.width,map.height,2,LINEAR,1);cmap=L('cmap',map.width,map.height,2,LINEAR,2);api.clockAt=-1e9;
    [divP,jac,grad].forEach(p=>p.setUniform('u_px',px));[advV,advM,fixM,force].forEach(p=>p.setUniform('u_dim',[innerWidth,innerHeight]));[advM,fixM,force].forEach(p=>p.setUniform('u_c',[innerWidth/2,innerHeight/2]));
    fixM.setUniform('u_px',[1/map.width,1/map.height]);api.on=false;},
-  step(dt){if(!api.on)return;if(performance.now()-api.at>15000){vel.clear(true);map.clear(true);api.on=false;return;}
+  step(dt){if(!api.on)return;if(performance.now()-api.at>15000){api.reset();api.on=false;return;}
    const n=Math.max(1,Math.min(4,Math.round(dt*60)));
    for(let i=0;i<n;i++){if(api.d&&api.d.k)composer.step({program:force,input:vel,output:vel});composer.step({program:advV,input:vel,output:vel});composer.step({program:divP,input:vel,output:div});
     for(let j=0;j<JACOBI;j++)composer.step({program:jac,input:[pre,div],output:pre});
-    composer.step({program:grad,input:[pre,vel],output:vel});composer.step({program:advM,input:[map,vel],output:hat});composer.step({program:fixM,input:[map,hat,vel],output:map});}},
-  stir(x0,y0,x1,y1){if(x0===x1&&y0===y1)return;const k=bg.width/innerWidth;api.on=true;api.at=performance.now();
+    composer.step({program:grad,input:[pre,vel],output:vel});composer.step({program:advM,input:[map,vel],output:hat});composer.step({program:fixM,input:[map,hat,vel],output:map});}
+   if(!api.clockOn()){if(api.clockAt>0){cmap.clear(true);api.clockAt=-1e9;}return;}
+   // one step a frame, carried by the last velocity: held while the finger moves, then flowing back
+   const since=performance.now()-api.clockAt,heal=api.d?.9:since<250?.996:.975;advM.setUniform('u_in',0);fixM.setUniform('u_in',0);fixM.setUniform('u_relax',heal);
+   for(let i=0;i<n;i++){composer.step({program:api.d?still:advM,input:api.d?cmap:[cmap,vel],output:hat});if(api.d)composer.step({program:ease,input:hat,output:cmap});else composer.step({program:fixM,input:[cmap,hat,vel],output:cmap});}},
+  stir(x0,y0,x1,y1){if(x0===x1&&y0===y1)return;const k=bg.width/innerWidth;api.on=true;api.at=performance.now();if(!api.d)api.clockAt=api.at;
    touch.setUniform('u_vec',[x1-x0,-(y1-y0)]);
    composer.stepSegment({program:touch,input:vel,output:vel,position1:[x1*k,(innerHeight-y1)*k],position2:[x0*k,(innerHeight-y0)*k],thickness:44*k,endCaps:true});}};
  api.resize();return api;}catch(e){console.warn('Stir unavailable',e);return null;}})();
@@ -995,15 +1029,16 @@ function frame(ms){
  lastDraw=ms;
  const t=ms/1000,dt=Math.min(.1,(ms-last)/1000);last=ms;
  if(sandOn()){sandFrame(S,dt,sinceTap);return;}
- if(FL){FL.drive(fluidDrive(S));if(!S.frz)FL.step(dt);gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,bg.width,bg.height);gl.disable(gl.BLEND);  // gpu-io shares the
+ if(FL){FL.drive(fluidDrive(S));if(!S.frz)FL.step(dt);gl.disable(gl.BLEND);  // gpu-io shares the
   gl.useProgram(pr);gl.bindBuffer(gl.ARRAY_BUFFER,vbuf);gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,2,gl.FLOAT,false,0,0);  // context: put
   gl.activeTexture(gl.TEXTURE4);gl.bindTexture(gl.TEXTURE_2D,FL.on?FL.tex():null);gl.uniform1i(uFmap,4);gl.uniform1f(uFon,FL.on?1:0);gl.activeTexture(gl.TEXTURE0);}  // ours back
+ const flow=FL?FL.clockOn():0;lay.begin();gl.uniform1f(uCt,STYLE.cut==='on'?1:Math.min(1,flow*3));   // no shadow under hands that are flowing
  if(S.frz)tFz+=dt;else Ph=(Ph+dt*(.9+3.3*S.pu))%(Math.PI*2);   // midnight's hold: the liquid stops dead
- gl.uniform2f(uR,bg.width,bg.height);gl.uniform1f(uT,t-tFz);gl.uniform1f(uP,Ph);
+ gl.uniform2f(uR,lay.w,lay.h);gl.uniform1f(uT,t-tFz);gl.uniform1f(uP,Ph);
  gl.uniform1f(uPu,S.pu);gl.uniform1f(uHa,S.ha);gl.uniform1f(uMa,S.ma);gl.uniform1f(uSa,S.sa);
  gl.uniform4f(uGth,S.gth[0],S.gth[1],S.gth[2],0);gl.uniform3f(uDsd,S.dsd[0],S.dsd[1],S.dsd[2]);gl.uniform1f(uHsp,S.hsp);gl.uniform1f(uSpw,S.spw);
  tiltStep(dt);gl.uniform2f(uTl,tilt[0],tilt[1]);if(digital())digitUniforms();
- gl.drawArrays(gl.TRIANGLES,0,3);drawClock(S,t);}
+ gl.drawArrays(gl.TRIANGLES,0,3);drawClock(S,t);lay.end(flow>0);}
 requestAnimationFrame(frame);
 
 // Keep the screen awake. iPhone grants this only as part of a real tap, and a finger landing (pointerdown) may not count
