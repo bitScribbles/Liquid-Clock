@@ -2,6 +2,15 @@
 
 One entry per version. The version is `VERSION` in `index.html`; it shows in About and in the feedback email's subject.
 
+## 1.23.0 — 21 December 2026
+Sand (Hugh: "more like the sands from the Rings of Power … as an option", after the show's opening titles).
+- **Material**, a new section in Settings: the clock is made of **Liquid** or **Sand**. Liquid is unchanged and stays the default. Parallax, Deep and Cut-out are for the liquid and are put away with Sand. Each keeps its own palette, second hand and face markings (`STYLE.kept`).
+- **The sand** (`sand.js`): 170,000 real grains on a phone, moved and drawn on the GPU (WebGL 2, its own canvas, made only when chosen). They gather where a humming plate would be still, in a new pattern each minute, with light, shadows and heaps that slide. The hands, digits or stacked digits are heaps of paler sand with a clear margin; the ring and the seconds (a runner with a trail) follow Face markings, Second hand and Seconds. When a digit changes, only that part of the sand moves.
+- **Its moments:** the plate trembles as each minute ends; on the hour the pattern winds round the clock and back; at midnight every grain is drawn into one heap, held for 4 s, then spread into the new day's pattern. Drag to stir.
+- **Seven palettes in a new Sand group:** Golden sand, Gold and silver, Autumn wood, Under the mountain, Island sea, Ash and ember, Wild meadow. They work with the liquid too, and every palette works with the sand.
+- 30 fps while calm, as the liquid; a device that can't keep up gets fewer, larger grains. Calmer with reduce motion. Without WebGL 2 the clock stays liquid and Settings says so.
+- Checks: `checks/sand.py`, beside `check.py`.
+
 ## 1.22.1 — 21 December 2026
 
 - Fix: the screen could still dim on iPhone. The clock asked it to stay on only once, as the first finger landed, and never again if the phone refused. It now asks as a touch ends, asks again on every touch while the screen isn't being kept on, and again if the phone drops the request or the page comes back.

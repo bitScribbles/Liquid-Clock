@@ -1,0 +1,116 @@
+"""Browser checks for the sand (1.23.0). Run from the repo root, on its own or beside check.py:
+    python3 checks/sand.py
+Drawing is in software here and slow, so most checks stop the page's own frames and step the sand by hand.
+"""
+import functools, http.server, os, socketserver, threading
+from playwright.sync_api import sync_playwright
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+S = os.path.join(ROOT, "checks", "out"); os.makedirs(S, exist_ok=True)
+class Quiet(http.server.SimpleHTTPRequestHandler):
+    def log_message(self, *a): pass
+srv = socketserver.ThreadingTCPServer(("127.0.0.1", 0), functools.partial(Quiet, directory=ROOT)); srv.daemon_threads = True
+threading.Thread(target=srv.serve_forever, daemon=True).start()
+URL = f"http://localhost:{srv.server_address[1]}/"
+axe = open(os.path.join(ROOT, "checks", "node_modules", "axe-core", "axe.min.js")).read()
+SEEN = "try{localStorage.setItem('lc.welcomed','1')}catch(e){}"
+STILL = "window.requestAnimationFrame=()=>0;"
+SAND = """if(!sessionStorage.getItem('x')){sessionStorage.setItem('x',1);localStorage.setItem('lc.palette','golden');localStorage.setItem('lc.style','{"mat":"sand","secs":"on","face":"marks"}')}"""
+# run(h, m, s, secs): play the sand up to that time, then leave it there; place(q): how many grains are where q(x, y) says
+TOOLS = """window.run=(h,m,s,secs,fps=20)=>{const t=new Date(2026,11,22,h,m,s).getTime();for(let i=secs*fps;i>=0;i--){off=t-i/fps*1000-Date.now();SAND.step(1/fps,sandState(state(),1e9));}
+ SAND.draw(PAL.sand,sandState(state(),1e9));};
+window.share=q=>{const a=SAND.places();let n=0;for(let i=0;i<a.length;i+=2)if(q(a[i],a[i+1]))n++;return n/(a.length/2);};
+window.bad=()=>SAND.places().some(v=>!Number.isFinite(v));"""
+fails = []
+def ok(cond, msg):
+    print(('PASS ' if cond else 'FAIL ') + msg, flush=True)
+    if not cond: fails.append(msg)
+with sync_playwright() as p:
+    b = p.chromium.launch(args=['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'])
+    errs = []
+    def page(*init, **kw):
+        kw = {"viewport": {"width": 390, "height": 664}, "service_workers": "block", **kw}
+        c = b.new_context(**kw)
+        for i in (SEEN,) + init: c.add_init_script(i)
+        pg = c.new_page(); pg.on("pageerror", lambda e: errs.append(str(e)))
+        pg.on("console", lambda m: errs.append(m.text) if 'INVALID' in m.text or 'Sand unavailable' in m.text else None)
+        pg.goto(URL); pg.wait_for_timeout(500); return pg
+
+    # choosing it: each material keeps its own palette, second hand and markings
+    pg = page(STILL)
+    ok(pg.evaluate("STYLE.mat==='liquid'&&!SAND&&!bg.hidden"), 'liquid by default; the sand is not even made')
+    pg.evaluate("palId='seine';applyPalette();openPanel()"); pg.wait_for_timeout(500)
+    pg.click('[data-k=mat] [data-v=sand]')
+    ok(pg.evaluate("sandOn()&&!!SAND&&palId==='golden'&&STYLE.secs==='on'&&STYLE.face==='marks'&&bg.hidden&&ck.hidden&&!SAND.canvas.hidden"), 'Sand: starts in gold, with the ring and the runner, in place of the liquid')
+    ok(pg.evaluate("document.getElementById('oLiquid').hidden&&document.querySelector('#ps h4').textContent==='Sand'&&document.querySelector('#ps .pg').children.length===7"), 'Sand: Parallax, Deep and Cut-out are put away; the seven Sand palettes come first')
+    ok(pg.evaluate("[...document.querySelectorAll('[data-k=mat] button')].map(b=>b.getAttribute('aria-pressed')).join()") == 'false,true', 'Sand: the choice says so')
+    pg.evaluate(axe); r = pg.evaluate("axe.run(document.getElementById('pn'),{runOnly:['wcag2a','wcag2aa','wcag21aa','wcag22aa','best-practice']}).then(r=>r.violations.map(v=>v.id+': '+v.nodes.map(n=>n.target.join(' ')).slice(0,3).join(' | ')))")
+    ok(not r, f'Sand settings axe: {r or "none"}')
+    pg.click('[data-k=secs]'); pg.click('[data-k=mat] [data-v=liquid]')
+    ok(pg.evaluate("!sandOn()&&palId==='seine'&&STYLE.secs==='off'&&STYLE.face==='plain'&&!bg.hidden&&!ck.hidden&&SAND.canvas.hidden&&!document.getElementById('oLiquid').hidden"), 'back to Liquid: its palette and options as they were')
+    pg.click('[data-k=mat] [data-v=sand]'); ok(pg.evaluate("palId==='golden'&&STYLE.secs==='off'&&STYLE.face==='marks'"), 'Sand again: as it was left')
+    pg.reload(); pg.wait_for_timeout(500); ok(pg.evaluate("sandOn()&&!!SAND&&palId==='golden'"), 'Sand survives a reload')
+    pg.context.close()
+
+    # the grains: they settle into a pattern, the time stands clear, a new pattern each minute
+    pg = page(STILL, SAND); pg.evaluate(TOOLS)
+    pg.evaluate("run(3,0,20,5)")
+    hand = "(x,y)=>x>.2&&x<.6&&Math.abs(y)<.075"; moat = "(x,y)=>x>.2&&x<.55&&Math.abs(y)>.085&&Math.abs(y)<.115"
+    a, m = pg.evaluate(f"[share({hand}),share({moat})]")
+    ok(a > .02 and m < a * .12, f'at 3:00 the hour hand is a heap pointing right, with a clear margin ({a:.3f}, {m:.4f})')
+    ok(not pg.evaluate("bad()"), 'every grain is somewhere')
+    d = pg.evaluate("""(()=>{const c=(n=24)=>{const g=new Float32Array(n*n),a=SAND.places();for(let i=0;i<a.length;i+=2){const x=(a[i]/1.1+1)/2*n|0,y=(a[i+1]/1.1+1)/2*n|0;if(x>=0&&y>=0&&x<n&&y<n)g[y*n+x]++;}return g};
+      const diff=(p,q)=>{let d=0,s=0;for(let i=0;i<p.length;i++){d+=Math.abs(p[i]-q[i]);s+=p[i]+q[i];}return d/s};
+      const x=c();run(3,0,40,3);const y=c();run(3,1,12,6);return [diff(x,y),diff(y,c())]})()""")
+    ok(d[1] > .25 and d[1] > d[0] * 2, f'the pattern holds through the minute, then changes with the next ({d[0]:.2f}, {d[1]:.2f})')
+    far = "(x,y)=>Math.hypot(x,y)>.75"
+    # stirring
+    q = pg.evaluate(f"(()=>{{const k={hand};run(3,1,20,1);const w=share(k);for(let i=0;i<6;i++){{SAND.stir(250,180+i*30,250,210+i*30,.03);SAND.step(.03,sandState(state(),1e9))}}const s=share(k);run(3,1,28,6);return [w,s,share(k)]}})()")
+    ok(q[1] < q[0] * .85 and q[2] > q[0] * .93, f'stir: a finger scatters the hand, and it finds its way back {[round(v,3) for v in q]}')
+    pg.evaluate("off=new Date(2026,11,22,3,1,30).getTime()-Date.now();SAND.at=-1e9"); pg.mouse.move(60, 80); pg.mouse.down(); pg.mouse.move(200, 160, steps=5); pg.mouse.up()
+    ok(pg.evaluate("SAND.at>0&&!(FL&&FL.on)"), 'stir: a drag stirs the sand, not the hidden liquid')
+    # midnight
+    n = pg.evaluate(f"(()=>{{const f={far};run(23,58,30,3);const a=share(f);run(23,59,58,30,15);const b=share(f);run(24,0,1,3);const p=SAND.places();run(24,0,3,1);const q=SAND.places();let mv=0;for(let i=0;i<p.length*.87;i++)mv=Math.max(mv,Math.abs(p[i]-q[i]));run(24,0,50,46,15);return [a,b,mv,share(f)]}})()")
+    ok(n[0] > .6 and n[1] < .06, f'midnight: every grain is drawn into one heap at the centre ({n[0]:.2f} to {n[1]:.2f} outside it)')
+    ok(n[2] < .002, f'midnight: the heap holds still after 12:00 ({n[2]:.4f})')
+    ok(n[3] > .55, f'midnight: then it spreads over the whole plate again ({n[3]:.2f})')
+    # the hour
+    pg.evaluate("run(10,59,30,3)"); ok(pg.evaluate("sandState(state(),1e9).spw===1") and not pg.evaluate("bad()"), 'on the hour: the pattern turns')
+    pg.evaluate("STYLE.hours='off'"); ok(pg.evaluate("sandState(state(),1e9).spw===0"), 'on the hour: Off means no turning'); pg.evaluate("STYLE.hours='spin'")
+    # digits, stacked, and options that put grains to use
+    pg.evaluate("STYLE.clock='digits';STYLE.h24='off';applyStyle();run(10,8,30,5)")
+    w = pg.evaluate("share((x,y)=>Math.abs(x)<1&&Math.abs(y)<.3)"); ok(w > .08, f'digits: the figures are heaps of sand ({w:.2f})')
+    k = pg.evaluate("(()=>{const L=x=>share((a,b)=>a<-.05&&a>-1&&Math.abs(b)<.3);const w=L();run(10,9,0,0);let lo=1;for(let i=0;i<14;i++){run(10,9,i/20,0);lo=Math.min(lo,L())}return [w,lo]})()")
+    ok(k[1] > k[0] * .8, f'digits: figures that do not change stay standing as the minute turns {[round(v,3) for v in k]}')
+    pg.screenshot(path=S + "/sand-digits.png")
+    pg.evaluate("STYLE.clock='stacked';applyStyle();run(10,9,30,4)")
+    w = pg.evaluate("[share((x,y)=>Math.abs(x)<.5&&y>.05&&y<.65),share((x,y)=>Math.abs(x)<.5&&y<-.05&&y>-.65)]"); ok(min(w) > .035, f'stacked: the hour over the minutes {[round(v,3) for v in w]}')
+    ring = "share((x,y)=>Math.abs(Math.hypot(x,y)-1.06)<.035)"
+    v = pg.evaluate(f"(()=>{{STYLE.clock='hands';applyStyle();run(10,9,40,4);const on={ring};STYLE.face='plain';STYLE.secs='off';applyStyle();const s=sandState(state(),1e9);return [on,s.ring,s.run]}})()")
+    ok(v[0] > .012 and v[1] is False and v[2] is False, 'Face markings and Second hand put out the ring and the runner')
+    # sizes: sideways and on a big screen
+    pg.evaluate("STYLE.face='marks';STYLE.secs='on';applyStyle()"); pg.set_viewport_size({"width": 844, "height": 390}); pg.wait_for_timeout(300); pg.evaluate("run(10,9,20,4)")
+    e = pg.evaluate("[share((x,y)=>x<-1.5),share((x,y)=>x>1.5)]"); ok(min(e) > .1, f'sideways: the sand covers the wider plate {[round(v,2) for v in e]}'); pg.screenshot(path=S + "/sand-sideways.png")
+    n0 = pg.evaluate("SAND.grains"); pg.evaluate("SAND.ease()"); ok(pg.evaluate("SAND.grains") < n0, 'a slow device gets fewer, larger grains')
+    # a lost drawing context (phones do this in the background) makes a new one
+    pg.evaluate("window.__was=SAND.canvas;SAND.lost=true;sandFrame(state(),.03,1e9)")
+    ok(pg.evaluate("!!SAND&&!SAND.lost&&SAND.canvas!==window.__was&&document.querySelectorAll('#sandBox canvas').length===1"), 'a lost context: the sand is made afresh')
+    pg.context.close()
+
+    # calmer with reduce motion
+    rm = page(STILL, SAND, reduced_motion='reduce')
+    ok(rm.evaluate("off=new Date(2026,11,22,23,59,50).getTime()-Date.now();sandState(state(),1e9).g[2]") < 2.5, 'reduce motion: midnight turns half as much'); rm.context.close()
+    # no WebGL 2: the liquid stays, and Settings says why
+    no = page(STILL, "const g=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(t,...a){return t==='webgl2'?null:g.call(this,t,...a)}")
+    no.evaluate("openPanel()"); no.wait_for_timeout(400); no.click('[data-k=mat] [data-v=sand]')
+    ok(no.evaluate("!sandOn()&&palId==='marquis'&&!bg.hidden&&/can't draw the sand/.test(document.getElementById('snote').textContent)"), 'without WebGL 2 the clock stays liquid and says why'); no.context.close()
+    # a palette picked while the sand shows reaches the liquid too
+    pc = page(SAND); pc.evaluate("palId='osaka';applyPalette();setMat('liquid');palId='osaka';applyPalette();applyStyle()"); pc.wait_for_timeout(1500)
+    ok(pc.evaluate("Math.abs(gl.getUniform(pr,U.cBase)[2]-20/255)<.01"), 'a palette chosen while the sand shows reaches the liquid'); pc.context.close()
+    # running for real, and offline
+    lv = page(SAND, service_workers='allow', viewport={"width": 320, "height": 568}); lv.wait_for_timeout(4000)
+    ok(lv.evaluate("lastDraw>0&&!bad_()".replace("bad_()", "SAND.places().some(v=>!Number.isFinite(v))")), 'runs on its own frames')
+    lv.evaluate("navigator.serviceWorker.ready"); lv.reload(); lv.wait_for_timeout(1500); lv.context.set_offline(True); lv.reload(); lv.wait_for_timeout(2500)
+    ok(lv.evaluate("typeof makeSand==='function'&&!!SAND"), 'offline: the sand is there too'); lv.context.close()
+    ok(not errs, f'no page errors {errs[:3] or ""}')
+    b.close()
+print('\n' + ('All sand checks passed.' if not fails else f'{len(fails)} failed.'))
