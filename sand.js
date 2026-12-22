@@ -89,23 +89,27 @@ const BLF=`#version 300 es
 precision highp float;in vec2 uv;uniform sampler2D hgt;uniform vec2 d;out vec4 o;
 void main(){o=texture(hgt,uv)*.29+(texture(hgt,uv+d)+texture(hgt,uv-d))*.235+(texture(hgt,uv+2.*d)+texture(hgt,uv-2.*d))*.12;}`;
 const PLF=`#version 300 es
-precision highp float;in vec2 uv;uniform vec2 ext;uniform sampler2D hgt;uniform vec3 plate;uniform float lite;out vec4 o;   // lite: a dark plate, lit from the top left
+precision highp float;in vec2 uv;uniform vec2 ext;uniform sampler2D hgt;uniform vec3 plate;uniform float lite,deep;uniform vec2 tl;out vec4 o;   // lite: a dark plate, lit from the top left; tl: the tilt, which moves the light
 float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
-void main(){vec2 p=(uv*2.-1.)*ext,l=vec2(-.030,.036)/ext*.5,m=p-vec2(-.5,.9);float sd=0.;
- for(int i=1;i<=4;i++)sd+=texture(hgt,uv+l*float(i)*.5).x*(1.1-.2*float(i));   // shadows of the heaps
- vec3 c=plate*(1.+lite*(1.5*exp(-dot(m,m)*.35)-.25))*(1.+(h(gl_FragCoord.xy*.01)-.5)*mix(.03,.22,lite));
- o=vec4(c*(1.-min(.62,sd*.2)*mix(.55,1.,lite)),1);}`;
-const GRV=COMMON+`in vec4 s;uniform sampler2D hgt;uniform float size,lite;uniform vec3 g0,g1,g2,g3,gh,gs;out vec3 col;
+void main(){vec2 p=(uv*2.-1.)*ext,l=(vec2(-.030,.036)+tl*.034)*(1.+.9*deep)/ext*.5,m=p-vec2(-.5,.9)-tl*.7;float sd=0.;
+ for(int i=1;i<=8;i++)sd+=texture(hgt,uv+l*float(i)*.25).x*(.55-.05*float(i))*.923;   // shadows of the heaps
+ vec3 c=plate*(1.+lite*((1.5+1.*deep)*exp(-dot(m,m)*.35)-.25+.25*deep))*(1.+(h(gl_FragCoord.xy*.01)-.5)*mix(.03,.22,lite));
+ o=vec4(c*(1.-min(.62+.16*deep,sd*(.2+.06*deep))*mix(.55+.2*deep,1.,lite)),1);}`;
+const GRV=COMMON+`in vec4 s;uniform sampler2D hgt;uniform float size,lite,deep,para;uniform vec2 tl;uniform vec3 g0,g1,g2,g3,gh,gs;out vec3 col;
 void main(){uint id=uint(gl_VertexID);int ro=role();vec2 p=s.xy,q=p/ext*.5+.5,px=1.3/vec2(textureSize(hgt,0));
  vec2 gr=vec2(texture(hgt,q+vec2(px.x,0)).x-texture(hgt,q-vec2(px.x,0)).x,texture(hgt,q+vec2(0,px.y)).x-texture(hgt,q-vec2(0,px.y)).x);
  vec2 fac=vec2(rn(id,21u),rn(id,22u))-.5;                          // every grain faces its own way
- vec3 n=normalize(vec3(-gr*.75+fac*.75,1.)),L=normalize(vec3(-.62,.68,.55));
+ vec3 n=normalize(vec3(-gr*(.75+.75*deep)+fac*.75,1.)),L=normalize(vec3(vec2(-.62,.68)+tl*.75,.55-.12*deep));
  float df=max(dot(n,L),0.),sp=pow(max(dot(reflect(-L,n),vec3(0,0,1)),0.),24.);
  float z=fract(.5+.5*sin(p.x*1.9+sin(p.y*1.3)*1.4)*.8+.55*(rn(id,23u)-.5)+p.y*.17);   // colours lie in drifts
  vec3 c=ro==3?gs:ro>0?mix(gh,g0,.25*rn(id,24u)*lite):z<.42?g0:z<.68?g1:z<.88?g2:g3;
- c*=mix(.72+.42*df,.20+1.25*df,lite)*(.8+.4*rn(id,25u))*(ro>0?1.12:1.);
- c+=sp*mix(.12,.55,lite)*step(.7,rn(id,26u))*vec3(1.,.93,.78);      // a few glint
- col=c;gl_Position=vec4(p/ext,0,1);gl_PointSize=size*(.85+.75*rn(id,27u)*rn(id,28u)+(ro>0?.12:0.));}`;
+ c*=mix(.72+.42*df,mix(.20,ro>0?.2:.08,deep)+(1.25+.35*deep)*df,lite)*(.8+.4*rn(id,25u))*(ro>0?1.12:1.);
+ float gl=step(.7-.2*deep,rn(id,26u));c+=sp*gl*mix(.12,.55,lite)*(1.+1.6*deep)*vec3(1.,.93,.78);      // a few glint
+ float hh=texture(hgt,q).x;
+ if(deep>.5){float sh=0.;vec2 l=(vec2(-.030,.036)+tl*.034)*1.6/ext*.5;                 // Deep: a heap's shadow falls on the sand behind it too
+  for(int i=1;i<=4;i++)sh=max(sh,texture(hgt,q+l*float(i)*.35).x-hh-.12*float(i));c*=1.-min(.6,sh*.45)*(ro>0?.5:1.);}
+ p+=tl*para*(ro>0?.055:.014*min(hh,2.5));                          // Parallax: higher sand shifts further, and the time furthest
+ col=c;gl_Position=vec4(p/ext,0,1);gl_PointSize=size*(.85+.75*rn(id,27u)*rn(id,28u)+(ro>0?.12:0.)+.5*deep*gl*smoothstep(.35,.8,sp));}`;
 const GRF=`#version 300 es
 precision highp float;in vec3 col;out vec4 o;void main(){o=vec4(col,1);}`;
 function prog(vs,fs,tf){const p=gl.createProgram();
@@ -192,11 +196,12 @@ const api={canvas:c,at:-1e9,lost:false,
   gl.useProgram(blur.p);gl.uniform1i(blur.u.hgt,0);gl.bindVertexArray(quad);
   for(let i=0;i<2;i++){gl.bindFramebuffer(gl.FRAMEBUFFER,T[1-i].f);gl.bindTexture(gl.TEXTURE_2D,T[i].t);gl.uniform2f(blur.u.d,i?0:1/hw,i?1/hh:0);gl.drawArrays(gl.TRIANGLES,0,3);}
   gl.bindFramebuffer(gl.FRAMEBUFFER,null);},
+ // S also has: tilt (-1 to 1, right and up), para, deep
  // P: plate, grains [4], hand, sec (rgb 0-1), dark
  draw(P,S){const lite=P.dark?1:0;gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,c.width,c.height);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,T[0].t);
-  gl.useProgram(plate.p);gl.uniform2fv(plate.u.ext,ext);gl.uniform1i(plate.u.hgt,0);gl.uniform3fv(plate.u.plate,P.plate);gl.uniform1f(plate.u.lite,lite);gl.bindVertexArray(quad);gl.drawArrays(gl.TRIANGLES,0,3);
+  gl.useProgram(plate.p);gl.uniform2fv(plate.u.ext,ext);gl.uniform1i(plate.u.hgt,0);gl.uniform3fv(plate.u.plate,P.plate);gl.uniform1f(plate.u.lite,lite);gl.uniform1f(plate.u.deep,S.deep?1:0);gl.uniform2fv(plate.u.tl,S.tilt);gl.bindVertexArray(quad);gl.drawArrays(gl.TRIANGLES,0,3);
   gl.useProgram(grain.p);const u=grain.u;gl.uniform2fv(u.ext,ext);gl.uniform1i(u.hgt,0);gl.uniform1f(u.nn,N);gl.uniform1f(u.ringOn,S.ring?1:0);gl.uniform1f(u.runOn,S.run?1:0);
-  gl.uniform1f(u.size,D*gsz);gl.uniform1f(u.lite,lite);P.grains.forEach((x,i)=>gl.uniform3fv(u['g'+i],x));gl.uniform3fv(u.gh,P.hand);gl.uniform3fv(u.gs,P.sec);
+  gl.uniform1f(u.size,D*gsz);gl.uniform1f(u.lite,lite);gl.uniform1f(u.deep,S.deep?1:0);gl.uniform1f(u.para,S.para?1:0);gl.uniform2fv(u.tl,S.tilt);P.grains.forEach((x,i)=>gl.uniform3fv(u['g'+i],x));gl.uniform3fv(u.gh,P.hand);gl.uniform3fv(u.gs,P.sec);
   gl.bindVertexArray(B[0].v);gl.drawArrays(gl.POINTS,0,N);},
  // for the checks: where the grains are, x and y in turn
  places(){gl.bindBuffer(gl.ARRAY_BUFFER,B[0].b);const a=new Float32Array(N*4),o=new Float32Array(N*2);gl.getBufferSubData(gl.ARRAY_BUFFER,0,a);gl.bindBuffer(gl.ARRAY_BUFFER,null);

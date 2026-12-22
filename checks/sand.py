@@ -41,13 +41,18 @@ with sync_playwright() as p:
     pg.evaluate("palId='seine';applyPalette();openPanel()"); pg.wait_for_timeout(500)
     pg.click('[data-k=mat] [data-v=sand]')
     ok(pg.evaluate("sandOn()&&!!SAND&&palId==='golden'&&STYLE.secs==='on'&&STYLE.face==='marks'&&bg.hidden&&ck.hidden&&!SAND.canvas.hidden"), 'Sand: starts in gold, with the ring and the runner, in place of the liquid')
-    ok(pg.evaluate("document.getElementById('oLiquid').hidden&&document.querySelector('#ps h4').textContent==='Sand'&&document.querySelector('#ps .pg').children.length===7"), 'Sand: Parallax, Deep and Cut-out are put away; the seven Sand palettes come first')
+    ok(pg.evaluate("document.getElementById('oLiquid').hidden&&document.querySelector('#ps h4').textContent==='Sand'&&document.querySelector('#ps .pg').children.length===7"), 'Sand: Cut-out is put away; the seven Sand palettes come first')
     ok(pg.evaluate("[...document.querySelectorAll('[data-k=mat] button')].map(b=>b.getAttribute('aria-pressed')).join()") == 'false,true', 'Sand: the choice says so')
     pg.evaluate(axe); r = pg.evaluate("axe.run(document.getElementById('pn'),{runOnly:['wcag2a','wcag2aa','wcag21aa','wcag22aa','best-practice']}).then(r=>r.violations.map(v=>v.id+': '+v.nodes.map(n=>n.target.join(' ')).slice(0,3).join(' | ')))")
     ok(not r, f'Sand settings axe: {r or "none"}')
     pg.click('[data-k=secs]'); pg.click('[data-k=mat] [data-v=liquid]')
     ok(pg.evaluate("!sandOn()&&palId==='seine'&&STYLE.secs==='off'&&STYLE.face==='plain'&&!bg.hidden&&!ck.hidden&&SAND.canvas.hidden&&!document.getElementById('oLiquid').hidden"), 'back to Liquid: its palette and options as they were')
     pg.click('[data-k=mat] [data-v=sand]'); ok(pg.evaluate("palId==='golden'&&STYLE.secs==='off'&&STYLE.face==='marks'"), 'Sand again: as it was left')
+    # Parallax and Deep (1.25.0): each material keeps its own
+    pg.click('[data-k=para]'); pg.click('[data-k=deep]')
+    ok(pg.evaluate("STYLE.para==='on'&&STYLE.deep==='on'&&/heaps lean/.test(document.getElementById('paraHint').textContent)&&/Taller heaps/.test(document.getElementById('deepHint').textContent)"), 'Sand has Parallax and Deep, in its own words')
+    pg.click('[data-k=mat] [data-v=liquid]'); l = pg.evaluate("STYLE.para+STYLE.deep+document.getElementById('paraHint').textContent"); pg.click('[data-k=mat] [data-v=sand]')
+    ok(l == 'offoffThe clock floats over the liquid as you tilt' and pg.evaluate("STYLE.para+STYLE.deep") == 'onon', 'the liquid keeps its own Parallax and Deep')
     pg.reload(); pg.wait_for_timeout(500); ok(pg.evaluate("sandOn()&&!!SAND&&palId==='golden'"), 'Sand survives a reload')
     pg.context.close()
 
@@ -76,6 +81,18 @@ with sync_playwright() as p:
     # the hour
     pg.evaluate("run(10,59,30,3)"); ok(pg.evaluate("sandState(state(),1e9).spw===1") and not pg.evaluate("bad()"), 'on the hour: the pattern turns')
     pg.evaluate("STYLE.hours='off'"); ok(pg.evaluate("sandState(state(),1e9).spw===0"), 'on the hour: Off means no turning'); pg.evaluate("STYLE.hours='spin'")
+    # Parallax and Deep are only in the drawing: the grains themselves stay where they are
+    v = pg.evaluate("""(()=>{run(3,0,20,4);const g=SAND.canvas.getContext('webgl2'),w=SAND.canvas.width,h=SAND.canvas.height,k=w<h?w*.42:h*.42;
+      const look=o=>{SAND.draw(PAL.sand,{...sandState(state(),1e9),...o});const p=new Uint8Array(w*h*4);g.readPixels(0,0,w,h,g.RGBA,g.UNSIGNED_BYTE,p);return p};
+      const mid=p=>{let s=0,n=0;for(let y=h/2+k*-.2|0;y<h/2+k*.2;y++)for(let x=w/2+k*.25|0;x<w/2+k*.5;x++){const i=(y*w+x)*4,b=Math.max(0,p[i+2]-90);s+=b*y;n+=b;}return (s/n-h/2)/k};   // the hour hand's height, by its pale sand
+      const dif=(a,b)=>{let s=0;for(let i=0;i<a.length;i++)s+=Math.abs(a[i]-b[i]);return s/a.length};
+      const at=SAND.places().join().length,f=look({}),f2=look({tilt:[0,1]}),pu=look({tilt:[0,1],para:true}),pd=look({tilt:[0,-1],para:true}),d=look({deep:true});
+      return [mid(pu)-mid(pd),mid(f2)-mid(f),dif(f,d),dif(f,look({})),SAND.places().join().length===at]})()""")
+    ok(.07 < v[0] < .15 and abs(v[1]) < .02, f'Parallax: the hand moves with the tilt ({v[0]:.3f}), and only with Parallax on ({v[1]:.3f})')
+    ok(v[2] > 3 and v[3] == 0 and v[4], f'Deep changes the light and shadows, not the grains ({v[2]:.1f})')
+    old = page(STILL, SAND.replace('"mat":"sand"', '"mat":"sand","para":"on","kept":{"liquid":{"pal":"seine","secs":"off","face":"plain"}}'))
+    ok(old.evaluate("STYLE.para==='off'&&STYLE.kept.liquid.para==='on'"), 'a Parallax chosen for the liquid before 1.25 stays with the liquid'); old.context.close()
+
     # digits, stacked, and options that put grains to use
     pg.evaluate("STYLE.clock='digits';STYLE.h24='off';applyStyle();run(10,8,30,5)")
     w = pg.evaluate("share((x,y)=>Math.abs(x)<1&&Math.abs(y)<.3)"); ok(w > .08, f'digits: the figures are heaps of sand ({w:.2f})')
