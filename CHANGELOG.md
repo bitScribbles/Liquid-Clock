@@ -2,6 +2,12 @@
 
 One entry per version. The version is `VERSION` in `index.html`; it shows in About and in the feedback email's subject.
 
+## 1.25.0 — 22 December 2026
+Parallax and Deep for Sand (Hugh: "What about parallax, deep, and cut out?").
+- **Parallax:** as you tilt, the light swings across the sand, higher heaps shift further than the plate, and the time shifts furthest.
+- **Deep:** steeper light, longer shadows that also fall on the sand behind, more and larger glints, and a slightly brighter plate in dark palettes so the shadows show. The light follows the tilt here too.
+- Both are only in the drawing (`draw()` in `sand.js`); the grains themselves don't move for them. Both start off, and each material keeps its own (`STYLE.kept`). Cut-out stays with the liquid.
+
 ## 1.24.1 — 22 December 2026
 The time sits in the sand, and two fixes for the Home Screen app held upright (all from Hugh's iPad).
 - **Sand, Digits and Stacked:** no more dark block around the time. The sand used to keep out of a box round the figures; now a still line runs round their own outline, close in, and the pattern's lines run into it (`outline()` in `sand.js`). Hands already had this shape of margin and are unchanged.

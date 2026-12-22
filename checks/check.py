@@ -307,8 +307,8 @@ with sync_playwright() as p:
     ip.evaluate("openPanel()"); ip.wait_for_timeout(700)
     for w_, h_ in [(744, 1133), (1133, 744)]:
         ip.set_viewport_size({"width": w_, "height": h_}); ip.wait_for_timeout(500)
-        at = ip.evaluate("(()=>{const r=pn.getBoundingClientRect(),c=getComputedStyle(pn);return [r.left,innerWidth-r.right,r.top,innerHeight-r.bottom,c.transform,c.backdropFilter]})()")
-        ok(abs(at[0] - at[1]) < 1 and min(at[:4]) >= 11 and at[4:] == ['none', 'none'], f'iPad {w_}×{h_}: Settings is centred and whole {at}')
+        box = ip.evaluate("(()=>{const r=pn.getBoundingClientRect(),c=getComputedStyle(pn);return [r.left,innerWidth-r.right,r.top,innerHeight-r.bottom,c.transform,c.backdropFilter]})()")
+        ok(abs(box[0] - box[1]) < 1 and min(box[:4]) >= 11 and box[4:] == ['none', 'none'], f'iPad {w_}×{h_}: Settings is centred and whole {box}')
     # Chromium can't pretend to be on the Home Screen, so its rule is read and applied by hand
     full = ip.evaluate("""(()=>{const r=[...document.styleSheets].flatMap(x=>[...x.cssRules]).find(r=>r.media&&/standalone/.test(r.media.mediaText)&&/fullscreen/.test(r.media.mediaText)),h=r&&[...r.cssRules].find(q=>q.selectorText==='html');
       if(!h)return null;const e=document.documentElement;e.style.minHeight=h.style.minHeight;return [getComputedStyle(e).minHeight===innerHeight+'px',e.scrollHeight<=innerHeight]})()""")
