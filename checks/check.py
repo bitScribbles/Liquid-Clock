@@ -302,6 +302,19 @@ with sync_playwright() as p:
     ok(pg.evaluate("caches.keys().then(ks=>Promise.all(ks.map(k=>caches.open(k).then(c=>c.keys())))).then(a=>a.flat().every(r=>!r.url.includes('/clips/')))"),
        'the install clips are never kept offline')
 
+    # iPad (1.24.1): Settings sits in the middle, whole, with no transform or backdrop blur left on it for iPadOS to misplace
+    ip = page(viewport={"width": 744, "height": 1133}, is_mobile=True, has_touch=True); ip.goto(URL); ip.wait_for_timeout(800)
+    ip.evaluate("openPanel()"); ip.wait_for_timeout(700)
+    for w_, h_ in [(744, 1133), (1133, 744)]:
+        ip.set_viewport_size({"width": w_, "height": h_}); ip.wait_for_timeout(500)
+        at = ip.evaluate("(()=>{const r=pn.getBoundingClientRect(),c=getComputedStyle(pn);return [r.left,innerWidth-r.right,r.top,innerHeight-r.bottom,c.transform,c.backdropFilter]})()")
+        ok(abs(at[0] - at[1]) < 1 and min(at[:4]) >= 11 and at[4:] == ['none', 'none'], f'iPad {w_}×{h_}: Settings is centred and whole {at}')
+    # Chromium can't pretend to be on the Home Screen, so its rule is read and applied by hand
+    full = ip.evaluate("""(()=>{const r=[...document.styleSheets].flatMap(x=>[...x.cssRules]).find(r=>r.media&&/standalone/.test(r.media.mediaText)&&/fullscreen/.test(r.media.mediaText)),h=r&&[...r.cssRules].find(q=>q.selectorText==='html');
+      if(!h)return null;const e=document.documentElement;e.style.minHeight=h.style.minHeight;return [getComputedStyle(e).minHeight===innerHeight+'px',e.scrollHeight<=innerHeight]})()""")
+    ok(full == [True, True], f'on the Home Screen the page asks for the full height, and nothing scrolls {full}')
+    ip.context.close()
+
     # larger text: at twice the usual size (as iPhone's largest standard Larger Text setting), nothing runs sideways
     for w_, h_ in [(390, 844), (320, 568)]:
         lt = page(viewport={"width": w_, "height": h_}, is_mobile=True, has_touch=True)
