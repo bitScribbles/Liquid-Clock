@@ -116,6 +116,36 @@ button.row{width:100%;background:none;border-width:0 0 1px;text-align:left;curso
 .seg button[aria-pressed=true]{background:var(--teal);color:var(--ink)}
 #st .note{margin:6px 0 0;font:400 calc(12*var(--t))/1.45 var(--body);color:var(--mid)}
 #st .note:empty{display:none}
+/* Nudges (reminders.js) */
+.rems{list-style:none;margin:0;padding:0}
+.rem{display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--rule)}
+.remE{flex:1 1 auto;min-width:0;display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;min-height:64px;padding:8px 0;background:none;border:0;text-align:left;cursor:pointer;color:var(--paper)}
+.remE .tm{flex:none;min-width:4.5em;font:700 calc(19*var(--t))/1.1 var(--ui)}
+.remE .l{flex:1 1 7em;min-width:0;overflow-wrap:anywhere;font:600 calc(15*var(--t))/1.3 var(--body)}
+.remE small{display:block;margin-top:2px;font:400 calc(12*var(--t))/1.4 var(--body);color:var(--mid)}
+.remS{flex:none;display:grid;place-items:center;min-width:51px;min-height:52px;padding:0;background:none;border:0;cursor:pointer}
+.remS[aria-checked=true] .sw{background:var(--teal)}.remS[aria-checked=true] .sw::after{left:23px}
+.rmBtn,.rmGhost{min-height:44px;padding:10px 18px;border-radius:999px;cursor:pointer;font:600 calc(14*var(--t)) var(--body);background:var(--teal);color:var(--ink);border:1px solid var(--teal)}
+.rmGhost{background:none;border-color:rgba(168,152,245,.7);color:var(--paper)}
+#rmBody>.rmBtn{margin:14px 0 6px}
+.rmForm label{display:block;margin:0 0 16px;font:600 calc(13*var(--t)) var(--body);color:var(--text)}
+.rmForm input{display:block;box-sizing:border-box;width:100%;min-width:0;min-height:46px;margin-top:6px;padding:10px 12px;border:1px solid rgba(250,250,249,.45);border-radius:12px;-webkit-appearance:none;appearance:none;
+ background:rgba(250,250,249,.04);color:var(--paper);color-scheme:dark;font:400 max(16px,calc(15*var(--t))) var(--body);text-align:left}
+.rmForm .seg{border-bottom:0;margin-bottom:8px}
+.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin:0 0 12px}.days[hidden]{display:none}
+.days button{min-height:44px;padding:0;border-radius:999px;border:1px solid var(--rule);background:none;cursor:pointer;font:600 min(calc(13*var(--t)),20px) var(--body);color:var(--mid)}
+.days button[aria-pressed=true]{background:var(--teal);border-color:var(--teal);color:var(--ink)}
+.rmErr{margin:0 0 8px;font:600 calc(13*var(--t))/1.4 var(--body);color:var(--amber)}.rmErr:empty{display:none}
+.rmActs{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end;margin-top:14px}
+.rmDel{margin-right:auto;min-height:44px;padding:0;background:none;border:0;cursor:pointer;color:var(--mid);font:400 calc(14*var(--t)) var(--body);text-decoration:underline;text-underline-offset:3px}
+/* on the clock: a nudge's words, until touched */
+#say:empty{display:none}
+#say{position:fixed;left:0;right:0;padding:24px 16px 40px;bottom:calc(max(20px,4vh) - 40px + env(safe-area-inset-bottom,0px));z-index:2;max-height:44vh;overflow-y:auto;display:flex;flex-direction:column;align-items:center;gap:10px;pointer-events:none}
+#say button{pointer-events:auto;flex:none;max-width:min(520px,100%);box-sizing:border-box;padding:14px 24px;border:0;border-radius:22px;cursor:pointer;background:#FAFAF9;color:#14171C;box-shadow:0 8px 28px rgba(0,0,0,.3);
+ font:500 calc(24*var(--t))/1.25 'Space Grotesk',-apple-system,system-ui,sans-serif;overflow-wrap:anywhere;animation:sayIn .6s cubic-bezier(.2,.8,.2,1)}
+#say small{display:block;margin-top:4px;font:400 calc(13*var(--t))/1.4 'Inter',-apple-system,system-ui,sans-serif;color:#565B63}
+#say button:focus-visible{outline:3px solid #14171C;outline-offset:-6px}
+@keyframes sayIn{from{opacity:0;transform:translateY(16px)}}
 #vAbout{display:none}
 #pn.about #vAbout{display:block}
 #pn.about #vCol{display:none}
@@ -190,9 +220,10 @@ button.row{width:100%;background:none;border-width:0 0 1px;text-align:left;curso
 #ob .acts .primary{background:var(--teal);border-color:var(--teal);color:var(--ink)}
 #ob button:focus-visible,#ob select:focus-visible,#ob a:focus-visible{outline:2px solid var(--teal);outline-offset:3px}
 #ob [hidden]{display:none!important}
-@media (prefers-reduced-motion:reduce){#hub.new::after{animation:none}#pn,#pn.open,.sw,.sw::after{transition:none}#ob .dot::after{animation:none;opacity:0}}
+@media (prefers-reduced-motion:reduce){#say button{animation:none}#hub.new::after{animation:none}#pn,#pn.open,.sw,.sw::after{transition:none}#ob .dot::after{animation:none;opacity:0}}
 </style></head>
 <body><canvas id="bg"></canvas><canvas id="clk"></canvas><div id="sandBox"></div>
+<div id="say" role="status"></div>
 <button id="hub" aria-label="Settings and About"></button>
 <div id="ob" role="dialog" aria-modal="true" aria-labelledby="obT1"><div class="card">
 <section id="ob1">
@@ -238,6 +269,7 @@ button.row{width:100%;background:none;border-width:0 0 1px;text-align:left;curso
 </div>
 <p id="dnote" class="note"></p>
 </section>
+<section aria-labelledby="hRem"><h3 id="hRem">Nudges</h3><div id="rmBody"></div></section>
 <section aria-labelledby="hCol"><h3 id="hCol">Colours</h3><div id="ps" role="group" aria-labelledby="hCol"></div><div id="cu"></div></section>
 <section aria-labelledby="hMoments"><h3 id="hMoments">Moments</h3>
 <button class="row" role="switch" data-k="hours" data-on="spin" data-off="off"><span class="l">Spin on the hour<small>The liquid or sand turns through the minute before and after each hour</small></span><span class="sw" aria-hidden="true"></span></button>
@@ -264,7 +296,8 @@ button.row{width:100%;background:none;border-width:0 0 1px;text-align:left;curso
 <li>Parallax, under Material in Settings, lifts the clock off the liquid. Tilt the phone and it shifts over it (the hands with their shadow). Deep, beside it, turns the colours into a raised, glossy surface that catches the light as you tilt. With Sand, Parallax makes the heaps lean and the light swing across them, and Deep heaps the sand higher, with longer shadows and more glints. On a computer, move the mouse instead.</li>
 <li>Cut-out, for the liquid, covers the liquid with the palette's background and lets it show only through the clock: wide hands (with the second hand and the dotted ring, if they're on) or the numbers themselves.</li>
 <li>Drag a finger across the liquid to stir it. The colours swirl after your finger, and the hands or digits bend with them. The time flows back into place in a few seconds; the colours take a little longer.</li>
-<li>Touch the centre of the clock to open Settings and About. Nothing else is a button.</li>
+<li>Nudges, in Settings, are reminders in your own words, at a time you pick: once, every day or on chosen days. They arrive as a notification, even when the clock is closed, and the words also appear on the clock if it's open. On an iPhone or iPad, that needs the clock on your Home Screen.</li>
+<li>Touch the centre of the clock to open Settings and About. Nothing else is a button, except a nudge's words while they're showing.</li>
 </ul>
 
 <h3>Keeping it on display</h3>
@@ -281,7 +314,8 @@ button.row{width:100%;background:none;border-width:0 0 1px;text-align:left;curso
 <p>The sand came later, after the opening titles of The Lord of the Rings: The Rings of Power, where grains gather into patterns as if moved by sound.</p>
 
 <h3>Private by design</h3>
-<p>No account, no ads, no tracking, and nothing is sent anywhere. Your settings are remembered in this browser only. With Parallax or Deep on, the phone's tilt is read to move the picture and never leaves it.</p>
+<p>No account, no ads and no tracking. Nothing is sent anywhere unless you turn on a nudge. Your settings are remembered in this browser only. With Parallax or Deep on, the phone's tilt is read to move the picture and never leaves it.</p>
+<p>A nudge is sent by Float, bitScribbles' own small server, run on Clever Cloud in Paris. While you have one on, Float keeps the address your browser gives it for notifications, your time zone, and each nudge's time and days. It never gets the words: they stay in this browser, which writes the notification itself. Apple, Google, Mozilla or Microsoft deliver it, and can see that one was sent. Turn your nudges off and Float deletes what it kept. It also does if the clock isn't opened, and no nudge arrives, for two months.</p>
 
 <h3>Disclaimer</h3>
 <p>Liquid Clock is a fan-made tribute. It isn't affiliated with or endorsed by the makers of the John Wick films or The Lord of the Rings: The Rings of Power. It's provided as is, without warranty. When the time really matters, check another clock too.</p>
@@ -475,7 +509,7 @@ cu.addEventListener('click',e=>{const b=e.target.closest('#cuDel');if(!b)return;
  if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Tap again to remove '+mineName(i);setTimeout(()=>{delete b.dataset.sure;b.textContent='Remove this palette'},4000);return;}  // two taps, so one slip can't lose it
  delete b.dataset.sure;mine[i]=null;palId='marquis';applyPalette();});
 
-const VERSION='1.25.1';
+const VERSION='1.26.0';
 document.getElementById('ver').textContent=VERSION;
 document.getElementById('mail').href='mailto:support@bitscribbles.com?subject='+encodeURIComponent('Liquid Clock '+VERSION);
 const hub=document.getElementById('hub'),tCol=document.getElementById('tCol'),tAbout=document.getElementById('tAbout');
@@ -486,6 +520,7 @@ function view(about){pn.classList.toggle('about',about);tCol.setAttribute('aria-
 // go without one (and then show no cue). After an update with a new entry, a teal dot breathes at the centre and on the
 // About tab until About has been opened. New people (the welcome) never see it.
 const WHATS_NEW=[
+ {v:'1.26.0',d:'2026-12-22',items:['Nudges: reminders in your own words. Write one, pick a time, and your phone tells you, even when the clock is closed. Once, every day or on the days you choose. Add one under Nudges in Settings.','If the clock is on display, the words appear on it too, until you touch them.']},
  {v:'1.25.0',d:'2026-12-22',items:['Parallax and Deep now work with Sand. Tilt, and the heaps lean while the light swings across them. Deep heaps the sand higher, with longer shadows and more glints. Both are under Material in Settings.']},
  {v:'1.24.0',d:'2026-12-21',items:['Drag a finger through the liquid and the clock now goes with it, as it does in the sand. The hands or digits bend and swirl, then flow back into place in a few seconds.']},
  {v:'1.23.0',d:'2026-12-21',items:['Sand: the clock can now be made of moving sand instead of liquid. Choose it under Material in Settings. It takes a new pattern every minute, and you can drag a finger through it.','Seven new palettes, in their own Sand group under Colours. They work with the liquid too.']},
@@ -552,12 +587,12 @@ function applyStyle(){
  document.getElementById('secHint').textContent=sand?'A trail of sand that runs round the clock':'';
  gl.useProgram(pr);gl.uniform1f(uPara,STYLE.para==='on'?1:0);gl.uniform1f(uLit,STYLE.deep==='on'?1:0);gl.uniform1f(uHw,STYLE.hands==='fine'?0:1);gl.uniform1f(uSec,!digital()&&STYLE.secs==='on'?1:0);gl.uniform1f(uDg,digital()?1:0);gl.uniform1f(uCt,STYLE.cut==='on'?1:0);
  if(tilted())listenTilt();depthNote();
- stEl.querySelectorAll('.seg').forEach(g=>g.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',STYLE[g.dataset.k]===b.dataset.v)));
- stEl.querySelectorAll('[role=switch]').forEach(b=>b.setAttribute('aria-checked',STYLE[b.dataset.k]===b.dataset.on));
+ stEl.querySelectorAll('.seg[data-k]').forEach(g=>g.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',STYLE[g.dataset.k]===b.dataset.v)));
+ stEl.querySelectorAll('[role=switch][data-k]').forEach(b=>b.setAttribute('aria-checked',STYLE[b.dataset.k]===b.dataset.on));
  stEl.querySelectorAll('.tile').forEach(b=>b.setAttribute('aria-pressed',STYLE.clock===b.dataset.v));
  document.getElementById('oHands').hidden=digital();document.getElementById('oDigits').hidden=!digital();
- store.set('lc.style',JSON.stringify(STYLE));}
-stEl.addEventListener('click',e=>{let k,v;const b=e.target.closest('.seg button,[role=switch],.tile');if(!b)return;
+ store.set('lc.style',JSON.stringify(STYLE));if(window.REM)REM.refresh();}
+stEl.addEventListener('click',e=>{let k,v;const b=e.target.closest('.seg[data-k] button,[role=switch][data-k],.tile');if(!b)return;
  if(b.matches('.tile')){k='clock';v=b.dataset.v;}
  else if(b.matches('[role=switch]')){k=b.dataset.k;v=STYLE[k]===b.dataset.on?b.dataset.off:b.dataset.on;}
  else{k=b.closest('.seg').dataset.k;v=b.dataset.v;}
@@ -1080,4 +1115,4 @@ awakeSay();
 // work offline once opened (https only)
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))
  addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
-</script></body></html>
+</script><script src="reminders.js"></script></body></html>

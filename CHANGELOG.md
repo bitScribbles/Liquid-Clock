@@ -2,6 +2,15 @@
 
 One entry per version. The version is `VERSION` in `index.html`; it shows in About and in the feedback email's subject.
 
+## 1.26.0 — 22 December 2026
+Nudges (Hugh: "now that we have Float could we have that trigger a reminder"; the name is his too, as in Clear Tracker and Notelets).
+- **Nudges**, a new section in Settings: up to 20 reminders in your own words, each once, daily or on chosen days, with a switch. A once turns itself off afterwards.
+- They arrive as notifications, with the clock closed too, sent by Float (needs Float 0.10.0). On iPhone and iPad only from the Home Screen app; in the browser there, Settings says so and shows how to install.
+- **On the clock:** if it's open, the words also appear on it until touched. This part needs no server or permission.
+- **Private:** Float gets each one's time and days, the push address and the time zone, never the words. About says so.
+- Not an alarm: silent mode or a Focus can quiet it, and Settings says so. (Hugh ruled out a sounding alarm on the web, as it would need a touch first.)
+- New `reminders.js`, a push handler in `sw.js`, and `checks/reminders.py`.
+
 ## 1.25.1 — 22 December 2026
 - **Motion on iPhone and iPad** (Hugh: "I need to turn them off and on again"): with Parallax or Deep on, the first touch after opening now brings up the phone's own question. It was asked at the start of a touch, which iPhone refuses. The question itself still comes each time the app is opened afresh: iPhone doesn't remember the answer for a web app.
 
