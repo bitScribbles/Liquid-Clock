@@ -8,7 +8,8 @@ Live at https://liquidclock.bitscribbles.com
 Plain files, no build step, served as they are from `main` by a Cloudflare Worker:
 - `index.html` — everything: WebGL for the liquid, a 2D canvas for the hands, face and digits, the settings panel and About.
 - `sand.js` — the sand (Material → Sand): the grains' movement and drawing, in WebGL 2 on its own canvas. `index.html` tells it the time and the colours.
-- `sw.js` — the service worker that lets the clock open offline. Bump `CACHE` with each release.
+- `reminders.js` — Nudges: the list in Settings, the words on the clock, and telling [Float](https://bitscribbles.com/upnext.html#float) (bitScribbles' server) when to send each. The words never leave the browser.
+- `sw.js` — the service worker that lets the clock open offline, and writes a nudge's notification when Float's push arrives. Bump `CACHE` with each release.
 - `manifest.json` and the icons (`icon-192.png`, `icon-512.png`, `maskable-512.png`, `apple-touch-icon.png`, `favicon.png`), made by `design/make-icons.py` from `design/liquid-icon.svg`.
 - `fonts/` — the brand fonts, self-hosted (SIL Open Font License, see `fonts/OFL.txt`).
 - `lib/gpu-io.min.js` — Amanda Ghassaei's [gpu-io](https://github.com/amandaghassaei/gpu-io) (MIT, `lib/gpu-io-LICENSE.txt`), the published build, unchanged. It runs the fluid (Stir) in the clock's own WebGL context.
@@ -16,7 +17,7 @@ Plain files, no build step, served as they are from `main` by a Cloudflare Worke
 ## Working on it
 - Changes go on a branch and a pull request; merging to `main` publishes.
 - Bump `VERSION` in `index.html` **and** `CACHE` in `sw.js` on the branch, with an entry in `CHANGELOG.md`. The last number is for fixes, the middle one for features.
-- Checks: `cd checks && npm install` once, then `python3 checks/check.py` and `python3 checks/sand.py` (they can run together) from the repo root (needs Python Playwright with Chromium).
+- Checks: `cd checks && npm install` once, then `python3 checks/check.py`, `python3 checks/sand.py` and `python3 checks/reminders.py` (they can run together) from the repo root (needs Python Playwright with Chromium).
 - Previews in the address: `?t=23:59:30` to fake a time (midnight), `?hour` for the minute before the next hour (the spin).
 
 ## Licence

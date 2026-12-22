@@ -92,8 +92,8 @@ with sync_playwright() as p:
       for(const id of Object.keys(PRESETS)){palId=id;applyPalette();const r=document.querySelector('.pc.on i').getBoundingClientRect();
         if(r.left-5<b.left-.5||r.right+5>b.right+.5)out.push(id)}palId='marquis';applyPalette();return out})()""")
     ok(not clip, f'Settings: the selected ring is never clipped {clip or ""}')
-    ok(pg.evaluate("[...document.querySelectorAll('#st h3')].map(h=>h.textContent).join()") == 'Clock,Material,Colours,Moments' and pg.text_content('#tCol') == 'Settings',
-       'Settings: grouped as Clock, Material, Colours, Moments')
+    ok(pg.evaluate("[...document.querySelectorAll('#st h3')].map(h=>h.textContent).join()") == 'Clock,Material,Nudges,Colours,Moments' and pg.text_content('#tCol') == 'Settings',
+       'Settings: grouped as Clock, Material, Nudges, Colours, Moments')
     # Clock: three tiles; only the chosen clock's options show
     tiles = lambda: pg.evaluate("[...document.querySelectorAll('.tile')].map(b=>b.lastChild.textContent+':'+b.getAttribute('aria-pressed')).join()")
     shown = lambda: pg.evaluate("[...document.querySelectorAll('#st .opts')].filter(o=>!o.hidden).map(o=>o.id).join()")
