@@ -59,7 +59,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:
 #pn h2{flex:none;margin:0 0 16px;display:flex;justify-content:space-between;align-items:center;gap:12px;
  padding-bottom:0;border-bottom:1px solid var(--rule)}
 #pn h2 span{display:flex;gap:20px;flex-wrap:wrap}
-#pbody{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;margin-right:-8px;padding-right:8px;scrollbar-width:thin}
+#pbody{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;margin:0 -8px;padding:0 8px;scrollbar-width:thin}   /* 8px each side: a focus ring needs room, as this box clips it */
 #pn h2 button{background:none;border:0;padding:4px 0;min-height:44px;min-width:44px;cursor:pointer;font:500 calc(12*min(var(--t),1.3px))/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--mid)}
 #pn h2 .tab{border-bottom:2px solid transparent;margin-bottom:-1px}
 #pn h2 .tab[aria-selected=true]{color:var(--paper);border-bottom-color:var(--teal)}
@@ -131,6 +131,7 @@ button.row{width:100%;background:none;border-width:0 0 1px;text-align:left;curso
 .rmForm label{display:block;margin:0 0 16px;font:600 calc(13*var(--t)) var(--body);color:var(--text)}
 .rmForm input{display:block;box-sizing:border-box;width:100%;min-width:0;min-height:46px;margin-top:6px;padding:10px 12px;border:1px solid rgba(250,250,249,.45);border-radius:12px;-webkit-appearance:none;appearance:none;
  background:rgba(250,250,249,.04);color:var(--paper);color-scheme:dark;font:400 max(16px,calc(15*var(--t))) var(--body);text-align:left}
+.rmForm input::-webkit-date-and-time-value{text-align:left}   /* iPhone centres a time */
 .rmForm .seg{border-bottom:0;margin-bottom:8px}
 .days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin:0 0 12px}.days[hidden]{display:none}
 .days button{min-height:44px;padding:0;border-radius:999px;border:1px solid var(--rule);background:none;cursor:pointer;font:600 min(calc(13*var(--t)),20px) var(--body);color:var(--mid)}
@@ -509,7 +510,7 @@ cu.addEventListener('click',e=>{const b=e.target.closest('#cuDel');if(!b)return;
  if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Tap again to remove '+mineName(i);setTimeout(()=>{delete b.dataset.sure;b.textContent='Remove this palette'},4000);return;}  // two taps, so one slip can't lose it
  delete b.dataset.sure;mine[i]=null;palId='marquis';applyPalette();});
 
-const VERSION='1.26.0';
+const VERSION='1.26.1';
 document.getElementById('ver').textContent=VERSION;
 document.getElementById('mail').href='mailto:support@bitscribbles.com?subject='+encodeURIComponent('Liquid Clock '+VERSION);
 const hub=document.getElementById('hub'),tCol=document.getElementById('tCol'),tAbout=document.getElementById('tAbout');
