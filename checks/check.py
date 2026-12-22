@@ -14,7 +14,7 @@ srv = socketserver.TCPServer(("127.0.0.1", 0), functools.partial(Quiet, director
 threading.Thread(target=srv.serve_forever, daemon=True).start()
 URL = f"http://localhost:{PORT}/"
 axe = open(os.path.join(ROOT, "checks", "node_modules", "axe-core", "axe.min.js")).read()
-INIT = "window.__wake=0;Object.defineProperty(navigator,'wakeLock',{value:{request:async()=>{window.__wake++;return new EventTarget();}}});"
+INIT = "window.__wake=0;Object.defineProperty(navigator,'wakeLock',{value:{request:async()=>{window.__wake++;return Object.assign(new EventTarget(),{released:false,release:async()=>{}});}}});"
 SEEN = "try{localStorage.setItem('lc.welcomed','1')}catch(e){}"   # past the welcome, for checks about the clock itself
 SAFARI27 = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_6 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Mobile/15E148 Safari/604.1'
 SAFARI26 = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_6 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.1 Mobile/15E148 Safari/604.1'
@@ -50,6 +50,23 @@ with sync_playwright() as p:
     open_ = lambda: pg.evaluate("document.getElementById('pn').classList.contains('open')")
     pg.touchscreen.tap(780, 40); pg.wait_for_timeout(300); ok(not open_(), 'a tap away from the centre does nothing')
     ok(pg.evaluate("window.__wake") >= 1, 'the first touch asks for the screen to stay on')
+    wk = page(viewport={"width": 390, "height": 844}, has_touch=True, is_mobile=True)
+    wk.add_init_script("""window.__n=0;window.__no=true;window.__l=[];Object.defineProperty(navigator,'wakeLock',{value:{request:async()=>{window.__n++;
+      if(window.__no)throw new DOMException('no','NotAllowedError');
+      const l=new EventTarget();l.released=false;l.release=async()=>{if(!l.released){l.released=true;l.dispatchEvent(new Event('release'))}};window.__l.push(l);return l}}});""")
+    wk.goto(URL); wk.wait_for_timeout(1000)
+    held = "window.__l.filter(l=>!l.released).length"; said = "document.getElementById('awake').textContent"
+    wk.evaluate("dispatchEvent(new PointerEvent('pointerdown',{pointerType:'touch'}))"); wk.wait_for_timeout(200)
+    ok(wk.evaluate("window.__n") == 0, 'screen on: a finger landing does not ask yet')
+    wk.touchscreen.tap(300, 60); wk.wait_for_timeout(300)
+    ok(wk.evaluate("window.__n") >= 1 and 'NotAllowedError' in wk.evaluate(said), 'screen on: a refusal shows in About')
+    wk.evaluate("window.__no=false"); wk.touchscreen.tap(300, 60); wk.wait_for_timeout(300)
+    ok(wk.evaluate(held) == 1 and 'is being kept on' in wk.evaluate(said), 'screen on: the next touch asks again, and one lock is held')
+    n = wk.evaluate("window.__n"); wk.touchscreen.tap(300, 60); wk.wait_for_timeout(300)
+    ok(wk.evaluate("window.__n") == n, 'screen on: no more asking while it is held')
+    wk.evaluate("window.__l.find(l=>!l.released).release()"); wk.wait_for_timeout(1800)
+    ok(wk.evaluate(held) == 1, 'screen on: asks again when the phone drops it')
+    wk.context.close()
     pg.keyboard.press('Tab'); pg.keyboard.press('Tab')
     ok(pg.evaluate("!document.getElementById('pn').contains(document.activeElement)"), 'closed panel is out of the keyboard order')
     pg.touchscreen.tap(422, 195); pg.wait_for_timeout(600); ok(open_(), 'a tap at the centre opens the panel')
