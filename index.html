@@ -257,7 +257,8 @@ button.row{width:100%;background:none;border-width:0 0 1px;text-align:left;curso
 <h3>Keeping it on display</h3>
 <p>Added to your Home Screen or Dock, the clock opens full screen, without the browser's bars. Turn the phone sideways on a stand.</p>
 <p class="links" id="howWrap"><button type="button" id="howTo">How to install</button></p>
-<p>After your first touch the clock asks the screen to stay on. If your phone still dims, set Auto-Lock (iPhone) or Screen timeout (Android) to a longer time while the clock is on display.</p>
+<p>Touch the clock once after opening it, and it asks the screen to stay on. If your phone still dims, set Auto-Lock (iPhone) or Screen timeout (Android) to a longer time while the clock is on display.</p>
+<p id="awake"></p>
 <p>Once it has opened, the clock keeps working without a connection.</p>
 <p>If your phone is set to reduce motion, the liquid stays calmer, the big moments are gentler, and Parallax and Deep hold still.</p>
 
@@ -447,7 +448,7 @@ cu.addEventListener('click',e=>{const b=e.target.closest('#cuDel');if(!b)return;
  if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Tap again to remove '+mineName(i);setTimeout(()=>{delete b.dataset.sure;b.textContent='Remove this palette'},4000);return;}  // two taps, so one slip can't lose it
  delete b.dataset.sure;mine[i]=null;palId='marquis';applyPalette();});
 
-const VERSION='1.22.0';
+const VERSION='1.22.1';
 document.getElementById('ver').textContent=VERSION;
 document.getElementById('mail').href='mailto:support@bitscribbles.com?subject='+encodeURIComponent('Liquid Clock '+VERSION);
 const hub=document.getElementById('hub'),tCol=document.getElementById('tCol'),tAbout=document.getElementById('tAbout');
@@ -947,10 +948,26 @@ function frame(ms){
  gl.drawArrays(gl.TRIANGLES,0,3);drawClock(S,t);}
 requestAnimationFrame(frame);
 
-// keep the screen awake after the first touch (and again whenever the page comes back)
-function keepAwake(){try{navigator.wakeLock&&navigator.wakeLock.request('screen').catch(()=>{})}catch(e){}}
-addEventListener('pointerdown',keepAwake,{once:true});
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&navigator.userActivation?.hasBeenActive!==false)keepAwake();});
+// Keep the screen awake. iPhone grants this only as part of a real tap, and a finger landing (pointerdown) may not count
+// until it lifts, so ask as a touch ends. While no lock is held, every touch asks again; so does coming back to the page,
+// or the phone dropping the lock. About ("Keeping it on display") says how it stands.
+let awake=null,awakeNo='';                          // the lock while it's held; why the last ask was refused
+const awakeHeld=()=>!!awake&&!awake.released;
+function awakeSay(){document.getElementById('awake').textContent=!navigator.wakeLock?"This browser can't keep the screen on."
+ :awakeHeld()?'Right now, the screen is being kept on.'
+ :awakeNo?`Right now, your phone isn't letting the clock keep the screen on (${awakeNo}).`
+ :"Right now, the screen isn't being kept on.";}
+async function keepAwake(){
+ if(!navigator.wakeLock||awakeHeld()||document.visibilityState!=='visible')return;
+ try{const l=await navigator.wakeLock.request('screen');
+  if(awakeHeld()){l.release().catch(()=>{});return;}   // one tap can ask more than once: keep the first
+  awake=l;awakeNo='';
+  l.addEventListener('release',()=>{if(awake===l)awake=null;awakeSay();setTimeout(keepAwake,1000);});   // a pause, so a phone that keeps dropping it isn't pestered
+ }catch(e){if(!awakeHeld())awakeNo=e.name||'refused';}
+ awakeSay();}
+for(const t of ['pointerup','touchend','click','keydown'])addEventListener(t,keepAwake,{capture:true,passive:true});
+document.addEventListener('visibilitychange',keepAwake);
+awakeSay();
 // work offline once opened (https only)
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))
  addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));

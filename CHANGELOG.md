@@ -2,6 +2,11 @@
 
 One entry per version. The version is `VERSION` in `index.html`; it shows in About and in the feedback email's subject.
 
+## 1.22.1 — 21 December 2026
+
+- Fix: the screen could still dim on iPhone. The clock asked it to stay on only once, as the first finger landed, and never again if the phone refused. It now asks as a touch ends, asks again on every touch while the screen isn't being kept on, and again if the phone drops the request or the page comes back.
+- About, "Keeping it on display", says whether the screen is being kept on right now.
+
 ## 1.22.0 — 16 December 2026
 
 - Digits: the seconds are the **dot with its wake** again (as 1.16–1.20), in place of 1.21.0's drop. Hugh preferred the dot. Everything else in 1.21.0 stays (bold markings, Your own).
