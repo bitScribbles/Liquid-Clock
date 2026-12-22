@@ -9,7 +9,7 @@
 // single daily kind that Clear Tracker and Notelets use.
 //
 // Loaded after index.html's own script, and uses its store, STYLE, off, detected() and installed().
-(()=>{
+(()=>{if(EMBED)return;   // a guest in another page has no nudges
 const FLOAT='https://sync.bitscribbles.com',MAX=20,MIN=60e3,DAY=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
 const box=document.getElementById('rmBody'),say=document.getElementById('say'),two=n=>String(n).padStart(2,'0');
 // list: {id 0-19, words, time 'HH:MM', rep 'once'|'daily'|'days', days [1 Monday … 7], date (a once's day), on, since}
