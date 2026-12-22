@@ -2,6 +2,9 @@
 
 One entry per version. The version is `VERSION` in `index.html`; it shows in About and in the feedback email's subject.
 
+## 1.27.1 — 22 December 2026
+- **`?embed`: the page around the clock can pass on drags** (Hugh, on his iPhone in Safari and Chrome: "Still no stir"). On a real iPhone, drags on the clock in its frame on bitscribbles.com didn't stir it. We couldn't reproduce that in Chromium. The page now catches the drags itself and sends each step as `{lc:{stir:[x0,y0,x1,y1,seconds]}}`, in the frame's own pixels.
+
 ## 1.27.0 — 22 December 2026
 The clock can run inside another page, for the Liquid Clock card on bitscribbles.com/apps (Hugh: "Perfect! Let's build it"). Nothing changes for anyone using the clock itself.
 - **`?embed`:** only the clock, with no settings, welcome, nudges, wake lock or offline copy. It neither reads nor saves settings, so a visitor's own clock is left alone.
