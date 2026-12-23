@@ -2,6 +2,12 @@
 
 One entry per version. The version is `VERSION` in `index.html`; it shows in About and in the feedback email's subject.
 
+## 1.28.0 — 22 December 2026
+A hammer blow for Sand (Hugh: "a dramatic smash on an anvil created a dramatic effect of spreading lava to the edges of a volcano … and back, and that changed the pattern. Can we mimic something similar with a tap?").
+- **Tap the sand, away from the centre:** the sand is thrown out from under your finger, lava runs to the edges, holds, then draws back: five seconds in all (Hugh, after seeing it at under three: "Slow it down a bit. 5 seconds?"). The sand settles into the next pattern behind it. The time turns white-hot in the lava, so it stays clear in every palette, and springs back if it's knocked.
+- One blow at a time (so it can't flash quickly), and none while midnight has the sand. The centre still opens Settings, a drag still stirs, and the tap that closes Settings or a nudge isn't a blow. With reduce motion there's no lava: the pattern simply changes.
+- How: `strike()` in `sand.js`; `LAVA` gives the lava's reach to all three shaders. Not on the card on bitscribbles.com.
+
 ## 1.27.1 — 22 December 2026
 - **`?embed`: the page around the clock can pass on drags** (Hugh, on his iPhone in Safari and Chrome: "Still no stir"). On a real iPhone, drags on the clock in its frame on bitscribbles.com didn't stir it. We couldn't reproduce that in Chromium. The page now catches the drags itself and sends each step as `{lc:{stir:[x0,y0,x1,y1,seconds]}}`, in the frame's own pixels.
 

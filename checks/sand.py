@@ -93,6 +93,27 @@ with sync_playwright() as p:
     old = page(STILL, SAND.replace('"mat":"sand"', '"mat":"sand","para":"on","kept":{"liquid":{"pal":"seine","secs":"off","face":"plain"}}'))
     ok(old.evaluate("STYLE.para==='off'&&STYLE.kept.liquid.para==='on'"), 'a Parallax chosen for the liquid before 1.25 stays with the liquid'); old.context.close()
 
+    # a hammer blow (1.28.0): lava to the edges and back, and a new pattern behind it
+    st = page(STILL, SAND); st.evaluate(TOOLS); st.evaluate("run(10,9,10,5)")
+    st.evaluate("""()=>{const T0=new Date(2026,11,22,10,9,10).getTime();window.go=n=>{for(let i=0;i<n;i++){window.K=(window.K||0)+1;off=T0+K*50-Date.now();SAND.step(.05,sandState(state(),1e9));}};
+      window.map=()=>{const n=40,g=new Float32Array(n*n),a=SAND.places();for(let i=0;i<a.length*.87;i+=2){const x=(a[i]/1.1+1)/2*n|0,y=(a[i+1]/1.7+1)/2*n|0;if(x>=0&&y>=0&&x<n&&y<n)g[y*n+x]++;}return g};
+      window.like=(a,b)=>{let x=0,y=0,z=0;const m=q=>q.reduce((s,v)=>s+v,0)/q.length,p=m(a),r=m(b);for(let i=0;i<a.length;i++){x+=(a[i]-p)*(b[i]-r);y+=(a[i]-p)**2;z+=(b[i]-r)**2;}return x/Math.sqrt(y*z)};
+      window.lava=()=>{SAND.draw(PAL.sand,sandState(state(),1e9));const g=SAND.canvas.getContext('webgl2'),w=SAND.canvas.width,h=SAND.canvas.height,p=new Uint8Array(w*h*4);g.readPixels(0,0,w,h,g.RGBA,g.UNSIGNED_BYTE,p);let n=0;for(let i=0;i<p.length;i+=4)if(p[i]>150&&p[i+2]<60&&p[i]>1.6*p[i+1])n++;return n*4/p.length}}""")
+    st.mouse.move(300, 120); st.mouse.down(); st.mouse.move(250, 160, steps=4); st.mouse.up(); ok(st.evaluate("SAND.struck") == -1, 'blow: a drag only stirs')
+    st.evaluate("window.A=(go(60),map());go(40);window.B=map()")
+    st.mouse.click(300, 120); a = st.evaluate("SAND.struck"); st.evaluate("go(4)"); st.mouse.click(100, 500); b_ = st.evaluate("SAND.struck")
+    ok(a == 0 and .15 < b_ < .25, 'blow: a tap away from the centre strikes, and a second one waits for the first')
+    l = st.evaluate("[lava(),(go(26),lava()),(go(80),lava()),SAND.struck]")
+    ok(l[0] < l[1] and l[1] > .2 and l[2] < .02 and l[3] == -1, f'blow: lava runs out over the screen, then is gone {[round(v,3) for v in l]}')
+    k = st.evaluate("(go(60),[like(A,B),like(B,map()),SAND.places().some(v=>!Number.isFinite(v))])")
+    ok(k[0] > .7 and k[1] < k[0] - .3 and not k[2], f'blow: the sand has a new pattern {[round(k[0],2), round(k[1],2)]}')
+    st.mouse.click(195, 332); st.wait_for_timeout(500); o = st.evaluate("[pn.classList.contains('open'),SAND.struck]"); st.mouse.click(5, 5); st.wait_for_timeout(100)
+    ok(o == [True, -1] and st.evaluate("[pn.classList.contains('open'),SAND.struck]") == [False, -1], 'blow: the centre still opens Settings, and the tap that closes them is not a blow')
+    st.evaluate("off=new Date(2026,11,22,23,59,40).getTime()-Date.now();SAND.step(.05,sandState(state(),1e9))"); st.mouse.click(300, 120); ok(st.evaluate("SAND.struck") == -1, 'blow: not while midnight has the sand')
+    st.context.close()
+    sr = page(STILL, SAND, reduced_motion='reduce'); sr.evaluate(TOOLS); sr.evaluate("run(10,9,10,2)"); sr.mouse.click(300, 120)
+    ok(sr.evaluate("SAND.struck===-1&&performance.now()-SAND.at<5000"), 'blow: with reduce motion there is no lava, only the new pattern'); sr.context.close()
+
     # digits, stacked, and options that put grains to use
     pg.evaluate("STYLE.clock='digits';STYLE.h24='off';applyStyle();run(10,8,30,5)")
     w = pg.evaluate("share((x,y)=>Math.abs(x)<1&&Math.abs(y)<.3)"); ok(w > .08, f'digits: the figures are heaps of sand ({w:.2f})')
