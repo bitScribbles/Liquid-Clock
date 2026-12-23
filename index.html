@@ -299,6 +299,7 @@ button.row{width:100%;background:none;border-width:0 0 1px;text-align:left;curso
 <li>Parallax, under Material in Settings, lifts the clock off the liquid. Tilt the phone and it shifts over it (the hands with their shadow). Deep, beside it, turns the colours into a raised, glossy surface that catches the light as you tilt. With Sand, Parallax makes the heaps lean and the light swing across them, and Deep heaps the sand higher, with longer shadows and more glints. On a computer, move the mouse instead.</li>
 <li>Cut-out, for the liquid, covers the liquid with the palette's background and lets it show only through the clock: wide hands (with the second hand and the dotted ring, if they're on) or the numbers themselves.</li>
 <li>Drag a finger across the liquid to stir it. The colours swirl after your finger, and the hands or digits bend with them. The time flows back into place in a few seconds; the colours take a little longer.</li>
+<li>Tap the liquid, away from the centre, and a tidal wave rolls out to the edges and draws back, leaving the colours in a new mix. The clock turns white while it's under water. With reduce motion on, the new mix fades in instead.</li>
 <li>Nudges, in Settings, are reminders in your own words, at a time you pick: once, every day or on chosen days. They arrive as a notification, even when the clock is closed, and the words also appear on the clock if it's open. On an iPhone or iPad, that needs the clock on your Home Screen.</li>
 <li>Touch the centre of the clock to open Settings and About. Nothing else is a button, except a nudge's words while they're showing.</li>
 </ul>
@@ -348,11 +349,13 @@ const bg=document.getElementById('bg'),gl=bg.getContext('webgl');
 const EMBED=/[?&]embed\b/.test(location.search);if(EMBED)document.documentElement.classList.add('embed');
 const CALM=matchMedia('(prefers-reduced-motion: reduce)');
 const vs=`attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}`;
+const RAGGED=`float ragged(vec2 q){float d=length(q),a=atan(q.y,q.x+1e-5);return d*(1.+.06*sin(3.*a+1.)+.04*sin(7.*a+4.*d)+.02*sin(13.*a-5.*d));}`;   // a wave's front isn't a perfect circle
 const fs=`precision highp float;uniform vec2 r;uniform float t,ha,ma,sa,sec,P,pu,para,lit,hw;uniform vec2 tl;
 uniform float dg,ct;uniform vec2 bx,dp;   // ct: Cut-out (no shadow under the hands: they are windows)
    // digits: the time's half-size, and where the seconds dot is (both in the shader's units)
 uniform float hsp,spw;          // on the hour: seconds from the hour (-60..60) and how strongly the liquid turns (0 = off; the fluid does it when it can)
 uniform sampler2D fmap;uniform float fon;   // Stir: where the fluid has moved the colours from (offsets, in screen fractions)
+uniform vec4 tid;uniform vec3 dsn;  // a tidal wave: where, how far it reaches on its way back (0: none), and the mix it leaves
 uniform vec4 gth;uniform vec3 dsd;  // midnight: gather (1/knot radius, spiral, zoom-out); the day's mix (offset, swap)
 uniform vec3 cBase,cW1,cW2,cAcc,cDeep,cHi,cPlum,cPlumD,cS1,cS2,cS3;
 float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
@@ -361,6 +364,7 @@ float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
 float fbm(vec2 p){float v=0.,a=.5;for(int i=0;i<5;i++){v+=a*n(p);p=p*2.02+vec2(1.7,9.2);a*=.5;}return v;}
 float ramp(float d){return d<=0.?0.:d<3.?d*d/6.:d-1.5;}   // a soft start
 float smin(float a,float b,float k){float h=clamp(.5+.5*(b-a)/k,0.,1.);return mix(b,a,h)-k*h*(1.-h);}
+${RAGGED}
 float seg(vec2 p,float a,float len){vec2 d=vec2(sin(a),cos(a));
  float k=clamp(dot(p,d),-.07,len);return length(p-d*k);}
 void main(){vec2 u0=(gl_FragCoord.xy-.5*r)/min(r.x,r.y)*1.6;
@@ -393,13 +397,13 @@ void main(){vec2 u0=(gl_FragCoord.xy-.5*r)/min(r.x,r.y)*1.6;
  float amp=exp(-d*3.2)*(.35+.55*pu)+wake*.1;                         // ripples stay near the hands; spread across the screen they fold into a grid
  uv+=amp*vec2(sin(P+uv.y*5.),cos(P+uv.x*5.));
  uv+=amp*.22*vec2(sin(2.*P+uv.x*9.+1.),cos(2.*P-uv.y*9.));
- uv+=dsd.xy;                                                // each day has its own mix (it turns over at midnight)
+ vec3 mx=tid.z>0.&&ragged(u0-tid.xy)>tid.z?dsn:dsd;uv+=mx.xy;                                                // each day has its own mix (it turns over at midnight)
  float s=t*.033;
  vec2 q=vec2(fbm(uv+s),fbm(uv+vec2(5.2,1.3)-s));float wg=3.;
  vec2 w=vec2(fbm(uv+wg*q+vec2(1.7,9.2)+s*1.3),fbm(uv+wg*q+vec2(8.3,2.8)-s));
  float f=fbm(uv+3.*w);
   vec3 c=cBase;                                   // the palette's background
- vec3 warm=dsd.z>.5?mix(cW2,cW1,fbm(uv*2.+w)):mix(cW1,cW2,fbm(uv*2.+w)); // the two vein colours
+ vec3 warm=mx.z>.5?mix(cW2,cW1,fbm(uv*2.+w)):mix(cW1,cW2,fbm(uv*2.+w)); // the two vein colours
  float k=inf*(.16+.12*pu)+tip*.22;
  float ac=fbm(uv*1.3-w+40.);warm=mix(warm,cAcc,smoothstep(.52,.56,ac));   // accent share (purple, or red blooms)
  warm=mix(warm,cDeep,smoothstep(.6,.72,f)*.75);                // depth in the vein cores
@@ -409,7 +413,7 @@ void main(){vec2 u0=(gl_FragCoord.xy-.5*r)/min(r.x,r.y)*1.6;
  vec3 plum=mix(cPlum,cPlumD,smoothstep(.4,.6,f));      // wisps, usually in the hands' colour
  float pv=fbm(uv*1.8+w*1.5+80.);c=mix(c,plum,smoothstep(.585,.645,pv)*.7); // plum wisps
  float sp=fbm(uv*4.+w*2.+t*.02),sel=fbm(uv*1.5-w+20.);
- vec3 prim=dsd.z>.5?(sel<.42?cS3:sel<.55?cS1:cS2):(sel<.42?cS1:sel<.55?cS2:cS3); // spatter colours
+ vec3 prim=mx.z>.5?(sel<.42?cS3:sel<.55?cS1:cS2):(sel<.42?cS1:sel<.55?cS2:cS3); // spatter colours
  float g=.18*tip+.08*pu*inf;float spm=smoothstep(.66-g,.74-g,sp);c=mix(c,prim,spm*.92);  // spatter
  c*=.9+.12*f;                                                // gentle depth
  if(lit>0.){ // Deep: the colours become a raised surface, like thick enamel paint, lit from a light that moves as you tilt
@@ -429,7 +433,7 @@ const pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,vs));gl.attac
 const vbuf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,vbuf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
 const loc=gl.getAttribLocation(pr,'p');gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,2,gl.FLOAT,false,0,0);
 const uR=gl.getUniformLocation(pr,'r'),uT=gl.getUniformLocation(pr,'t'),
-      uHsp=gl.getUniformLocation(pr,'hsp'),uGth=gl.getUniformLocation(pr,'gth'),uDsd=gl.getUniformLocation(pr,'dsd'),uSpw=gl.getUniformLocation(pr,'spw');
+      uHsp=gl.getUniformLocation(pr,'hsp'),uGth=gl.getUniformLocation(pr,'gth'),uDsd=gl.getUniformLocation(pr,'dsd'),uTid=gl.getUniformLocation(pr,'tid'),uDsn=gl.getUniformLocation(pr,'dsn'),uSpw=gl.getUniformLocation(pr,'spw');
 
 // ---- palettes ----
 const PRESETS={
@@ -515,7 +519,7 @@ cu.addEventListener('click',e=>{const b=e.target.closest('#cuDel');if(!b)return;
  if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Tap again to remove '+mineName(i);setTimeout(()=>{delete b.dataset.sure;b.textContent='Remove this palette'},4000);return;}  // two taps, so one slip can't lose it
  delete b.dataset.sure;mine[i]=null;palId='marquis';applyPalette();});
 
-const VERSION='1.28.0';
+const VERSION='1.29.0';
 document.getElementById('ver').textContent=VERSION;
 document.getElementById('mail').href='mailto:support@bitscribbles.com?subject='+encodeURIComponent('Liquid Clock '+VERSION);
 const hub=document.getElementById('hub'),tCol=document.getElementById('tCol'),tAbout=document.getElementById('tAbout');
@@ -526,6 +530,7 @@ function view(about){pn.classList.toggle('about',about);tCol.setAttribute('aria-
 // go without one (and then show no cue). After an update with a new entry, a teal dot breathes at the centre and on the
 // About tab until About has been opened. New people (the welcome) never see it.
 const WHATS_NEW=[
+ {v:'1.29.0',d:'2026-12-23',items:['With the liquid, tap anywhere but the centre for a tidal wave. It rolls out to the edges of the screen, then draws back and leaves the colours in a new mix.']},
  {v:'1.28.0',d:'2026-12-22',items:['With Sand, tap anywhere but the centre for a hammer blow. Lava bursts out to the edges of the screen, then draws back, and the sand settles into a new pattern.']},
  {v:'1.26.0',d:'2026-12-22',items:['Nudges: reminders in your own words. Write one, pick a time, and your phone tells you, even when the clock is closed. Once, every day or on the days you choose. Add one under Nudges in Settings.','If the clock is on display, the words appear on it too, until you touch them.']},
  {v:'1.25.0',d:'2026-12-22',items:['Parallax and Deep now work with Sand. Tilt, and the heaps lean while the light swings across them. Deep heaps the sand higher, with longer shadows and more glints. Both are under Material in Settings.']},
@@ -757,6 +762,34 @@ const ck=document.getElementById('clk'),cx=ck.getContext('2d');
 const uFmap=gl.getUniformLocation(pr,'fmap'),uFon=gl.getUniformLocation(pr,'fon'),uP=gl.getUniformLocation(pr,'P'),uPu=gl.getUniformLocation(pr,'pu'),
       uHa=gl.getUniformLocation(pr,'ha'),uMa=gl.getUniformLocation(pr,'ma');
 let W,H,D,Ph=0,last=0,tFz=0;
+// ---- a tidal wave (1.29.0): a tap away from the centre. From there a crest rolls out to the edges with the sea behind it, then
+// the sea draws back, leaving the colours in a new mix. The clock rides it, white on the water so it's always clear.
+const TIDE=`precision highp float;uniform vec2 r;uniform sampler2D liq,clk,cmap;uniform float mode,back;uniform vec4 wv;   // wv: where, how far the sea reaches, seconds since
+float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
+${RAGGED}
+float sea(vec2 p){float s=wv.z-ragged(p-wv.xy),b=max(s,0.),T=wv.w;                  // its height
+ float o=smoothstep(-.015,.05,s)*(.95*exp(-b/.15)+.34*exp(-b/.9)*(.5+.5*cos(b*15.-T*5.))+.12);
+ float k=smoothstep(-.01,.12,s)*(.26+.16*cos(b*12.+T*4.)*exp(-b));
+ return mix(o,k,back)+smoothstep(0.,.1,s)*(.17*(n(p*4.5+vec2(T*.7,-T*.4))-.5)+.08*(n(p*11.-vec2(T*.9,T*.5))-.5));}
+void main(){vec2 q=gl_FragCoord.xy/r,k=r/min(r.x,r.y)*1.6,p=(q-.5)*k;
+ float s=wv.z-ragged(p-wv.xy),e=.006,H=sea(p),wet=smoothstep(-.012,.03,s);vec2 g=vec2(sea(p+vec2(e,0))-H,sea(p+vec2(0,e))-H)/e;g*=min(1.,14./max(length(g),1e-3));
+ vec2 away=(p-wv.xy)/max(length(p-wv.xy),1e-3),bend=-g*.0085-away*.05*exp(-s*s/.03)*(1.-back)*smoothstep(0.,.2,wv.z);   // the water bends what is under it, and the crest carries it along
+ vec3 dry=texture2D(liq,q+bend*(.25+.75*wet)/k).rgb,sun=normalize(vec3(-.5,.6,.62)),nm=normalize(vec3(-g*.16,1.));
+ float df=max(dot(nm,sun),0.),sp=pow(max(dot(reflect(-sun,nm),vec3(0,0,1)),0.),28.);
+ vec3 c=mix(vec3(.0,.17,.33),vec3(.02,.52,.66),smoothstep(0.,.75,H+.35*df));c=mix(c,vec3(.36,.88,.84),smoothstep(.55,1.1,H)*.75);   // deep, then green where the crest is thin
+ float dl=dot(dry,vec3(.3,.59,.11));c=mix(c,dry,.16)*(.62+.5*dl)*(.6+.85*df)+sp*.5;
+ float w1=n(p*7.+2.*vec2(n(p*3.+wv.w*.5),n(p*3.+9.-wv.w*.4))),w2=n(p*17.+3.*w1),web=(pow(max(0.,1.-abs(2.*w1-1.)),3.5)*.75+pow(max(0.,1.-abs(2.*w2-1.)),3.)*.5)*smoothstep(.25,.75,n(p*9.+4.-wv.w*.3));   // lacy foam
+ float x=(s-.035)/.05,crest=exp(-x*x)*(1.-back),rim=exp(-abs(s-.01)/.035)*back;
+ float foam=crest*(.55+.9*w2)+web*(exp(-max(s,0.)/.4)*.9+.12)*wet+rim*(.35+.9*w2);
+ float left=back*(1.-wet)*exp(min(s,0.)/.28)*web*1.3*smoothstep(0.,.3,wv.z);                              // and what it leaves behind on the way back
+ vec4 m=texture2D(clk,q+texture2D(cmap,q).xy+bend*.8/k);
+ vec3 land=dry*(1.-.4*exp(min(s,0.)/.09)*(1.-back)*(1.-wet));                         // its shadow falls ahead of it
+ land=mode<.5?land*(1.-m.a)+land*m.rgb:mode<1.5?land+m.rgb-land*m.rgb:land*(1.-m.a)+m.rgb;
+ float hand=mode>1.5?1.-m.a:m.a;
+ float spray=(1.-back)*(1.-wet)*exp(min(s,0.)/.05)*step(.80,n(p*70.+wv.w*3.));
+ c=mix(c,vec3(.95,.98,.97),clamp(foam,0.,1.)*.92);c=mix(c,vec3(1.),smoothstep(.15,.75,hand)*(1.-.35*crest));
+ gl_FragColor=vec4(mix(land,c,wet)+vec3(1.)*(clamp(left,0.,.85)*(1.-land)+spray*.7),1.);}`;
 // The liquid is drawn at half size into a texture (lay.w x lay.h), then laid onto the full-size canvas. While the liquid is
 // being stirred (1.24.0) the clock is laid on here too, read through the fluid's own map of the clock, so the hands, figures
 // and markings bend and flow with it. The rest of the time the clock is its own canvas on top, and this costs almost nothing.
@@ -766,19 +799,22 @@ const lay=(()=>{const p=gl.createProgram();gl.attachShader(p,sh(gl.VERTEX_SHADER
   if(on>0.){vec4 c=texture2D(clk,q+texture2D(cmap,q).xy);b=mode<.5?b*(1.-c.a)+b*c.rgb:mode<1.5?b+c.rgb-b*c.rgb:b*(1.-c.a)+c.rgb;}
   gl_FragColor=vec4(b,1.);}`));gl.bindAttribLocation(p,0,'p');gl.linkProgram(p);
  const u={};['r','liq','clk','cmap','on','mode'].forEach(n=>u[n]=gl.getUniformLocation(p,n));
+ let wp=null,wu={};                                   // the tidal wave (1.29.0) has its own program, made the first time it's wanted
+ const waveProg=()=>{if(wp)return;wp=gl.createProgram();gl.attachShader(wp,sh(gl.VERTEX_SHADER,vs));gl.attachShader(wp,sh(gl.FRAGMENT_SHADER,TIDE));gl.bindAttribLocation(wp,0,'p');gl.linkProgram(wp);
+  ['r','liq','clk','cmap','mode','wv','back','t'].forEach(n=>wu[n]=gl.getUniformLocation(wp,n));};
  const tex=()=>{const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);for(const[k,v]of[[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,k,v);return t;};
  gl.activeTexture(gl.TEXTURE5);const liq=tex();gl.activeTexture(gl.TEXTURE6);const clk=tex(),fb=gl.createFramebuffer();gl.activeTexture(gl.TEXTURE0);
- return{p,w:1,h:1,
+ return{p,w:1,h:1,ready:waveProg,
   resize(){this.w=Math.max(1,Math.round(W*D/2));this.h=Math.max(1,Math.round(H*D/2));gl.activeTexture(gl.TEXTURE5);gl.bindTexture(gl.TEXTURE_2D,liq);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,0);
    gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,this.w,this.h,0,gl.RGBA,gl.UNSIGNED_BYTE,null);gl.bindFramebuffer(gl.FRAMEBUFFER,fb);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,liq,0);
    gl.bindTexture(gl.TEXTURE_2D,null);gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.activeTexture(gl.TEXTURE0);},
   begin(){gl.activeTexture(gl.TEXTURE5);gl.bindTexture(gl.TEXTURE_2D,null);gl.activeTexture(gl.TEXTURE0);gl.bindFramebuffer(gl.FRAMEBUFFER,fb);gl.viewport(0,0,this.w,this.h);},
-  end(on){gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,bg.width,bg.height);gl.useProgram(p);
+  end(on,w){let P=p,q=u;if(w){waveProg();P=wp;q=wu;on=true;}gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,bg.width,bg.height);gl.useProgram(P);
    gl.activeTexture(gl.TEXTURE5);gl.bindTexture(gl.TEXTURE_2D,liq);gl.activeTexture(gl.TEXTURE6);gl.bindTexture(gl.TEXTURE_2D,clk);
    if(on){gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,1);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,1);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,ck);
-    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,0);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,0);gl.activeTexture(gl.TEXTURE7);gl.bindTexture(gl.TEXTURE_2D,FL.clockTex());}
-   gl.uniform2f(u.r,bg.width,bg.height);gl.uniform1i(u.liq,5);gl.uniform1i(u.clk,6);gl.uniform1i(u.cmap,7);gl.uniform1f(u.on,on?1:0);
-   gl.uniform1f(u.mode,STYLE.cut==='on'?2:PAL.dark?1:0);gl.drawArrays(gl.TRIANGLES,0,3);gl.activeTexture(gl.TEXTURE0);gl.useProgram(pr);
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,0);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,0);gl.activeTexture(gl.TEXTURE7);gl.bindTexture(gl.TEXTURE_2D,FL?FL.clockTex():null);}
+   gl.uniform2f(q.r,bg.width,bg.height);gl.uniform1i(q.liq,5);gl.uniform1i(q.clk,6);gl.uniform1i(q.cmap,7);if(w){gl.uniform4f(q.wv,w.x,w.y,w.R,w.t);gl.uniform1f(q.back,w.back);}else gl.uniform1f(q.on,on?1:0);
+   gl.uniform1f(q.mode,STYLE.cut==='on'?2:PAL.dark?1:0);gl.drawArrays(gl.TRIANGLES,0,3);gl.activeTexture(gl.TEXTURE0);gl.useProgram(pr);
    const v=on?'hidden':'';if(ck.style.visibility!==v)ck.style.visibility=v;}};})();
 function size(){D=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;
  bg.width=ck.width=W*D;bg.height=ck.height=H*D;lay.resize();if(window.FL)FL.resize();if(SAND)SAND.resize(W,H,D);}
@@ -867,12 +903,12 @@ addEventListener('pointermove',e=>{const d=drags[e.pointerId];if(!d)return;
  stirBy(d[0],d[1],e.clientX,e.clientY,(e.timeStamp-d[2])/1000);
  drags[e.pointerId]=[e.clientX,e.clientY,e.timeStamp];});
 ['pointerup','pointercancel','pointerleave'].forEach(n=>addEventListener(n,e=>delete drags[e.pointerId]));
-// Sand: a tap that isn't a drag is a hammer blow (1.28.0; strike() in sand.js). Not the centre, which opens Settings, nor a
+// A tap that isn't a drag: with Sand a hammer blow (1.28.0; strike() in sand.js), with the liquid a tidal wave (1.29.0). Not the centre, which opens Settings, nor a
 // tap that only puts Settings or a nudge away, nor on bitscribbles.com's card
 let blow=null;
 addEventListener('pointerdown',e=>{const busy=blow&&e.timeStamp-blow[2]<400;   // a second finger: a pinch, not a tap
- blow=busy||EMBED||!e.isPrimary||e.button>0||!sandOn()||!SAND||pn.classList.contains('open')||document.getElementById('ob').classList.contains('open')||e.target.closest&&e.target.closest('#pn,#ob,#hub,#say')?null:[e.clientX,e.clientY,e.timeStamp];},true);
-addEventListener('pointerup',e=>{const b=blow;blow=null;if(b&&sandOn()&&SAND&&e.timeStamp-b[2]<400&&Math.hypot(e.clientX-b[0],e.clientY-b[1])<10)SAND.strike(b[0],b[1]);});
+ blow=busy||EMBED||!e.isPrimary||e.button>0||pn.classList.contains('open')||document.getElementById('ob').classList.contains('open')||e.target.closest&&e.target.closest('#pn,#ob,#hub,#say')?null:[e.clientX,e.clientY,e.timeStamp];},true);
+addEventListener('pointerup',e=>{const b=blow;blow=null;if(b&&e.timeStamp-b[2]<400&&Math.hypot(e.clientX-b[0],e.clientY-b[1])<10){if(!sandOn())tideAt(b[0],b[1]);else if(SAND)SAND.strike(b[0],b[1]);}});
 addEventListener('pointercancel',()=>{blow=null;});
 
 // preview a time: add ?t=23:59:30 to the URL, or ?hour for the spin into the next hour
@@ -888,6 +924,17 @@ function state(){
  const k=CALM.matches?.3:1;                                                  // reduce motion: a third of the surge
  const sp=spin(d),gt=gather(x,d);
  return{ha:h*Math.PI/6,ma:m*Math.PI/30,sa:sec*Math.PI/30,pu:pu*k*(sp.w?.35:1),hsp:sp.x,spw:sp.w*(CALM.matches?.5:1),gth:gt.gth,frz:gt.frz,dsd:gt.dsd,mx:x};}
+
+// the tidal wave's timing: out, a pause, and back (five seconds, as the sand's hammer blow)
+const T_OUT=1.4,T_HOLD=.4,T_BACK=3.2;
+let tide=null,mixN=0;                                  // the wave under way, and how many mixes have been washed in since opening
+const washed=(d,n)=>n?[d[0]+rnd(n*7.3)*23,d[1]+rnd(n*3.1)*23,(d[2]+n)%2]:d;
+function tideAt(x,y){const S=state();if(tide||S.mx>=-60&&S.mx<G_HOLD+G_OUT)return false;   // one at a time, and not while midnight has the colours
+ if(CALM.matches){bg.style.transition='opacity .7s';bg.style.opacity=0;tide={calm:1};setTimeout(()=>{mixN++;bg.style.opacity='';setTimeout(()=>{tide=null;bg.style.transition='';},700);},750);return true;}   // reduce motion: the new mix fades in
+ const k=1.6/Math.min(W,H),X=(x-W/2)*k,Y=(H/2-y)*k;tide={x:X,y:Y,t:0,R:0,back:0,far:Math.hypot(Math.abs(X)+W/2*k,Math.abs(Y)+H/2*k)*1.16};return true;}
+if(!EMBED)setTimeout(()=>lay.ready(),2500);   // made ahead, so the first tap doesn't stumble
+function tideStep(dt){const w=tide;if(!w||w.calm)return null;w.t+=dt;if(w.t>=T_OUT+T_HOLD+T_BACK){tide=null;mixN++;return null;}
+ const o=Math.min(1,w.t/T_OUT),b=Math.max(0,w.t-T_OUT-T_HOLD)/T_BACK;w.R=w.far*(b?1-b*b*(3-2*b):1-(1-o)*(1-o));w.back=Math.min(1,Math.max(0,(w.t-T_OUT)/T_HOLD));return w;}
 
 // ---- midnight: gather and release. Through the last minute every colour is drawn, spiralling counterclockwise, into a knot
 // at the centre, leaving the bare background. At 12:00:00 the liquid stops dead for 4 s; then the knot lets go and the colours
@@ -1105,7 +1152,7 @@ function frame(ms){
  requestAnimationFrame(frame);if(!guest(ms))return;
  const S=state(),now=performance.now(),sinceTap=now-tapAt;S.pu=Math.max(S.pu,Math.exp(-sinceTap/700));sweep(S,ms);
  if(sandOn())sandPace(ms);
- if(ms-lastDraw<frameGap(S,Math.min(sinceTap,sandOn()?now-SAND.at:FL?now-FL.at:1e9)))return;
+ if(ms-lastDraw<frameGap(S,Math.min(sinceTap,sandOn()?now-SAND.at:tide?0:FL?now-FL.at:1e9)))return;
  lastDraw=ms;
  const t=ms/1000,dt=Math.min(.1,(ms-last)/1000);last=ms;
  if(sandOn()){sandFrame(S,dt,sinceTap);return;}
@@ -1116,9 +1163,11 @@ function frame(ms){
  if(S.frz)tFz+=dt;else Ph=(Ph+dt*(.9+3.3*S.pu))%(Math.PI*2);   // midnight's hold: the liquid stops dead
  gl.uniform2f(uR,lay.w,lay.h);gl.uniform1f(uT,t-tFz);gl.uniform1f(uP,Ph);
  gl.uniform1f(uPu,S.pu);gl.uniform1f(uHa,S.ha);gl.uniform1f(uMa,S.ma);gl.uniform1f(uSa,S.sa);
- gl.uniform4f(uGth,S.gth[0],S.gth[1],S.gth[2],0);gl.uniform3f(uDsd,S.dsd[0],S.dsd[1],S.dsd[2]);gl.uniform1f(uHsp,S.hsp);gl.uniform1f(uSpw,S.spw);
+ gl.uniform4f(uGth,S.gth[0],S.gth[1],S.gth[2],0);gl.uniform1f(uHsp,S.hsp);gl.uniform1f(uSpw,S.spw);
+ const w=tideStep(dt),m0=washed(S.dsd,mixN),m1=washed(S.dsd,mixN+1);
+ gl.uniform3f(uDsd,...m0);gl.uniform3f(uDsn,...m1);gl.uniform4f(uTid,w?w.x:0,w?w.y:0,w&&w.back>=1?Math.max(w.R-.015,1e-4):0,0);
  tiltStep(dt);gl.uniform2f(uTl,tilt[0],tilt[1]);if(digital())digitUniforms();
- gl.drawArrays(gl.TRIANGLES,0,3);drawClock(S,t);lay.end(flow>0);}
+ gl.drawArrays(gl.TRIANGLES,0,3);drawClock(S,t);lay.end(flow>0,w);}
 requestAnimationFrame(frame);
 
 // Keep the screen awake. iPhone grants this only as part of a real tap, and a finger landing (pointerdown) may not count

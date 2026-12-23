@@ -17,7 +17,7 @@ Plain files, no build step, served as they are from `main` by a Cloudflare Worke
 ## Working on it
 - Changes go on a branch and a pull request; merging to `main` publishes.
 - Bump `VERSION` in `index.html` **and** `CACHE` in `sw.js` on the branch, with an entry in `CHANGELOG.md`. The last number is for fixes, the middle one for features.
-- Checks: `cd checks && npm install` once, then `python3 checks/check.py`, `python3 checks/sand.py`, `python3 checks/reminders.py` and `python3 checks/embed.py` (they can run together) from the repo root (needs Python Playwright with Chromium).
+- Checks: `cd checks && npm install` once, then `python3 checks/check.py`, `python3 checks/sand.py`, `python3 checks/wave.py`, `python3 checks/reminders.py` and `python3 checks/embed.py` (they can run together) from the repo root (needs Python Playwright with Chromium).
 - Previews in the address: `?t=23:59:30` to fake a time (midnight), `?hour` for the minute before the next hour (the spin).
 - `?embed` is the clock as a guest in another page: the Liquid Clock card on [bitscribbles.com/apps](https://bitscribbles.com/apps) uses it, so changing what it listens for or answers means changing that page too (see "guest" in `index.html`).
 
