@@ -2,6 +2,17 @@
 
 One entry per version. The version is `VERSION` in `index.html`; it shows in About and in the feedback email's subject.
 
+## 1.30.0 — 23 December 2026
+Starlight, a third material (Hugh: "I want a third material but I want it to be linked to a movie or film I love … Star Wars!", and of the study, "I love it all").
+- **Material → Starlight:** deep space, with drifting stars, glowing gas, and a world in most skies: a planet, twin suns, a ringed planet or a moonrise. The hands are blades of light with small metal hilts; Digits and Stacked glow the same way. The seconds are a comet. Bold and Fine, face markings, 24-hour time and the seconds all work.
+- **Tap, away from the centre:** a jump to hyperspace from under your finger, to arrive under another sky five seconds later. One at a time, and none in the minute either side of midnight. Drag to look around.
+- **On the hour** the stars wheel round the clock one way, then back. **At midnight** a black hole draws them in, holds for four seconds, then lets them go under the new day's sky. Each day has its own, from twenty-five chosen by eye.
+- **Five palettes** in a Starlight group: Deep blue, Twin suns, Forest moon, Dark red and Violet. They work with the liquid and sand, and every other palette works with Starlight: its background is taken down to night and its tips colour lights the blades.
+- Parallax lets you look around as you tilt. Deep and Cut-out stay with the liquid (and Deep with sand). Starlight keeps its own palette and options, as Sand does.
+- With reduce motion, a tap fades to the next sky, the stars barely drift and the hour turns gently.
+- Battery: 30 pictures a second while calm, and the gas is redrawn only every fourth. A phone that can't keep up gets a softer sky.
+- `?embed` accepts `{lc:{mat:'stars'}}`. New `stars.js` and `checks/stars.py`.
+
 ## 1.29.0 — 23 December 2026
 A tidal wave for the liquid (Hugh, on the sand's hammer blow: "I love it! Can we do some similar with the liquid? Tap to tidal wave?").
 - **Tap the liquid, away from the centre:** a foaming crest rolls out from under your finger to the edges, the sea holds, then draws back: five seconds in all, as with the hammer blow. It leaves the colours in a new mix, which stays until the next wave or until the clock is opened again.

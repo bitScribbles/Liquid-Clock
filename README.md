@@ -1,6 +1,6 @@
 # Liquid Clock
 
-A liquid analog clock by bitScribbles: two hands (or the time in digits) over living liquid or moving sand, with a surge every minute, a spin on the hour and a gathering at midnight. Drag a finger to stir it.
+A liquid analog clock by bitScribbles: two hands (or the time in digits) over living liquid, moving sand or starlight, with a surge every minute, a spin on the hour and a gathering at midnight. Drag a finger to stir it.
 
 Live at https://liquidclock.bitscribbles.com
 
@@ -8,6 +8,7 @@ Live at https://liquidclock.bitscribbles.com
 Plain files, no build step, served as they are from `main` by a Cloudflare Worker:
 - `index.html` — everything: WebGL for the liquid, a 2D canvas for the hands, face and digits, the settings panel and About.
 - `sand.js` — the sand (Material → Sand): the grains' movement and drawing, in WebGL 2 on its own canvas. `index.html` tells it the time and the colours.
+- `stars.js` — Starlight (Material → Starlight): the sky, the blades of light and the jump, in WebGL on its own canvas.
 - `reminders.js` — Nudges: the list in Settings, the words on the clock, and telling [Float](https://bitscribbles.com/upnext.html#float) (bitScribbles' server) when to send each. The words never leave the browser.
 - `sw.js` — the service worker that lets the clock open offline, and writes a nudge's notification when Float's push arrives. Bump `CACHE` with each release.
 - `manifest.json` and the icons (`icon-192.png`, `icon-512.png`, `maskable-512.png`, `apple-touch-icon.png`, `favicon.png`), made by `design/make-icons.py` from `design/liquid-icon.svg`.
@@ -17,7 +18,7 @@ Plain files, no build step, served as they are from `main` by a Cloudflare Worke
 ## Working on it
 - Changes go on a branch and a pull request; merging to `main` publishes.
 - Bump `VERSION` in `index.html` **and** `CACHE` in `sw.js` on the branch, with an entry in `CHANGELOG.md`. The last number is for fixes, the middle one for features.
-- Checks: `cd checks && npm install` once, then `python3 checks/check.py`, `python3 checks/sand.py`, `python3 checks/wave.py`, `python3 checks/reminders.py` and `python3 checks/embed.py` (they can run together) from the repo root (needs Python Playwright with Chromium).
+- Checks: `cd checks && npm install` once, then `python3 checks/check.py`, `python3 checks/sand.py`, `python3 checks/wave.py`, `python3 checks/stars.py`, `python3 checks/reminders.py` and `python3 checks/embed.py` (they can run together) from the repo root (needs Python Playwright with Chromium).
 - Previews in the address: `?t=23:59:30` to fake a time (midnight), `?hour` for the minute before the next hour (the spin).
 - `?embed` is the clock as a guest in another page: the Liquid Clock card on [bitscribbles.com/apps](https://bitscribbles.com/apps) uses it, so changing what it listens for or answers means changing that page too (see "guest" in `index.html`).
 
