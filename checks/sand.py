@@ -42,7 +42,7 @@ with sync_playwright() as p:
     pg.click('[data-k=mat] [data-v=sand]')
     ok(pg.evaluate("sandOn()&&!!SAND&&palId==='golden'&&STYLE.secs==='on'&&STYLE.face==='marks'&&bg.hidden&&ck.hidden&&!SAND.canvas.hidden"), 'Sand: starts in gold, with the ring and the runner, in place of the liquid')
     ok(pg.evaluate("document.getElementById('oLiquid').hidden&&document.querySelector('#ps h4').textContent==='Sand'&&document.querySelector('#ps .pg').children.length===7"), 'Sand: Cut-out is put away; the seven Sand palettes come first')
-    ok(pg.evaluate("[...document.querySelectorAll('[data-k=mat] button')].map(b=>b.getAttribute('aria-pressed')).join()") == 'false,true', 'Sand: the choice says so')
+    ok(pg.evaluate("[...document.querySelectorAll('[data-k=mat] button')].map(b=>b.getAttribute('aria-pressed')).join()") == 'false,true,false', 'Sand: the choice says so')
     pg.evaluate(axe); r = pg.evaluate("axe.run(document.getElementById('pn'),{runOnly:['wcag2a','wcag2aa','wcag21aa','wcag22aa','best-practice']}).then(r=>r.violations.map(v=>v.id+': '+v.nodes.map(n=>n.target.join(' ')).slice(0,3).join(' | ')))")
     ok(not r, f'Sand settings axe: {r or "none"}')
     pg.click('[data-k=secs]'); pg.click('[data-k=mat] [data-v=liquid]')

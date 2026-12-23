@@ -101,7 +101,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:
 .tile[aria-pressed=true] i{outline-color:var(--teal);background:rgba(22,179,163,.12)}
 .opts[hidden]{display:none}
 .row small:empty{display:none}
-.row.last,#oLiquid>:last-child{border-bottom:0}
+.row.last,#oLiquid>:last-child{border-bottom:0}.row[hidden]{display:none}
 /* rows: a label (with an optional one-line hint) and, at the end, a switch or a pair of pills */
 .row,.seg{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 12px;min-height:52px;padding:4px 0;box-sizing:border-box;
  border-bottom:1px solid var(--rule);font:400 calc(15*var(--t))/1.3 var(--body);color:var(--text)}
@@ -263,10 +263,10 @@ button.row{width:100%;background:none;border-width:0 0 1px;text-align:left;curso
 <div class="opts" id="oDigits" hidden><div class="seg" data-k="nums"><span>Numbers</span><div><button data-v="bold">Bold</button><button data-v="fine">Fine</button></div></div><button class="row" role="switch" data-k="dot" data-on="on" data-off="off"><span class="l">Seconds<small>A dot that travels round the time</small></span><span class="sw" aria-hidden="true"></span></button><button class="row" role="switch" data-k="h24" data-on="on" data-off="off"><span class="l">24-hour time</span><span class="sw" aria-hidden="true"></span></button></div>
 </section>
 <section aria-labelledby="hMat"><h3 id="hMat">Material</h3>
-<div class="seg" data-k="mat"><span>Made of</span><div><button data-v="liquid">Liquid</button><button data-v="sand">Sand</button></div></div>
+<div class="seg" data-k="mat"><span>Made of</span><div><button data-v="liquid">Liquid</button><button data-v="sand">Sand</button><button data-v="stars">Starlight</button></div></div>
 <p id="snote" class="note" role="status"></p>
 <button class="row" role="switch" data-k="para" data-on="on" data-off="off"><span class="l">Parallax<small id="paraHint"></small></span><span class="sw" aria-hidden="true"></span></button>
-<button class="row" role="switch" data-k="deep" data-on="on" data-off="off"><span class="l">Deep<small id="deepHint"></small></span><span class="sw" aria-hidden="true"></span></button>
+<button class="row" role="switch" id="oDeep" data-k="deep" data-on="on" data-off="off"><span class="l">Deep<small id="deepHint"></small></span><span class="sw" aria-hidden="true"></span></button>
 <div id="oLiquid">
 <button class="row" role="switch" data-k="cut" data-on="on" data-off="off"><span class="l">Cut-out<small>The liquid shows only inside the clock</small></span><span class="sw" aria-hidden="true"></span></button>
 </div>
@@ -275,14 +275,14 @@ button.row{width:100%;background:none;border-width:0 0 1px;text-align:left;curso
 <section aria-labelledby="hRem"><h3 id="hRem">Nudges</h3><div id="rmBody"></div></section>
 <section aria-labelledby="hCol"><h3 id="hCol">Colours</h3><div id="ps" role="group" aria-labelledby="hCol"></div><div id="cu"></div></section>
 <section aria-labelledby="hMoments"><h3 id="hMoments">Moments</h3>
-<button class="row" role="switch" data-k="hours" data-on="spin" data-off="off"><span class="l">Spin on the hour<small>The liquid or sand turns through the minute before and after each hour</small></span><span class="sw" aria-hidden="true"></span></button>
+<button class="row" role="switch" data-k="hours" data-on="spin" data-off="off"><span class="l">Spin on the hour<small>The liquid, sand or stars turn through the minute before and after each hour</small></span><span class="sw" aria-hidden="true"></span></button>
 </section>
 </div></div>
 <div id="vAbout">
 <p class="title">Liquid Clock</p>
 <p class="by"><span class="b">by</span><span class="bit">&lt;bit/&gt;</span><span class="scr">Scribbles</span></p>
 <p class="lede">Time, kept in moving colour.</p>
-<p>Two hands, or the time in digits, over moving liquid or sand, and very little else.</p>
+<p>Two hands, or the time in digits, over moving liquid, sand or starlight, and very little else.</p>
 <p class="ver">Version <span id="ver"></span></p>
 <section id="wn" aria-labelledby="hWn"><h3 id="hWn">What's new</h3><div id="wnList"></div><button type="button" id="wnMore" aria-expanded="false" aria-controls="wnOlder">Earlier updates</button></section>
 <hr>
@@ -295,8 +295,9 @@ button.row{width:100%;background:none;border-width:0 0 1px;text-align:left;curso
 <li>Through the minute before each hour, the liquid starts turning counterclockwise around the hands, small at the centre at first, then growing out to the minute ring. Through the minute after, it unwinds clockwise from the edge back to the centre. You can turn it off with On the hour, under Moments in Settings.</li>
 <li>Midnight is different. Through the last minute, all the colour is drawn, spiralling counterclockwise, into a small knot at the centre, leaving the clock bare. At 12:00 everything stops dead for a few seconds. Then the knot lets go and the colours spin slowly back out across the screen, in a new mix for the new day.</li>
 <li>Sand, under Material in Settings, swaps the liquid for thousands of loose grains. They settle where the plate beneath them is still, as sand does on a plate that's humming. As each minute ends the plate trembles, and the grains jump into a new pattern. The hands, or the digits, are heaps of paler sand. On the hour the pattern winds round the clock; at midnight every grain is drawn into one heap, then spreads out again. Drag a finger through it, and the time finds its way back. Tap it, away from the centre, and it's a hammer on an anvil: lava runs out to the edges, then draws back and leaves a new pattern.</li>
-<li>Second hand, under Clock in Settings, adds a thin second hand in the palette's tips colour. It sweeps smoothly and leaves a faint wake in the liquid. With Sand, it's a trail of grains running round the clock.</li>
-<li>Parallax, under Material in Settings, lifts the clock off the liquid. Tilt the phone and it shifts over it (the hands with their shadow). Deep, beside it, turns the colours into a raised, glossy surface that catches the light as you tilt. With Sand, Parallax makes the heaps lean and the light swing across them, and Deep heaps the sand higher, with longer shadows and more glints. On a computer, move the mouse instead.</li>
+<li>Starlight, under Material in Settings, takes the clock into deep space. The stars drift by, and the hands, or the digits, are blades of light. Each day has a sky of its own. Tap it, away from the centre, and you jump to hyperspace, to arrive under another sky. Drag a finger to look around. On the hour the stars wheel round the clock; at midnight a black hole draws them in, then lets them all go. With reduce motion on, a tap fades to the next sky instead.</li>
+<li>Second hand, under Clock in Settings, adds a thin second hand in the palette's tips colour. It sweeps smoothly and leaves a faint wake in the liquid. With Sand, it's a trail of grains running round the clock, and with Starlight, a comet.</li>
+<li>Parallax, under Material in Settings, lifts the clock off the liquid. Tilt the phone and it shifts over it (the hands with their shadow). Deep, beside it, turns the colours into a raised, glossy surface that catches the light as you tilt. With Sand, Parallax makes the heaps lean and the light swing across them, and Deep heaps the sand higher, with longer shadows and more glints. With Starlight, Parallax lets you look around the sky. On a computer, move the mouse instead.</li>
 <li>Cut-out, for the liquid, covers the liquid with the palette's background and lets it show only through the clock: wide hands (with the second hand and the dotted ring, if they're on) or the numbers themselves.</li>
 <li>Drag a finger across the liquid to stir it. The colours swirl after your finger, and the hands or digits bend with them. The time flows back into place in a few seconds; the colours take a little longer.</li>
 <li>Tap the liquid, away from the centre, and a tidal wave rolls out to the edges and draws back, leaving the colours in a new mix. The clock turns white while it's under water. With reduce motion on, the new mix fades in instead.</li>
@@ -310,19 +311,19 @@ button.row{width:100%;background:none;border-width:0 0 1px;text-align:left;curso
 <p>Touch the clock once after opening it, and it asks the screen to stay on. If your phone still dims, set Auto-Lock (iPhone) or Screen timeout (Android) to a longer time while the clock is on display.</p>
 <p id="awake"></p>
 <p>Once it has opened, the clock keeps working without a connection.</p>
-<p>If your phone is set to reduce motion, the liquid and the sand stay calmer, the big moments are gentler, and Parallax and Deep hold still.</p>
+<p>If your phone is set to reduce motion, the liquid, the sand and the stars stay calmer, the big moments are gentler, and Parallax and Deep hold still.</p>
 
 <h3>Made by bitScribbles</h3>
 <p>Small apps, carefully made. Every one starts as a scribble. More at <a href="https://bitscribbles.com" target="_blank" rel="noopener">bitscribbles.com</a>.</p>
 <p>This one started with the giant wall clock behind the Marquis, glimpsed during the hour-long run across Paris that leads up to the final duel in John Wick: Chapter 4, and the question of whether a phone on a desk could feel like that.</p>
-<p>The sand came later, after the opening titles of The Lord of the Rings: The Rings of Power, where grains gather into patterns as if moved by sound.</p>
+<p>The sand came later, after the opening titles of The Lord of the Rings: The Rings of Power, where grains gather into patterns as if moved by sound. Starlight is for Star Wars: the blades of light, and the jump to hyperspace.</p>
 
 <h3>Private by design</h3>
 <p>No account, no ads and no tracking. Nothing is sent anywhere unless you turn on a nudge. Your settings are remembered in this browser only. With Parallax or Deep on, the phone's tilt is read to move the picture and never leaves it.</p>
 <p>A nudge is sent by Float, bitScribbles' own small server, run on Clever Cloud in Paris. While you have one on, Float keeps the address your browser gives it for notifications, your time zone, and each nudge's time and days. It never gets the words: they stay in this browser, which writes the notification itself. Apple, Google, Mozilla or Microsoft deliver it, and can see that one was sent. Turn your nudges off and Float deletes what it kept. It also does if the clock isn't opened, and no nudge arrives, for two months.</p>
 
 <h3>Disclaimer</h3>
-<p>Liquid Clock is a fan-made tribute. It isn't affiliated with or endorsed by the makers of the John Wick films or The Lord of the Rings: The Rings of Power. It's provided as is, without warranty. When the time really matters, check another clock too.</p>
+<p>Liquid Clock is a fan-made tribute. It isn't affiliated with or endorsed by the makers of the John Wick films, The Lord of the Rings: The Rings of Power or Star Wars. It's provided as is, without warranty. When the time really matters, check another clock too.</p>
 <p class="signoff">The hour is always closer than you think. Tick tock.</p>
 
 <h3>Support</h3>
@@ -335,11 +336,12 @@ button.row{width:100%;background:none;border-width:0 0 1px;text-align:left;curso
 <p>Open source under the MIT licence. The code is on <a href="https://github.com/bitScribbles/Liquid-Clock" target="_blank" rel="noopener">GitHub</a>.</p>
 <p>Fonts: Space Grotesk, Inter, JetBrains Mono and Caveat, under the SIL Open Font License (<a href="fonts/OFL.txt" target="_blank" rel="noopener">the licence</a>).</p>
 <p>The liquid is domain-warped noise, after <a href="https://iquilezles.org/articles/warp/" target="_blank" rel="noopener">Inigo Quilez's article</a> on the technique.</p>
-<p>The fluid that stirs it, turns it on the hour and gathers it at midnight runs on <a href="https://github.com/amandaghassaei/gpu-io" target="_blank" rel="noopener">gpu-io</a>, Amanda Ghassaei's library for simulations on the GPU, under the MIT licence (<a href="lib/gpu-io-LICENSE.txt" target="_blank" rel="noopener">the licence</a>). The fluid itself follows Jos Stam's Stable Fluids. The sand and everything else is written for Liquid Clock.</p>
+<p>The fluid that stirs it, turns it on the hour and gathers it at midnight runs on <a href="https://github.com/amandaghassaei/gpu-io" target="_blank" rel="noopener">gpu-io</a>, Amanda Ghassaei's library for simulations on the GPU, under the MIT licence (<a href="lib/gpu-io-LICENSE.txt" target="_blank" rel="noopener">the licence</a>). The fluid itself follows Jos Stam's Stable Fluids. The sand, the starlight and everything else is written for Liquid Clock.</p>
 <p>© 2026 bitScribbles Studio Ltd.</p>
 </div></div></div>
 <script src="lib/gpu-io.min.js"></script>
 <script src="sand.js"></script>
+<script src="stars.js"></script>
 <script>
 // ---- liquid background (WebGL, domain-warped noise) ----
 // Domain warping after Inigo Quilez, https://iquilezles.org/articles/warp/ (credited in About).
@@ -452,7 +454,13 @@ const PRESETS={
  mountain:{name:'Under the mountain',sand:1,base:'#10151c',c1:'#8fa3b8',c2:'#4f6478',accent:'#e07b2c',highlight:'#ff9a45',hands:'#dfeeff',s1:'#c9d6e2',s2:'#ffb066',s3:'#33465a'},
  island:{name:'Island sea',sand:1,base:'#06222b',c1:'#2fa3a5',c2:'#e6d3a3',accent:'#1b6f8c',highlight:'#ff8a66',hands:'#fff1d2',s1:'#e2734f',s2:'#fff6e2',s3:'#0f8f8a'},
  ember:{name:'Ash and ember',sand:1,base:'#0f0c0c',c1:'#d63a14',c2:'#6b6260',accent:'#ff8a1f',highlight:'#ff7a3a',hands:'#ffc98a',s1:'#332c2b',s2:'#ffd9a8',s3:'#8c1f0c'},
- meadow:{name:'Wild meadow',sand:1,base:'#f1ebdc',c1:'#6f7f3a',c2:'#b5652b',accent:'#c99a2e',highlight:'#9c3f5c',hands:'#5c432c',s1:'#7d3550',s2:'#d9b24a',s3:'#4f7a5a'}};
+ meadow:{name:'Wild meadow',sand:1,base:'#f1ebdc',c1:'#6f7f3a',c2:'#b5652b',accent:'#c99a2e',highlight:'#9c3f5c',hands:'#5c432c',s1:'#7d3550',s2:'#d9b24a',s3:'#4f7a5a'},
+ // the Starlight group (1.30.0). blades: the hour's and the minute's light (other palettes lend their tips colour); they work with the liquid and sand too
+ deepblue:{name:'Deep blue',star:1,blades:['#2f7dff','#2f7dff'],base:'#03060f',c1:'#1d4fa8',c2:'#7a3fb0',accent:'#2b93c9',highlight:'#5b9bff',hands:'#cfe0ff',s1:'#7fd0ff',s2:'#e6ecff',s3:'#b05be0'},
+ twinsuns:{name:'Twin suns',star:1,blades:['#ffa21f','#3f9dff'],base:'#0a0508',c1:'#c4592a',c2:'#7c2a5a',accent:'#ffa21f',highlight:'#ffc36b',hands:'#ffe6c2',s1:'#3f9dff',s2:'#fff1d6',s3:'#e0527a'},
+ forestmoon:{name:'Forest moon',star:1,blades:['#38ff5a','#38ff5a'],base:'#030a0a',c1:'#1c7f74',c2:'#3a6a2c',accent:'#6fbf4a',highlight:'#7dff8f',hands:'#dcffe2',s1:'#9fe8d8',s2:'#f0ffe6',s3:'#c9a24a'},
+ darkred:{name:'Dark red',star:1,blades:['#ff1f2a','#ff1f2a'],base:'#080306',c1:'#8c1626',c2:'#3d2038',accent:'#d8324a',highlight:'#ff4a52',hands:'#ffd6d6',s1:'#6f5a6a',s2:'#ffe9e4',s3:'#e07a3a'},
+ violet:{name:'Violet',star:1,blades:['#b44dff','#b44dff'],base:'#070412',c1:'#5a3bd0',c2:'#b03a8c',accent:'#8a5cff',highlight:'#d08cff',hands:'#eedcff',s1:'#5bc0ff',s2:'#fbeeff',s3:'#ff7ac0'}};
 // Custom colours, named for what they colour on screen, in three groups
 const FIELDS=[['Liquid',[['base','Background'],['c1','Swirl'],['c2','Swirl blend'],['accent','Blooms']]],
  ['Details',[['s1','Fleck 1'],['s2','Fleck 2'],['s3','Fleck 3']]],
@@ -473,8 +481,12 @@ const mineName=i=>(mine[i].name||'').trim()||'Palette '+(i+1);
 const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 if(!palOf(palId))palId='marquis';
 let PAL={};
-let STYLE={};const sandOn=()=>STYLE.mat==='sand';   // filled in below, with the rest of the style
+let STYLE={};const sandOn=()=>STYLE.mat==='sand',starsOn=()=>STYLE.mat==='stars';   // filled in below, with the rest of the style
 const U={};['cBase','cW1','cW2','cAcc','cDeep','cHi','cPlum','cPlumD','cS1','cS2','cS3'].forEach(n=>U[n]=gl.getUniformLocation(pr,n));
+// any palette, as light in the dark: its background taken down to night, its swirls as gas, its tips as the blades
+function starPal(p,B){const top=v=>Math.max(...v),l=lum(B),gas=h=>{let v=hex(h);if(top(v)<.45)v=v.map(x=>x*.45/Math.max(top(v),.05));const m=lum(v);return m>.3?v.map(x=>x*.3/m):v;},
+  glow=h=>{const v=hex(h),lo=Math.min(...v)*.6,k=top(v)-lo;return v.map(x=>(x-lo)/k);};
+ const b=B.map(x=>x*Math.min(1,.02/Math.max(l,1e-3)));return{b,g1:p.star?hex(p.c1):gas(p.c1),g2:p.star?hex(p.c2):gas(p.c2),h:p.blades?hex(p.blades[0]):glow(p.highlight),m:p.blades?hex(p.blades[1]):glow(p.highlight)};}
 function applyPalette(){
  gl.useProgram(pr);                                   // the fluid may have left its own program in use, most of all while the sand is showing
  const p=palOf(palId),B=hex(p.base),dark=lum(B)<.4,H=hex(p.hands);
@@ -485,8 +497,8 @@ function applyPalette(){
  set('cHi',hex(p.highlight));const wisp=p.wisp?hex(p.wisp):dark?mixc(H,hex(p.accent),.6):H;set('cPlum',wisp);set('cPlumD',p.wisp||dark?mixc(wisp,B,.35):H.map(x=>x*.64));
  set('cS1',hex(p.s1));set('cS2',hex(p.s2));set('cS3',hex(p.s3));
  PAL={base:p.base,dark,hands:p.hands,core:toHex(core),sec:toHex(dark?mixc(hex(p.highlight),[1,1,1],.15):hex(p.highlight).map(x=>x*.85))};
- PAL.sand={plate:B,grains:[p.c1,p.c2,p.accent,p.s1].map(hex),hand:core,dark};PAL.sand.sec=hex(PAL.sec);
-  document.querySelector('meta[name=theme-color]')?.setAttribute('content',p.base);
+ PAL.sand={plate:B,grains:[p.c1,p.c2,p.accent,p.s1].map(hex),hand:core,dark};PAL.sand.sec=hex(PAL.sec);PAL.stars=starPal(p,B);
+  document.querySelector('meta[name=theme-color]')?.setAttribute('content',starsOn()?toHex(PAL.stars.b):p.base);
  store.set('lc.palette',palId);store.set('lc.mine',JSON.stringify(mine));
  renderUI();}
 
@@ -496,8 +508,8 @@ const chip=p=>`linear-gradient(135deg,${p.base} 0 28%,${p.c1} 28% 46%,${p.c2} 46
 const RAINBOW='conic-gradient(red,orange,yellow,lime,cyan,blue,magenta,red)';
 const pcBtn=(id,bg,label,on)=>`<button class="pc${on?' on':''}" data-id="${id}"><i style="background:${bg}"></i>${esc(label)}</button>`;
 function renderUI(){
- const group=(t,sand)=>`<h4>${t}</h4><div class="pg">`+Object.entries(PRESETS).filter(([,p])=>!!p.sand===sand).map(([id,p])=>pcBtn(id,chip(p),p.name,id===palId)).join('')+'</div>';
- const G=[group('Originals',false),group('Sand',true)];if(sandOn())G.reverse();      // the group made for what's showing comes first
+ const group=(t,m)=>`<h4>${t}</h4><div class="pg">`+Object.entries(PRESETS).filter(([,p])=>(p.sand?'sand':p.star?'stars':'liquid')===m).map(([id,p])=>pcBtn(id,chip(p),p.name,id===palId)).join('')+'</div>';
+ const G=[['Originals','liquid'],['Sand','sand'],['Starlight','stars']].sort((a,b)=>(b[1]===STYLE.mat)-(a[1]===STYLE.mat)).map(g=>group(...g));   // the group made for what's showing comes first
  ps.innerHTML=G.join('')+'<h4>Your own</h4><div class="pg">'+mine.map((p,i)=>p?pcBtn('mine'+(i+1),chip(p),mineName(i),palId==='mine'+(i+1)):pcBtn('mine'+(i+1),RAINBOW,'New',false)).join('')+'</div>';
  const i=mineIdx(palId),p=palOf(palId);
  cu.classList.toggle('show',i>=0);
@@ -510,7 +522,7 @@ function renderUI(){
  cu.querySelectorAll('input[type=color]').forEach(x=>{x.value=p[x.dataset.k]});
  const del=document.getElementById('cuDel');if(!del.dataset.sure)del.textContent='Remove this palette';}
 ps.addEventListener('click',e=>{const b=e.target.closest('.pc');if(!b)return;const id=b.dataset.id,i=mineIdx(id);
- if(i>=0&&!mine[i]){const src=palOf(palId)||PRESETS.marquis;mine[i]={...src,name:'Palette '+(i+1)};delete mine[i].deep;}   // a new one starts from the palette in use
+ if(i>=0&&!mine[i]){const src=palOf(palId)||PRESETS.marquis;mine[i]={...src,name:'Palette '+(i+1)};delete mine[i].deep;delete mine[i].blades;delete mine[i].star;delete mine[i].sand;}   // a new one starts from the palette in use
  palId=id;applyPalette();});
 cu.addEventListener('input',e=>{const i=mineIdx(palId);if(i<0)return;
  if(e.target.id==='cuName'){mine[i].name=e.target.value.slice(0,24);store.set('lc.mine',JSON.stringify(mine));renderUI();return;}
@@ -519,7 +531,7 @@ cu.addEventListener('click',e=>{const b=e.target.closest('#cuDel');if(!b)return;
  if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Tap again to remove '+mineName(i);setTimeout(()=>{delete b.dataset.sure;b.textContent='Remove this palette'},4000);return;}  // two taps, so one slip can't lose it
  delete b.dataset.sure;mine[i]=null;palId='marquis';applyPalette();});
 
-const VERSION='1.29.0';
+const VERSION='1.30.0';
 document.getElementById('ver').textContent=VERSION;
 document.getElementById('mail').href='mailto:support@bitscribbles.com?subject='+encodeURIComponent('Liquid Clock '+VERSION);
 const hub=document.getElementById('hub'),tCol=document.getElementById('tCol'),tAbout=document.getElementById('tAbout');
@@ -530,6 +542,7 @@ function view(about){pn.classList.toggle('about',about);tCol.setAttribute('aria-
 // go without one (and then show no cue). After an update with a new entry, a teal dot breathes at the centre and on the
 // About tab until About has been opened. New people (the welcome) never see it.
 const WHATS_NEW=[
+ {v:'1.30.0',d:'2026-12-23',items:['Starlight: a third material, beside Liquid and Sand. The hands or digits are blades of light in deep space, and the stars drift by. Choose it under Material in Settings.','Tap the sky, anywhere but the centre, to jump to hyperspace and arrive somewhere new. Drag to look around.','Five new palettes, in their own Starlight group under Colours. They work with the liquid and the sand too.']},
  {v:'1.29.0',d:'2026-12-23',items:['With the liquid, tap anywhere but the centre for a tidal wave. It rolls out to the edges of the screen, then draws back and leaves the colours in a new mix.']},
  {v:'1.28.0',d:'2026-12-22',items:['With Sand, tap anywhere but the centre for a hammer blow. Lava bursts out to the edges of the screen, then draws back, and the sand settles into a new pattern.']},
  {v:'1.26.0',d:'2026-12-22',items:['Nudges: reminders in your own words. Write one, pick a time, and your phone tells you, even when the clock is closed. Once, every day or on the days you choose. Add one under Nudges in Settings.','If the clock is on display, the words appear on it too, until you touch them.']},
@@ -572,31 +585,40 @@ if(STYLE.depth){STYLE.para=STYLE.depth==='off'?'off':'on';STYLE.deep=STYLE.depth
 delete STYLE.depth;delete STYLE.ink;            // and Edges (Ink) is gone
 if(!['hands','digits','stacked'].includes(STYLE.clock))STYLE.clock='hands';
 const digital=()=>STYLE.clock!=='hands';
-if(STYLE.mat!=='sand')STYLE.mat='liquid';
-// Liquid or Sand (1.23.0). Each keeps its own palette, second hand, face markings, Parallax and Deep (STYLE.kept), so trying one doesn't
-// change the other; sand starts with its own gold, the ring and the runner.
+if(!['sand','stars'].includes(STYLE.mat))STYLE.mat='liquid';
+// Liquid, Sand (1.23.0) or Starlight (1.30.0). Each keeps its own palette, second hand, face markings, Parallax and Deep (STYLE.kept), so trying one doesn't
+// change the others; sand and starlight start with a palette of their own, the markings and the seconds.
 {const q=STYLE.mat==='sand'&&STYLE.kept&&STYLE.kept.liquid;   // before 1.25 the sand had neither: a saved choice is the liquid's
  if(q&&!('para' in q)){q.para=STYLE.para;q.deep=STYLE.deep;STYLE.para=STYLE.deep='off';}}
-let SAND=null,sandNo=false;
+let SAND=null,sandNo=false,STARS=null,starsNo=false;
+const FIRST={liquid:'marquis',sand:'golden',stars:'deepblue'};
 function setMat(m){if(m===STYLE.mat)return;const k=STYLE.kept||{};k[STYLE.mat]={pal:palId,secs:STYLE.secs,face:STYLE.face,para:STYLE.para,deep:STYLE.deep};
- const w=k[m]||{pal:'golden',secs:'on',face:'marks'};STYLE.kept=k;STYLE.mat=m;STYLE.secs=w.secs;STYLE.face=w.face;STYLE.para=w.para||'off';STYLE.deep=w.deep||'off';palId=palOf(w.pal)?w.pal:m==='sand'?'golden':'marquis';}
+ const w=k[m]||{pal:FIRST[m],secs:'on',face:'marks'};STYLE.kept=k;STYLE.mat=m;STYLE.secs=w.secs;STYLE.face=w.face;STYLE.para=w.para||'off';STYLE.deep=w.deep||'off';palId=palOf(w.pal)?w.pal:FIRST[m];}
 function sandReady(){                                  // makes the sand the first time it's wanted; without WebGL 2 the liquid stays
  if(SAND&&SAND.lost){SAND.canvas.remove();SAND=null;}
  if(SAND||sandNo)return !!SAND;
  try{SAND=window.makeSand?makeSand(()=>CALM.matches):null;}catch(e){console.warn('Sand unavailable',e);}
  if(!SAND){sandNo=true;return false;}
  document.getElementById('sandBox').append(SAND.canvas);if(window.innerWidth)SAND.resize(innerWidth,innerHeight,Math.min(devicePixelRatio||1,2));return true;}
+function starsReady(){                                 // Starlight likewise
+ if(STARS&&STARS.lost){STARS.canvas.remove();STARS=null;}
+ if(STARS||starsNo)return !!STARS;
+ try{STARS=window.makeStars?makeStars(()=>CALM.matches):null;}catch(e){console.warn('Starlight unavailable',e);}
+ if(!STARS){starsNo=true;return false;}
+ document.getElementById('sandBox').append(STARS.canvas);if(window.innerWidth)STARS.resize(innerWidth,innerHeight,Math.min(devicePixelRatio||1,2));return true;}
 const tilted=()=>STYLE.para==='on'||STYLE.deep==='on';
 const stEl=document.getElementById('st'),
       uPara=gl.getUniformLocation(pr,'para'),uLit=gl.getUniformLocation(pr,'lit'),uHw=gl.getUniformLocation(pr,'hw'),uSec=gl.getUniformLocation(pr,'sec'),uSa=gl.getUniformLocation(pr,'sa'),uTl=gl.getUniformLocation(pr,'tl'),
       uDg=gl.getUniformLocation(pr,'dg'),uCt=gl.getUniformLocation(pr,'ct'),uBx=gl.getUniformLocation(pr,'bx'),uDp=gl.getUniformLocation(pr,'dp');
 function applyStyle(){
  if(sandOn()&&!sandReady()){setMat('liquid');applyPalette();document.getElementById('snote').textContent="This browser can't draw the sand, so the clock stays liquid.";}
- const sand=sandOn();bg.hidden=document.getElementById('clk').hidden=sand;if(SAND)SAND.canvas.hidden=!sand;
- document.getElementById('oLiquid').hidden=sand;stEl.querySelector('[data-k=deep]').classList.toggle('last',sand);
- document.getElementById('paraHint').textContent=sand?'The heaps lean and the light swings as you tilt':'The clock floats over the liquid as you tilt';
- document.getElementById('deepHint').textContent=sand?'Taller heaps, longer shadows and more glints':'The liquid becomes glossy paint that catches the light';
- document.getElementById('secHint').textContent=sand?'A trail of sand that runs round the clock':'';
+ if(starsOn()&&!starsReady()){setMat('liquid');applyPalette();document.getElementById('snote').textContent="This browser can't draw Starlight, so the clock stays liquid.";}
+ const sand=sandOn(),stars=starsOn(),say=(id,...t)=>document.getElementById(id).textContent=t[sand?1:stars?2:0];
+ bg.hidden=document.getElementById('clk').hidden=sand||stars;if(SAND)SAND.canvas.hidden=!sand;if(STARS)STARS.canvas.hidden=!stars;
+ const dp=document.getElementById('oDeep');document.getElementById('oLiquid').hidden=sand||stars;dp.hidden=stars;dp.classList.toggle('last',sand);dp.previousElementSibling.classList.toggle('last',stars);
+ say('paraHint','The clock floats over the liquid as you tilt','The heaps lean and the light swings as you tilt','You look around the sky as you tilt');
+ say('deepHint','The liquid becomes glossy paint that catches the light','Taller heaps, longer shadows and more glints','');
+ say('secHint','','A trail of sand that runs round the clock','A comet that runs round the clock');
  gl.useProgram(pr);gl.uniform1f(uPara,STYLE.para==='on'?1:0);gl.uniform1f(uLit,STYLE.deep==='on'?1:0);gl.uniform1f(uHw,STYLE.hands==='fine'?0:1);gl.uniform1f(uSec,!digital()&&STYLE.secs==='on'?1:0);gl.uniform1f(uDg,digital()?1:0);gl.uniform1f(uCt,STYLE.cut==='on'?1:0);
  if(tilted())listenTilt();depthNote();
  stEl.querySelectorAll('.seg[data-k]').forEach(g=>g.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',STYLE[g.dataset.k]===b.dataset.v)));
@@ -817,7 +839,7 @@ const lay=(()=>{const p=gl.createProgram();gl.attachShader(p,sh(gl.VERTEX_SHADER
    gl.uniform1f(q.mode,STYLE.cut==='on'?2:PAL.dark?1:0);gl.drawArrays(gl.TRIANGLES,0,3);gl.activeTexture(gl.TEXTURE0);gl.useProgram(pr);
    const v=on?'hidden':'';if(ck.style.visibility!==v)ck.style.visibility=v;}};})();
 function size(){D=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;
- bg.width=ck.width=W*D;bg.height=ck.height=H*D;lay.resize();if(window.FL)FL.resize();if(SAND)SAND.resize(W,H,D);}
+ bg.width=ck.width=W*D;bg.height=ck.height=H*D;lay.resize();if(window.FL)FL.resize();if(SAND)SAND.resize(W,H,D);if(STARS)STARS.resize(W,H,D);}
 addEventListener('resize',size);
 
 // ---- Stir (prototype): drag a finger and the liquid follows, leaving a wake that heals ----
@@ -897,18 +919,19 @@ const FL=(()=>{if(!window.GPUIO)return null;try{
 window.FL=FL;size();
 // a finger (or a held mouse) dragged anywhere but the settings stirs the liquid
 const drags={};
-function stirBy(x0,y0,x1,y1,s){if(sandOn()&&SAND)SAND.stir(x0,y0,x1,y1,s);else if(FL)FL.stir(x0,y0,x1,y1);}
-addEventListener('pointerdown',e=>{if(!FL&&!SAND||pn.classList.contains('open')||e.target.closest&&e.target.closest('#pn,#ob'))return;drags[e.pointerId]=[e.clientX,e.clientY,e.timeStamp];});
+function stirBy(x0,y0,x1,y1,s){if(sandOn()&&SAND)SAND.stir(x0,y0,x1,y1,s);else if(starsOn()&&STARS)STARS.look(x1-x0,y1-y0);else if(FL)FL.stir(x0,y0,x1,y1);}
+addEventListener('pointerdown',e=>{if(!FL&&!SAND&&!STARS||pn.classList.contains('open')||e.target.closest&&e.target.closest('#pn,#ob'))return;drags[e.pointerId]=[e.clientX,e.clientY,e.timeStamp];});
 addEventListener('pointermove',e=>{const d=drags[e.pointerId];if(!d)return;
  stirBy(d[0],d[1],e.clientX,e.clientY,(e.timeStamp-d[2])/1000);
  drags[e.pointerId]=[e.clientX,e.clientY,e.timeStamp];});
 ['pointerup','pointercancel','pointerleave'].forEach(n=>addEventListener(n,e=>delete drags[e.pointerId]));
-// A tap that isn't a drag: with Sand a hammer blow (1.28.0; strike() in sand.js), with the liquid a tidal wave (1.29.0). Not the centre, which opens Settings, nor a
+// A tap that isn't a drag: with Sand a hammer blow (1.28.0; strike() in sand.js), with the liquid a tidal wave (1.29.0), with Starlight a jump
+// to hyperspace (1.30.0; jump() in stars.js). Not the centre, which opens Settings, nor a
 // tap that only puts Settings or a nudge away, nor on bitscribbles.com's card
 let blow=null;
 addEventListener('pointerdown',e=>{const busy=blow&&e.timeStamp-blow[2]<400;   // a second finger: a pinch, not a tap
  blow=busy||EMBED||!e.isPrimary||e.button>0||pn.classList.contains('open')||document.getElementById('ob').classList.contains('open')||e.target.closest&&e.target.closest('#pn,#ob,#hub,#say')?null:[e.clientX,e.clientY,e.timeStamp];},true);
-addEventListener('pointerup',e=>{const b=blow;blow=null;if(b&&e.timeStamp-b[2]<400&&Math.hypot(e.clientX-b[0],e.clientY-b[1])<10){if(!sandOn())tideAt(b[0],b[1]);else if(SAND)SAND.strike(b[0],b[1]);}});
+addEventListener('pointerup',e=>{const b=blow;blow=null;if(b&&e.timeStamp-b[2]<400&&Math.hypot(e.clientX-b[0],e.clientY-b[1])<10){if(sandOn()){if(SAND)SAND.strike(b[0],b[1]);}else if(starsOn()){if(STARS)STARS.jump(b[0],b[1]);}else tideAt(b[0],b[1]);}});
 addEventListener('pointercancel',()=>{blow=null;});
 
 // preview a time: add ?t=23:59:30 to the URL, or ?hour for the spin into the next hour
@@ -1130,10 +1153,17 @@ function sandState(S,sinceTap){const d=new Date(Date.now()+off),fig=digital();
   lines:fig?numLines(d):null,weight:STYLE.nums==='fine'?500:700,fine:!fig&&STYLE.hands==='fine',ring:fig?STYLE.dot==='on':STYLE.face==='marks',run:fig?STYLE.dot==='on':STYLE.secs==='on',
   tap:Math.exp(-sinceTap/700),hsp:S.hsp,spw:S.spw,g:sandGather(S.mx),
   tilt:tilted()?tilt:[0,0],para:STYLE.para==='on',deep:STYLE.deep==='on'};}
-let slow=0,rafAt=0;                                  // a device that can't keep up (under about 22 pictures a second) gets fewer, larger grains
-function sandPace(ms){const g=ms-rafAt;rafAt=ms;if(g>1000)return;slow=Math.max(0,slow+(g>45?1:-1));if(slow>45){slow=0;SAND.ease();}}
+let slow=0,rafAt=0;                                  // a device that can't keep up (under about 22 pictures a second) gets fewer, larger grains, or a softer sky
+function pace(ms,it){const g=ms-rafAt;rafAt=ms;if(g>1000)return;slow=Math.max(0,slow+(g>45?1:-1));if(slow>45){slow=0;it.ease();}}
 function sandFrame(S,dt,sinceTap){if(SAND.lost&&!sandReady()){applyStyle();return;}
  tiltStep(dt);const s=sandState(S,sinceTap);SAND.step(dt,s);SAND.draw(PAL.sand,s);}
+// ---- starlight (1.30.0; stars.js draws the sky and the blades). Each day has its own sky, and each jump goes on to the next. The new day's
+// sky arrives as midnight's black hole lets go, four seconds past twelve
+function starState(S){const d=new Date(Date.now()+off),fig=digital(),q=new Date(+d-4050);
+ return{ha:S.ha,ma:S.ma,sa:S.sa,pu:S.pu,hsp:S.hsp,spw:S.spw,mx:S.mx,day:Math.floor((+q-q.getTimezoneOffset()*6e4)/864e5)%1000,
+  lines:fig?numLines(d):null,weight:STYLE.nums==='fine'?500:700,fine:STYLE.hands==='fine',marks:STYLE.face==='marks',run:(fig?STYLE.dot:STYLE.secs)==='on',tilt:STYLE.para==='on'?tilt:[0,0]};}
+function starFrame(S,dt){if(STARS.lost&&!starsReady()){applyStyle();return;}
+ tiltStep(dt);const s=starState(S);STARS.step(dt,s);STARS.draw(PAL.stars,s);}
 // ---- guest (?embed): stops while the page says so (scrolled away), and its hands sweep round from the still picture's 10:09
 let gRun=!EMBED||parent===window,gFrom=0,gHeld=0,gSaid=0;
 function guest(ms){if(!EMBED)return true;if(!gRun){gHeld=gHeld||ms;return false;}
@@ -1143,7 +1173,7 @@ function sweep(S,ms){const u=Math.min(1,Math.max(0,(ms-gFrom-500)/1800)),k=1-u*u
  const turn=(a,b)=>Math.atan2(Math.sin(b-a),Math.cos(b-a))*k;S.ha+=turn(S.ha,10.15*Math.PI/6);S.ma+=turn(S.ma,9*Math.PI/30);}
 if(EMBED){addEventListener('touchmove',e=>{if(e.cancelable)e.preventDefault();},{passive:false});   // for a browser that doesn't heed touch-action in a frame
  addEventListener('message',e=>{const m=e.source===parent&&e.data&&e.data.lc;if(!m||typeof m!=='object')return;
-  if(m.mat==='sand'||m.mat==='liquid'){setMat(m.mat);applyPalette();applyStyle();}
+  if(['liquid','sand','stars'].includes(m.mat)){setMat(m.mat);applyPalette();applyStyle();}
   if(['hands','digits','stacked'].includes(m.clock)){STYLE.clock=m.clock;applyStyle();}
   if(Array.isArray(m.stir)&&m.stir.length===5&&m.stir.every(Number.isFinite))stirBy(...m.stir);   // the page's own drags: from x, y to x, y, in seconds
   if('run' in m)gRun=!!m.run;if(m.mat)parent.postMessage({lc:'mat',mat:STYLE.mat},'*');});
@@ -1151,11 +1181,12 @@ if(EMBED){addEventListener('touchmove',e=>{if(e.cancelable)e.preventDefault();},
 function frame(ms){
  requestAnimationFrame(frame);if(!guest(ms))return;
  const S=state(),now=performance.now(),sinceTap=now-tapAt;S.pu=Math.max(S.pu,Math.exp(-sinceTap/700));sweep(S,ms);
- if(sandOn())sandPace(ms);
- if(ms-lastDraw<frameGap(S,Math.min(sinceTap,sandOn()?now-SAND.at:tide?0:FL?now-FL.at:1e9)))return;
+ if(sandOn())pace(ms,SAND);else if(starsOn())pace(ms,STARS);
+ if(ms-lastDraw<frameGap(S,Math.min(sinceTap,sandOn()?now-SAND.at:starsOn()?now-STARS.at:tide?0:FL?now-FL.at:1e9)))return;
  lastDraw=ms;
  const t=ms/1000,dt=Math.min(.1,(ms-last)/1000);last=ms;
  if(sandOn()){sandFrame(S,dt,sinceTap);return;}
+ if(starsOn()){starFrame(S,dt);return;}
  if(FL){FL.drive(fluidDrive(S));if(!S.frz)FL.step(dt);gl.disable(gl.BLEND);  // gpu-io shares the
   gl.useProgram(pr);gl.bindBuffer(gl.ARRAY_BUFFER,vbuf);gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,2,gl.FLOAT,false,0,0);  // context: put
   gl.activeTexture(gl.TEXTURE4);gl.bindTexture(gl.TEXTURE_2D,FL.on?FL.tex():null);gl.uniform1i(uFmap,4);gl.uniform1f(uFon,FL.on?1:0);gl.activeTexture(gl.TEXTURE0);}  // ours back
