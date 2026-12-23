@@ -531,7 +531,7 @@ cu.addEventListener('click',e=>{const b=e.target.closest('#cuDel');if(!b)return;
  if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Tap again to remove '+mineName(i);setTimeout(()=>{delete b.dataset.sure;b.textContent='Remove this palette'},4000);return;}  // two taps, so one slip can't lose it
  delete b.dataset.sure;mine[i]=null;palId='marquis';applyPalette();});
 
-const VERSION='1.30.0';
+const VERSION='1.30.1';
 document.getElementById('ver').textContent=VERSION;
 document.getElementById('mail').href='mailto:support@bitscribbles.com?subject='+encodeURIComponent('Liquid Clock '+VERSION);
 const hub=document.getElementById('hub'),tCol=document.getElementById('tCol'),tAbout=document.getElementById('tAbout');
