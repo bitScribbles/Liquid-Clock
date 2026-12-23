@@ -2,6 +2,13 @@
 
 One entry per version. The version is `VERSION` in `index.html`; it shows in About and in the feedback email's subject.
 
+## 1.29.0 — 23 December 2026
+A tidal wave for the liquid (Hugh, on the sand's hammer blow: "I love it! Can we do some similar with the liquid? Tap to tidal wave?").
+- **Tap the liquid, away from the centre:** a foaming crest rolls out from under your finger to the edges, the sea holds, then draws back: five seconds in all, as with the hammer blow. It leaves the colours in a new mix, which stays until the next wave or until the clock is opened again.
+- The clock rides the wave, bending with the water, and turns white under it so the time stays clear in every palette, with digits and with Cut-out.
+- One wave at a time, and none while midnight has the colours. The centre still opens Settings, a drag still stirs, and the tap that closes Settings or a nudge doesn't raise a wave. With reduce motion there's no wave: the new mix fades in.
+- How: `tideAt()` and `tideStep()` time it; `TIDE` draws the sea over the finished liquid and clock, in its own shader, so nothing costs more when there's no wave. Not on the card on bitscribbles.com. New `checks/wave.py`.
+
 ## 1.28.0 — 22 December 2026
 A hammer blow for Sand (Hugh: "a dramatic smash on an anvil created a dramatic effect of spreading lava to the edges of a volcano … and back, and that changed the pattern. Can we mimic something similar with a tap?").
 - **Tap the sand, away from the centre:** the sand is thrown out from under your finger, lava runs to the edges, holds, then draws back: five seconds in all (Hugh, after seeing it at under three: "Slow it down a bit. 5 seconds?"). The sand settles into the next pattern behind it. The time turns white-hot in the lava, so it stays clear in every palette, and springs back if it's knocked.
