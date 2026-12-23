@@ -2,7 +2,7 @@
     python3 checks/sand.py
 Drawing is in software here and slow, so most checks stop the page's own frames and step the sand by hand.
 """
-import functools, http.server, os, socketserver, threading
+import functools, http.server, math, os, re, socketserver, threading
 from playwright.sync_api import sync_playwright
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 S = os.path.join(ROOT, "checks", "out"); os.makedirs(S, exist_ok=True)
@@ -125,6 +125,11 @@ with sync_playwright() as p:
     pg.evaluate("STYLE.clock='stacked';applyStyle();run(10,9,30,4)")
     w = pg.evaluate("[share((x,y)=>Math.abs(x)<.5&&y>.05&&y<.65),share((x,y)=>Math.abs(x)<.5&&y<-.05&&y>-.65)]"); ok(min(w) > .035, f'stacked: the hour over the minutes {[round(v,3) for v in w]}')
     ring = "share((x,y)=>Math.abs(Math.hypot(x,y)-1.06)<.035)"
+    w = pg.evaluate("""(()=>{STYLE.clock='hands';applyStyle();run(10,9,40,4);const s=sandState(state(),1e9).sa,a=SAND.places(),n=a.length/2,o=[0,0,0];let c=0;
+      for(let i=Math.ceil(n*.99);i<n;i++){const b=((s-Math.atan2(a[2*i],a[2*i+1]))%6.2832+6.2832)%6.2832;c++;if(b<.3||b>6.1)o[0]++;else if(b<1.8)o[1]++;if(Math.abs(Math.hypot(a[2*i],a[2*i+1])-1.06)>.04)o[2]++;}return o.map(v=>v/c)})()""")
+    ok(w[0] > .6 and w[1] > .1 and w[2] > .05, f'the seconds: a loose heap at the front, a long trail, and grains astray {[round(v,2) for v in w]}')   # a solid blob in a groove until 1.30.1: next to none astray (0.001)
+    m = [float(x) for x in re.search(r"texture\(hgt,uv\)\*([.\d]+).*?\*([.\d]+)\+.*?\*([.\d]+);", open(os.path.join(ROOT, 'sand.js')).read()).groups()]
+    ok(min(m[0] + 2*m[1]*math.cos(t/50) + 2*m[2]*math.cos(t/25) for t in range(158)) > -.002, f'the height blur never turns a ripple upside down, so ridges stay free of ribs {m}')
     v = pg.evaluate(f"(()=>{{STYLE.clock='hands';applyStyle();run(10,9,40,4);const on={ring};STYLE.face='plain';STYLE.secs='off';applyStyle();const s=sandState(state(),1e9);return [on,s.ring,s.run]}})()")
     ok(v[0] > .012 and v[1] is False and v[2] is False, 'Face markings and Second hand put out the ring and the runner')
     # sizes: sideways and on a big screen

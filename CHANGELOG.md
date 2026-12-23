@@ -2,6 +2,11 @@
 
 One entry per version. The version is `VERSION` in `index.html`; it shows in About and in the feedback email's subject.
 
+## 1.30.1 — 23 December 2026
+Sand on larger screens (Hugh: "on a larger screen the second hand looks a bit disconnected from the rest of the sand. Can it be more organic?").
+- **The seconds are part of the sand now.** They were a solid, pale tadpole in an empty groove. Now it's a loose little heap that draws the sand beside it in behind, with a trail that wanders, thins and turns to the plate's own colours. The sand wanders back after it has passed. The same with digits, and on every screen.
+- **No more ribs.** On big screens the tightest ridges slowly grew even ribs, like a spring. The blur that measures how steep the sand is turned the finest ripples upside down, so they grew instead of settling; its new weights can't.
+
 ## 1.30.0 — 23 December 2026
 Starlight, a third material (Hugh: "I want a third material but I want it to be linked to a movie or film I love … Star Wars!", and of the study, "I love it all").
 - **Material → Starlight:** deep space, with drifting stars, glowing gas, and a world in most skies: a planet, twin suns, a ringed planet or a moonrise. The hands are blades of light with small metal hilts; Digits and Stacked glow the same way. The seconds are a comet. Bold and Fine, face markings, 24-hour time and the seconds all work.

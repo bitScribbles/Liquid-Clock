@@ -18,6 +18,7 @@ uint hs(uint x){x^=x>>16;x*=0x7feb352dU;x^=x>>15;x*=0x846ca68bU;x^=x>>16;return 
 float rn(uint i,uint k){return float(hs(i*1664525u+k*1013904223u))/4294967295.;}   // a grain's own random numbers
 // what a grain is for: 0 the plate, 1 the hands or figures, 2 the ring, 3 the seconds. Unused ring or seconds join the plate.
 int role(){float f=float(gl_VertexID)/nn;return f<.87?0:f<.97?1:f<.99?(ringOn>.5?2:0):(runOn>.5?3:0);}
+float lag(uint i){return rn(i,33u)<.3?.07*rn(i,3u):min(-log(1.-.995*rn(i,3u))*.24,1.3);}   // how far behind the seconds' head a grain runs: a third in its heap, many close up, ever fewer behind
 `;
 // A strike (1.28.0), as a hammer on an anvil: from the point tapped, lava runs out to the edges, then draws back to it, and
 // the sand settles into a new note behind it. stk: where, seconds since, how far the furthest corner is (0: no strike).
@@ -62,7 +63,10 @@ void main(){uint id=uint(gl_VertexID);int ro=role();
   if(dig<.5){vec2 d1,d2;float x=seg(p,ha,.12,.6,d1)-.05-.07*wid-.1*mg,y=seg(p,ma,.14,.95,d2)-.05-.05*wid-.1*mg,z=r-.12-.12*wid-.1*mg;
    w+=d1*clamp(-x*22.,0.,1.5)+d2*clamp(-y*22.,0.,1.5)+p/r*clamp(-z*22.,0.,1.5);}
   else w+=fg.yz*clamp((.05*mg-fg.x)*22.,0.,1.5);
-  if(ringOn+runOn>.5){float rb=r-rad;w+=p/r*(rb<0.?-1.:1.)*clamp((.045+.03*mg-abs(rb))*22.,0.,1.1);}
+  if(ringOn+runOn>.5){float rb=r-rad,wk=0.;
+   if(runOn>.5){float bh=mod(sa-atan(p.x,p.y)+.05,6.2831853);wk=smoothstep(0.,.12,bh)*exp(-bh*2.6)*exp(-rb*rb*70.)*(1.-gath.y);}
+   w+=p/r*(rb<0.?-1.:1.)*clamp((.045+.03*mg-abs(rb))*22.,0.,1.1)*(1.-wk);
+   w=mix(w,(vec2(p.y,-p.x)*.10-p*rb*(3.+4.*a))/r+rd*shake*.5,wk*step(b,.55));}   // the seconds draw the sand beside them in behind, and it wanders back after
   if(gath.y>0.){vec2 h=vec2(rn(id,41u),rn(id,42u))*2.-1.;float f=max(abs(h.x),abs(h.y));   // midnight: every grain is drawn, turning, to its place in one heap
    vec2 hm=mix(h*ext,normalize(h)*f*1.7,smoothstep(0.,.35,gath.x));   // (the screen's shape first becomes a disc)
    float hl=max(length(hm),1e-3),R=mix(hl,.52*sqrt(e)*(.35+.65*f),gath.x),q=atan(hm.y,hm.x);
@@ -81,8 +85,9 @@ void main(){uint id=uint(gl_VertexID);int ro=role();
     else tg=vec2(sin(t),cos(t))*l+vec2(cos(t),-sin(t))*w*wd*(rn(id,31u)<.12?1.7:1.);}}
   else if(ro==2){float n=floor(b*84.),t=n,rr=.014,q=6.2831853*a;if(n>=60.){t=floor((n-60.)/2.)*5.;rr=.03;}   // a little pile a minute, bigger every five
    float k=dig>.5?6.2831853*b:t*.10471976;tg=vec2(sin(k),cos(k))*rad+vec2(cos(q),sin(q))*sqrt(e)*(dig>.5?.013:rr*(.6+.4*wid));}
-  else{float bk=pow(e,2.5)*.55,k=sa-bk,q=6.2831853*a;tg=vec2(sin(k),cos(k))*rad+vec2(cos(q),sin(q))*sqrt(b)*.042*(1.-bk*1.5);}   // the seconds: a runner with a trail
-  vec2 d=tg-p;v=d*(ro==3?9.:1.6+3.*rn(id,6u))+vec2(-d.y,d.x)*1.2*smoothstep(.05,.5,length(d))+rd*(jit*.10+.004)*shake;}
+  else{float bk=lag(id),k=sa-bk,q=6.2831853*a,sp=(.023+.034*bk)*sqrt(-log(1.-.99*b))*(rn(id,31u)<.15?2.2:1.);   // the seconds: a loose little heap that runs round, its trail
+   tg=vec2(sin(k),cos(k))*(rad+.05*min(bk,.6)*sin(k*7.+2.*sin(k*3.)))+vec2(cos(q),sin(q))*sp;}                   // wandering, thinning and spreading until it's lost in the sand
+  vec2 d=tg-p;v=d*(ro==3?mix(8.,2.,min(1.,lag(id)*1.6)):1.6+3.*rn(id,6u))+vec2(-d.y,d.x)*1.2*smoothstep(.05,.5,length(d))+rd*(jit*.10+.004)*shake;}
  v+=away*hit*(ro==0?.55+.9*b:.35+.3*b);
  vec2 fd=p-fing.xy;v+=fing.zw*exp(-dot(fd,fd)*32.);
  vec2 vel=mix(s.zw,v,1.-exp(-dt*9.));
@@ -99,7 +104,7 @@ const QV=`#version 300 es
 in vec4 s;out vec2 uv;void main(){uv=s.xy*.5+.5;gl_Position=vec4(s.xy,0,1);}`;
 const BLF=`#version 300 es
 precision highp float;in vec2 uv;uniform sampler2D hgt;uniform vec2 d;out vec4 o;
-void main(){o=texture(hgt,uv)*.29+(texture(hgt,uv+d)+texture(hgt,uv-d))*.235+(texture(hgt,uv+2.*d)+texture(hgt,uv-2.*d))*.12;}`;
+void main(){o=texture(hgt,uv)*.3334+(texture(hgt,uv+d)+texture(hgt,uv-d))*.2222+(texture(hgt,uv+2.*d)+texture(hgt,uv-2.*d))*.1111;}`;   // even weights in three: a blur that never turns a ripple upside down (until 1.30.1 it did, and ridges grew ribs on big screens)
 const PLF=`#version 300 es
 precision highp float;in vec2 uv;uniform vec2 ext;uniform sampler2D hgt;uniform vec3 plate;${LAVA}uniform float lite,deep;uniform vec2 tl;out vec4 o;   // lite: a dark plate, lit from the top left; tl: the tilt, which moves the light
 float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
@@ -123,7 +128,7 @@ void main(){uint id=uint(gl_VertexID);int ro=role();vec2 p=s.xy,q=p/ext*.5+.5,px
  vec3 n=normalize(vec3(-gr*(.75+.75*deep)+fac*.75,1.)),L=normalize(vec3(vec2(-.62,.68)+tl*.75,.55-.12*deep));
  float df=max(dot(n,L),0.),sp=pow(max(dot(reflect(-L,n),vec3(0,0,1)),0.),24.);
  float z=fract(.5+.5*sin(p.x*1.9+sin(p.y*1.3)*1.4)*.8+.55*(rn(id,23u)-.5)+p.y*.17);   // colours lie in drifts
- vec3 c=ro==3?gs:ro>0?mix(gh,g0,.25*rn(id,24u)*lite):z<.42?g0:z<.68?g1:z<.88?g2:g3;
+ vec3 pl=z<.42?g0:z<.68?g1:z<.88?g2:g3,c=ro==3?mix(mix(gs,gh,.15*lite),pl,smoothstep(-.12,.12,lag(id)*1.5+.02-rn(id,24u)*.8)):ro>0?mix(gh,g0,.25*rn(id,24u)*lite):pl;
  c*=mix(.72+.42*df,mix(.20,ro>0?.2:.08,deep)+(1.25+.35*deep)*df,lite)*(.8+.4*rn(id,25u))*(ro>0?1.12:1.);
  float gl=step(.7-.2*deep,rn(id,26u));c+=sp*gl*mix(.12,.55,lite)*(1.+1.6*deep)*vec3(1.,.93,.78);      // a few glint
  float hh=texture(hgt,q).x;
@@ -132,7 +137,7 @@ void main(){uint id=uint(gl_VertexID);int ro=role();vec2 p=s.xy,q=p/ext*.5+.5,px
  if(stk.w>0.){float R=lavaR(),d=lavaD(p),in_=smoothstep(.02,-.05,d-R),em=stk.z>${OUT}?exp(-max(d-R,0.)/.3)*smoothstep(0.,.2,R):0.,e=rn(id,29u);   // grains glow in it, and for a moment after
   vec3 hot=mix(vec3(.55,.09,.01),vec3(1.,.72,.25),e*e);c=ro==0?mix(c,hot,max(in_*.85,em*.75*e)):mix(c,vec3(1.,.96,.84)*(.8+.3*df),in_*mix(.9,.6,lite));}   // the time turns white-hot, so it's always clear
  p+=tl*para*(ro>0?.055:.014*min(hh,2.5));                          // Parallax: higher sand shifts further, and the time furthest
- col=c;gl_Position=vec4(p/ext,0,1);gl_PointSize=size*(.85+.75*rn(id,27u)*rn(id,28u)+(ro>0?.12:0.)+.5*deep*gl*smoothstep(.35,.8,sp));}`;
+ col=c;gl_Position=vec4(p/ext,0,1);gl_PointSize=size*(.85+.75*rn(id,27u)*rn(id,28u)+(ro>0&&ro<3?.12:0.)+.5*deep*gl*smoothstep(.35,.8,sp));}`;
 const GRF=`#version 300 es
 precision highp float;in vec3 col;out vec4 o;void main(){o=vec4(col,1);}`;
 function prog(vs,fs,tf){const p=gl.createProgram();
