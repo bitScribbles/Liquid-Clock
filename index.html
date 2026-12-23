@@ -294,7 +294,7 @@ button.row{width:100%;background:none;border-width:0 0 1px;text-align:left;curso
 <li>In the last ten seconds of every minute it builds, peaks as the minute turns, then settles.</li>
 <li>Through the minute before each hour, the liquid starts turning counterclockwise around the hands, small at the centre at first, then growing out to the minute ring. Through the minute after, it unwinds clockwise from the edge back to the centre. You can turn it off with On the hour, under Moments in Settings.</li>
 <li>Midnight is different. Through the last minute, all the colour is drawn, spiralling counterclockwise, into a small knot at the centre, leaving the clock bare. At 12:00 everything stops dead for a few seconds. Then the knot lets go and the colours spin slowly back out across the screen, in a new mix for the new day.</li>
-<li>Sand, under Material in Settings, swaps the liquid for thousands of loose grains. They settle where the plate beneath them is still, as sand does on a plate that's humming. As each minute ends the plate trembles, and the grains jump into a new pattern. The hands, or the digits, are heaps of paler sand. On the hour the pattern winds round the clock; at midnight every grain is drawn into one heap, then spreads out again. Drag a finger through it, and the time finds its way back.</li>
+<li>Sand, under Material in Settings, swaps the liquid for thousands of loose grains. They settle where the plate beneath them is still, as sand does on a plate that's humming. As each minute ends the plate trembles, and the grains jump into a new pattern. The hands, or the digits, are heaps of paler sand. On the hour the pattern winds round the clock; at midnight every grain is drawn into one heap, then spreads out again. Drag a finger through it, and the time finds its way back. Tap it, away from the centre, and it's a hammer on an anvil: lava runs out to the edges, then draws back and leaves a new pattern.</li>
 <li>Second hand, under Clock in Settings, adds a thin second hand in the palette's tips colour. It sweeps smoothly and leaves a faint wake in the liquid. With Sand, it's a trail of grains running round the clock.</li>
 <li>Parallax, under Material in Settings, lifts the clock off the liquid. Tilt the phone and it shifts over it (the hands with their shadow). Deep, beside it, turns the colours into a raised, glossy surface that catches the light as you tilt. With Sand, Parallax makes the heaps lean and the light swing across them, and Deep heaps the sand higher, with longer shadows and more glints. On a computer, move the mouse instead.</li>
 <li>Cut-out, for the liquid, covers the liquid with the palette's background and lets it show only through the clock: wide hands (with the second hand and the dotted ring, if they're on) or the numbers themselves.</li>
@@ -515,7 +515,7 @@ cu.addEventListener('click',e=>{const b=e.target.closest('#cuDel');if(!b)return;
  if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Tap again to remove '+mineName(i);setTimeout(()=>{delete b.dataset.sure;b.textContent='Remove this palette'},4000);return;}  // two taps, so one slip can't lose it
  delete b.dataset.sure;mine[i]=null;palId='marquis';applyPalette();});
 
-const VERSION='1.27.1';
+const VERSION='1.28.0';
 document.getElementById('ver').textContent=VERSION;
 document.getElementById('mail').href='mailto:support@bitscribbles.com?subject='+encodeURIComponent('Liquid Clock '+VERSION);
 const hub=document.getElementById('hub'),tCol=document.getElementById('tCol'),tAbout=document.getElementById('tAbout');
@@ -526,6 +526,7 @@ function view(about){pn.classList.toggle('about',about);tCol.setAttribute('aria-
 // go without one (and then show no cue). After an update with a new entry, a teal dot breathes at the centre and on the
 // About tab until About has been opened. New people (the welcome) never see it.
 const WHATS_NEW=[
+ {v:'1.28.0',d:'2026-12-22',items:['With Sand, tap anywhere but the centre for a hammer blow. Lava bursts out to the edges of the screen, then draws back, and the sand settles into a new pattern.']},
  {v:'1.26.0',d:'2026-12-22',items:['Nudges: reminders in your own words. Write one, pick a time, and your phone tells you, even when the clock is closed. Once, every day or on the days you choose. Add one under Nudges in Settings.','If the clock is on display, the words appear on it too, until you touch them.']},
  {v:'1.25.0',d:'2026-12-22',items:['Parallax and Deep now work with Sand. Tilt, and the heaps lean while the light swings across them. Deep heaps the sand higher, with longer shadows and more glints. Both are under Material in Settings.']},
  {v:'1.24.0',d:'2026-12-21',items:['Drag a finger through the liquid and the clock now goes with it, as it does in the sand. The hands or digits bend and swirl, then flow back into place in a few seconds.']},
@@ -866,6 +867,13 @@ addEventListener('pointermove',e=>{const d=drags[e.pointerId];if(!d)return;
  stirBy(d[0],d[1],e.clientX,e.clientY,(e.timeStamp-d[2])/1000);
  drags[e.pointerId]=[e.clientX,e.clientY,e.timeStamp];});
 ['pointerup','pointercancel','pointerleave'].forEach(n=>addEventListener(n,e=>delete drags[e.pointerId]));
+// Sand: a tap that isn't a drag is a hammer blow (1.28.0; strike() in sand.js). Not the centre, which opens Settings, nor a
+// tap that only puts Settings or a nudge away, nor on bitscribbles.com's card
+let blow=null;
+addEventListener('pointerdown',e=>{const busy=blow&&e.timeStamp-blow[2]<400;   // a second finger: a pinch, not a tap
+ blow=busy||EMBED||!e.isPrimary||e.button>0||!sandOn()||!SAND||pn.classList.contains('open')||document.getElementById('ob').classList.contains('open')||e.target.closest&&e.target.closest('#pn,#ob,#hub,#say')?null:[e.clientX,e.clientY,e.timeStamp];},true);
+addEventListener('pointerup',e=>{const b=blow;blow=null;if(b&&sandOn()&&SAND&&e.timeStamp-b[2]<400&&Math.hypot(e.clientX-b[0],e.clientY-b[1])<10)SAND.strike(b[0],b[1]);});
+addEventListener('pointercancel',()=>{blow=null;});
 
 // preview a time: add ?t=23:59:30 to the URL, or ?hour for the spin into the next hour
 let off=0;{const m=/t=(\d+):(\d+)(?::(\d+))?/.exec(location.search);

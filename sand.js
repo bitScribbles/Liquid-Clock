@@ -19,9 +19,16 @@ float rn(uint i,uint k){return float(hs(i*1664525u+k*1013904223u))/4294967295.;}
 // what a grain is for: 0 the plate, 1 the hands or figures, 2 the ring, 3 the seconds. Unused ring or seconds join the plate.
 int role(){float f=float(gl_VertexID)/nn;return f<.87?0:f<.97?1:f<.99?(ringOn>.5?2:0):(runOn>.5?3:0);}
 `;
-const SIM=COMMON+`in vec4 s;out vec4 o;
+// A strike (1.28.0), as a hammer on an anvil: from the point tapped, lava runs out to the edges, then draws back to it, and
+// the sand settles into a new note behind it. stk: where, seconds since, how far the furthest corner is (0: no strike).
+const OUT=.8,HOLD=.18,BACK=1.75,STRIKE=OUT+HOLD+BACK;
+const LAVA=`uniform vec4 stk;
+float lavaR(){float t=stk.z;if(t<${OUT}){float x=1.-t/${OUT};return stk.w*(1.-x*x);}float x=clamp((t-${OUT+HOLD})/${BACK},0.,1.);return stk.w*(1.-x*x*(3.-2.*x));}   // how far the lava reaches now
+float lavaD(vec2 p){vec2 q=p-stk.xy;float d=length(q),a=atan(q.y,q.x+1e-5);return d*(1.+.07*sin(3.*a+1.)+.05*sin(7.*a+4.*d)+.03*sin(13.*a-5.*d));}   // its edge is ragged
+`;
+const SIM=COMMON+LAVA+`in vec4 s;out vec4 o;
 uniform float dt,jit,ord,ha,ma,sa,dig,wid;uniform uint fr;
-uniform vec4 md;                        // the note: folds, wave number, share of plain rings, turn
+uniform vec4 m0,m1;                     // the note: folds, wave number, share of plain rings, turn; and the one a strike leaves
 uniform vec2 spin;                      // on the hour: seconds from the hour, how strongly
 uniform vec4 gath;                      // midnight: how drawn in (0-1), how strongly, turn, held still
 uniform vec4 fing;uniform vec2 ebx;uniform sampler2D hgt,pts,edg;
@@ -31,6 +38,10 @@ float twist(float r,float t){float rr=min(r/1.04,1.),th=spin.y*.075*(1.-.45*rr)*
  if(t>0.){float e=clamp((t-35.*(1.-rr))/25.,0.,1.);th*=1.-e*e*(3.-2.*e);}return th;}                          // centre before the hour, back in after
 void main(){uint id=uint(gl_VertexID);int ro=role();
  vec2 p=s.xy,v=vec2(0);float a=rn(id,1u),b=rn(id,2u),e=rn(id,3u),r=max(length(p),1e-3),shake=.12/sqrt(max(dt,.004)),rad=dig>.5?1.12:1.06;
+ vec4 md=m0;float od=ord,jt=jit,hit=0.;vec2 away=vec2(0);
+ if(stk.w>0.){float R=lavaR(),d=lavaD(p);bool back=stk.z>${OUT};away=(p-stk.xy)/max(length(p-stk.xy),1e-3);
+  hit=(d-R)/.16;hit=exp(-hit*hit)*(back?-1.1*smoothstep(0.,.35,stk.z-${OUT}):5.5);   // the front throws the sand out, then drags it a little way back
+  if(d<R){jt+=.9;od*=.25;}else if(back){md=m1;od+=.9;}}                       // in the lava it churns; behind it, the new note
  float ang=6.2831853*rn(id,fr*7u+11u);vec2 rd=vec2(cos(ang),sin(ang))*sqrt(rn(id,fr*7u+12u));
  if(ro==0){
   vec2 l=p;float th=0.,tr=0.;
@@ -44,9 +55,9 @@ void main(){uint id=uint(gl_VertexID);int ro=role();
   if(dig>.5){float x=clamp((.17-fg.x)/.15,0.,1.),k=x*x*(3.-2.*x),q=(fg.x-.035)*md.y*.8;   // the note bends to them: a still line runs round
    g=mix(g,fg.yz*md.y*.8,k)-fg.yz*(q-ps)*6.*x*(1.-x)/.15;ps=mix(ps,q,k);}                // the outline, and the pattern's own lines run into it
   float c0=(rn(id,8u)+rn(id,9u)-1.)*(rn(id,10u)<.07?1.5:.42),pc=ps-c0;   // each grain rests at its own small distance from the still line
-  vec2 w=-ord*pc*g/(md.y*(.16+pc*pc))*(.5+e);
+  vec2 w=-od*pc*g/(md.y*(.16+pc*pc))*(.5+e);
   float wl=length(w);w*=min(1.,1.4/max(wl,1e-4));
-  w+=rd*jit*min(1.,.12+abs(ps))*shake;
+  w+=rd*jt*min(1.,.12+abs(ps))*shake;
   float mg=rn(id,14u)*rn(id,15u);                                  // a clear margin round the hands or figures, and round the ring
   if(dig<.5){vec2 d1,d2;float x=seg(p,ha,.12,.6,d1)-.05-.07*wid-.1*mg,y=seg(p,ma,.14,.95,d2)-.05-.05*wid-.1*mg,z=r-.12-.12*wid-.1*mg;
    w+=d1*clamp(-x*22.,0.,1.5)+d2*clamp(-y*22.,0.,1.5)+p/r*clamp(-z*22.,0.,1.5);}
@@ -72,6 +83,7 @@ void main(){uint id=uint(gl_VertexID);int ro=role();
    float k=dig>.5?6.2831853*b:t*.10471976;tg=vec2(sin(k),cos(k))*rad+vec2(cos(q),sin(q))*sqrt(e)*(dig>.5?.013:rr*(.6+.4*wid));}
   else{float bk=pow(e,2.5)*.55,k=sa-bk,q=6.2831853*a;tg=vec2(sin(k),cos(k))*rad+vec2(cos(q),sin(q))*sqrt(b)*.042*(1.-bk*1.5);}   // the seconds: a runner with a trail
   vec2 d=tg-p;v=d*(ro==3?9.:1.6+3.*rn(id,6u))+vec2(-d.y,d.x)*1.2*smoothstep(.05,.5,length(d))+rd*(jit*.10+.004)*shake;}
+ v+=away*hit*(ro==0?.55+.9*b:.35+.3*b);
  vec2 fd=p-fing.xy;v+=fing.zw*exp(-dot(fd,fd)*32.);
  vec2 vel=mix(s.zw,v,1.-exp(-dt*9.));
  if(ro==0)vel*=1.-gath.w;
@@ -89,13 +101,22 @@ const BLF=`#version 300 es
 precision highp float;in vec2 uv;uniform sampler2D hgt;uniform vec2 d;out vec4 o;
 void main(){o=texture(hgt,uv)*.29+(texture(hgt,uv+d)+texture(hgt,uv-d))*.235+(texture(hgt,uv+2.*d)+texture(hgt,uv-2.*d))*.12;}`;
 const PLF=`#version 300 es
-precision highp float;in vec2 uv;uniform vec2 ext;uniform sampler2D hgt;uniform vec3 plate;uniform float lite,deep;uniform vec2 tl;out vec4 o;   // lite: a dark plate, lit from the top left; tl: the tilt, which moves the light
+precision highp float;in vec2 uv;uniform vec2 ext;uniform sampler2D hgt;uniform vec3 plate;${LAVA}uniform float lite,deep;uniform vec2 tl;out vec4 o;   // lite: a dark plate, lit from the top left; tl: the tilt, which moves the light
 float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
+float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
 void main(){vec2 p=(uv*2.-1.)*ext,l=(vec2(-.030,.036)+tl*.034)*(1.+.9*deep)/ext*.5,m=p-vec2(-.5,.9)-tl*.7;float sd=0.;
  for(int i=1;i<=8;i++)sd+=texture(hgt,uv+l*float(i)*.25).x*(.55-.05*float(i))*.923;   // shadows of the heaps
  vec3 c=plate*(1.+lite*((1.5+1.*deep)*exp(-dot(m,m)*.35)-.25+.25*deep))*(1.+(h(gl_FragCoord.xy*.01)-.5)*mix(.03,.22,lite));
- o=vec4(c*(1.-min(.62+.16*deep,sd*(.2+.06*deep))*mix(.55+.2*deep,1.,lite)),1);}`;
-const GRV=COMMON+`in vec4 s;uniform sampler2D hgt;uniform float size,lite,deep,para;uniform vec2 tl;uniform vec3 g0,g1,g2,g3,gh,gs;out vec3 col;
+ c*=1.-min(.62+.16*deep,sd*(.2+.06*deep))*mix(.55+.2*deep,1.,lite);
+ if(stk.w>0.){float R=lavaR(),d=lavaD(p),in_=smoothstep(.02,-.05,d-R);vec2 q=p*4.2,u=q+1.5*vec2(vn(q*.8+stk.z*.6),vn(q*.8+7.-stk.z*.5));
+  float r1=max(0.,1.-abs(2.*vn(u)-1.)),r2=max(0.,1.-abs(2.*vn(u*2.3+3.)-1.)),heat=max(.7*pow(r1,5.)+.55*pow(r2,6.)*r1+.16*r1,0.);   // a dark skin, split by bright cracks,
+  heat+=.8*exp(-max(R-d,0.)/.22)+.35*exp(-dot(p-stk.xy,p-stk.xy)*1.6);                                      // hottest at its edge and where the hammer fell
+  vec3 lv=vec3(.10,.012,.004)+vec3(1.05,.20,.02)*smoothstep(.02,.55,heat)+vec3(.1,.50,.06)*smoothstep(.35,1.,heat)+vec3(0.,.2,.4)*smoothstep(.9,1.5,heat);
+  c=mix(c,lv*(1.-min(.45,sd*.12)),in_);
+  float gw=exp(-max(d-R,0.)/.16)*(1.-in_)*.55*smoothstep(0.,.25,R);c=lite>.5?c+vec3(1.,.32,.05)*gw:mix(c,vec3(1.,.45,.12),gw);      // its glow on the plate ahead
+  c+=vec3(1.,.9,.7)*exp(-dot(p-stk.xy,p-stk.xy)*7.)*exp(-stk.z*7.);}                // the blow
+ o=vec4(c,1);}`;
+const GRV=COMMON+LAVA+`in vec4 s;uniform sampler2D hgt;uniform float size,lite,deep,para;uniform vec2 tl;uniform vec3 g0,g1,g2,g3,gh,gs;out vec3 col;
 void main(){uint id=uint(gl_VertexID);int ro=role();vec2 p=s.xy,q=p/ext*.5+.5,px=1.3/vec2(textureSize(hgt,0));
  vec2 gr=vec2(texture(hgt,q+vec2(px.x,0)).x-texture(hgt,q-vec2(px.x,0)).x,texture(hgt,q+vec2(0,px.y)).x-texture(hgt,q-vec2(0,px.y)).x);
  vec2 fac=vec2(rn(id,21u),rn(id,22u))-.5;                          // every grain faces its own way
@@ -108,6 +129,8 @@ void main(){uint id=uint(gl_VertexID);int ro=role();vec2 p=s.xy,q=p/ext*.5+.5,px
  float hh=texture(hgt,q).x;
  if(deep>.5){float sh=0.;vec2 l=(vec2(-.030,.036)+tl*.034)*1.6/ext*.5;                 // Deep: a heap's shadow falls on the sand behind it too
   for(int i=1;i<=4;i++)sh=max(sh,texture(hgt,q+l*float(i)*.35).x-hh-.12*float(i));c*=1.-min(.6,sh*.45)*(ro>0?.5:1.);}
+ if(stk.w>0.){float R=lavaR(),d=lavaD(p),in_=smoothstep(.02,-.05,d-R),em=stk.z>${OUT}?exp(-max(d-R,0.)/.3)*smoothstep(0.,.2,R):0.,e=rn(id,29u);   // grains glow in it, and for a moment after
+  vec3 hot=mix(vec3(.55,.09,.01),vec3(1.,.72,.25),e*e);c=ro==0?mix(c,hot,max(in_*.85,em*.75*e)):mix(c,vec3(1.,.96,.84)*(.8+.3*df),in_*mix(.9,.6,lite));}   // the time turns white-hot, so it's always clear
  p+=tl*para*(ro>0?.055:.014*min(hh,2.5));                          // Parallax: higher sand shifts further, and the time furthest
  col=c;gl_Position=vec4(p/ext,0,1);gl_PointSize=size*(.85+.75*rn(id,27u)*rn(id,28u)+(ro>0?.12:0.)+.5*deep*gl*smoothstep(.35,.8,sp));}`;
 const GRF=`#version 300 es
@@ -123,7 +146,7 @@ const vao=(b,n)=>{const v=gl.createVertexArray();gl.bindVertexArray(v);gl.bindBu
 const qb=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,qb);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);const quad=vao(qb,2);
 const B=[0,1].map(()=>{const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,NMAX*16,gl.DYNAMIC_COPY);return{b,v:vao(b,4)};});
 const tfo=gl.createTransformFeedback(),pT=gl.createTexture(),eT=gl.createTexture();
-let ext=[1,1],N=N0,gsz=1,q=1,hw=1,hh=1,T=[],seed=null,age=0,fr=1,D=1,area=A0,fing=[0,0,0,0],R=1,W=1,H=1;
+let ext=[1,1],N=N0,gsz=1,q=1,hw=1,hh=1,T=[],seed=null,age=0,fr=1,D=1,area=A0,fing=[0,0,0,0],stk=[0,0,0,0],bump=0,settle=9,busy=false,R=1,W=1,H=1;
 function param(f){for(const[k,v]of[[gl.TEXTURE_MIN_FILTER,f],[gl.TEXTURE_MAG_FILTER,f],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,k,v);}
 function target(){const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);
  if(F16)gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA16F,hw,hh,0,gl.RGBA,gl.HALF_FLOAT,null);else gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,hw,hh,0,gl.RGBA,gl.UNSIGNED_BYTE,null);
@@ -175,16 +198,21 @@ const api={canvas:c,at:-1e9,lost:false,
  // too slow on this device: fewer, larger grains
  ease(){if(q<=.4)return false;q*=.7;count();return true;},
  stir(x0,y0,x1,y1,dt){const k=1.3/R/Math.max(.008,dt),cl=v=>Math.max(-6,Math.min(6,v));fing=[(x1-W/2)/R,(H/2-y1)/R,cl((x1-x0)*k),cl((y0-y1)*k)];api.at=performance.now();},
+ // a blow at x, y on the screen. One at a time, and not while midnight has the sand; with reduce motion only the note changes
+ strike(x,y){if(stk[3]||busy)return false;api.at=performance.now();if(calm()){bump++;settle=0;return true;}
+  const a=(x-W/2)/R,b=(H/2-y)/R;stk=[a,b,0,Math.hypot(Math.abs(a)+ext[0],Math.abs(b)+ext[1])*1.2];return true;},
+ get struck(){return stk[3]?stk[2]:-1;},
  // S: ha, ma, sa (hand angles), s (seconds), min (minutes, for the note), lines (figures, or null for hands), weight,
  // fine, ring, run, tap (0-1, just touched), hsp and spw (the spin), g (midnight: drawn in, strength, turn, held)
- step(dt,S){age+=dt;dt=Math.min(.05,Math.max(.004,dt));
+ step(dt,S){age+=dt;dt=Math.min(.05,Math.max(.004,dt));busy=S.g[1]>0;settle+=dt;
+  if(stk[3]){stk[2]+=dt;api.at=performance.now();if(stk[2]>=STRIKE||busy){stk=[0,0,0,0];bump++;settle=0;}}
   const rise=Math.pow(Math.max(0,(S.s-52)/8),2),k=calm()?.3:1,held=S.g[3];
   const jit=(.10+1.5*rise+1.3*Math.exp(-S.s/1.6)+1.2*S.tap)*k*(1-held),
-   ord=(.16+.55*Math.exp(-S.s/9)+.5*S.tap+.6*Math.exp(-age/4)+(S.spw>0?.5:0))*(1-.75*rise*(S.spw>0?0:1));
+   ord=(.16+.55*Math.exp(-S.s/9)+.5*S.tap+.6*Math.exp(-age/4)+.9*Math.exp(-settle/2)+(S.spw>0?.5:0))*(1-.75*rise*(S.spw>0?0:1));
   gl.bindFramebuffer(gl.FRAMEBUFFER,null);if(S.lines)figures(S.lines,S.weight);
-  gl.useProgram(sim.p);const u=sim.u,n=note(S.min),f=(l,v)=>gl.uniform1f(u[l],v);
+  gl.useProgram(sim.p);const u=sim.u,n=note(S.min+bump),n1=note(S.min+bump+1),f=(l,v)=>gl.uniform1f(u[l],v);
   gl.uniform2fv(u.ext,ext);f('nn',N);f('ringOn',S.ring?1:0);f('runOn',S.run?1:0);f('dt',dt);f('jit',jit);f('ord',ord);f('ha',S.ha);f('ma',S.ma);f('sa',S.sa);f('dig',S.lines?1:0);f('wid',S.fine?.5:1);
-  gl.uniform1ui(u.fr,fr++);gl.uniform4f(u.md,n[0],n[1],n[2],Math.PI/2);gl.uniform2f(u.spin,S.hsp,S.spw);gl.uniform4fv(u.gath,S.g);gl.uniform4fv(u.fing,fing);gl.uniform2fv(u.ebx,ebx);
+  gl.uniform1ui(u.fr,fr++);gl.uniform4f(u.m0,n[0],n[1],n[2],Math.PI/2);gl.uniform4f(u.m1,n1[0],n1[1],n1[2],Math.PI/2);gl.uniform4fv(u.stk,stk);gl.uniform2f(u.spin,S.hsp,S.spw);gl.uniform4fv(u.gath,S.g);gl.uniform4fv(u.fing,fing);gl.uniform2fv(u.ebx,ebx);
   gl.uniform1i(u.hgt,0);gl.uniform1i(u.pts,1);gl.uniform1i(u.edg,2);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,pT);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,T[0].t);
   gl.bindVertexArray(B[0].v);gl.bindBuffer(gl.ARRAY_BUFFER,null);gl.bindTransformFeedback(gl.TRANSFORM_FEEDBACK,tfo);gl.bindBufferBase(gl.TRANSFORM_FEEDBACK_BUFFER,0,B[1].b);
   gl.enable(gl.RASTERIZER_DISCARD);gl.beginTransformFeedback(gl.POINTS);gl.drawArrays(gl.POINTS,0,N);gl.endTransformFeedback();gl.disable(gl.RASTERIZER_DISCARD);
@@ -199,9 +227,9 @@ const api={canvas:c,at:-1e9,lost:false,
  // S also has: tilt (-1 to 1, right and up), para, deep
  // P: plate, grains [4], hand, sec (rgb 0-1), dark
  draw(P,S){const lite=P.dark?1:0;gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,c.width,c.height);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,T[0].t);
-  gl.useProgram(plate.p);gl.uniform2fv(plate.u.ext,ext);gl.uniform1i(plate.u.hgt,0);gl.uniform3fv(plate.u.plate,P.plate);gl.uniform1f(plate.u.lite,lite);gl.uniform1f(plate.u.deep,S.deep?1:0);gl.uniform2fv(plate.u.tl,S.tilt);gl.bindVertexArray(quad);gl.drawArrays(gl.TRIANGLES,0,3);
+  gl.useProgram(plate.p);gl.uniform2fv(plate.u.ext,ext);gl.uniform1i(plate.u.hgt,0);gl.uniform3fv(plate.u.plate,P.plate);gl.uniform1f(plate.u.lite,lite);gl.uniform1f(plate.u.deep,S.deep?1:0);gl.uniform2fv(plate.u.tl,S.tilt);gl.uniform4fv(plate.u.stk,stk);gl.bindVertexArray(quad);gl.drawArrays(gl.TRIANGLES,0,3);
   gl.useProgram(grain.p);const u=grain.u;gl.uniform2fv(u.ext,ext);gl.uniform1i(u.hgt,0);gl.uniform1f(u.nn,N);gl.uniform1f(u.ringOn,S.ring?1:0);gl.uniform1f(u.runOn,S.run?1:0);
-  gl.uniform1f(u.size,D*gsz);gl.uniform1f(u.lite,lite);gl.uniform1f(u.deep,S.deep?1:0);gl.uniform1f(u.para,S.para?1:0);gl.uniform2fv(u.tl,S.tilt);P.grains.forEach((x,i)=>gl.uniform3fv(u['g'+i],x));gl.uniform3fv(u.gh,P.hand);gl.uniform3fv(u.gs,P.sec);
+  gl.uniform1f(u.size,D*gsz);gl.uniform1f(u.lite,lite);gl.uniform1f(u.deep,S.deep?1:0);gl.uniform1f(u.para,S.para?1:0);gl.uniform2fv(u.tl,S.tilt);gl.uniform4fv(u.stk,stk);P.grains.forEach((x,i)=>gl.uniform3fv(u['g'+i],x));gl.uniform3fv(u.gh,P.hand);gl.uniform3fv(u.gs,P.sec);
   gl.bindVertexArray(B[0].v);gl.drawArrays(gl.POINTS,0,N);},
  // for the checks: where the grains are, x and y in turn
  places(){gl.bindBuffer(gl.ARRAY_BUFFER,B[0].b);const a=new Float32Array(N*4),o=new Float32Array(N*2);gl.getBufferSubData(gl.ARRAY_BUFFER,0,a);gl.bindBuffer(gl.ARRAY_BUFFER,null);
