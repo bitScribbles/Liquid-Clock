@@ -103,7 +103,7 @@ with sync_playwright() as p:
     st.evaluate("window.A=(go(60),map());go(40);window.B=map()")
     st.mouse.click(300, 120); a = st.evaluate("SAND.struck"); st.evaluate("go(4)"); st.mouse.click(100, 500); b_ = st.evaluate("SAND.struck")
     ok(a == 0 and .15 < b_ < .25, 'blow: a tap away from the centre strikes, and a second one waits for the first')
-    l = st.evaluate("[lava(),(go(14),lava()),(go(60),lava()),SAND.struck]")
+    l = st.evaluate("[lava(),(go(26),lava()),(go(80),lava()),SAND.struck]")
     ok(l[0] < l[1] and l[1] > .2 and l[2] < .02 and l[3] == -1, f'blow: lava runs out over the screen, then is gone {[round(v,3) for v in l]}')
     k = st.evaluate("(go(60),[like(A,B),like(B,map()),SAND.places().some(v=>!Number.isFinite(v))])")
     ok(k[0] > .7 and k[1] < k[0] - .3 and not k[2], f'blow: the sand has a new pattern {[round(k[0],2), round(k[1],2)]}')

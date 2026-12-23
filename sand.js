@@ -21,7 +21,7 @@ int role(){float f=float(gl_VertexID)/nn;return f<.87?0:f<.97?1:f<.99?(ringOn>.5
 `;
 // A strike (1.28.0), as a hammer on an anvil: from the point tapped, lava runs out to the edges, then draws back to it, and
 // the sand settles into a new note behind it. stk: where, seconds since, how far the furthest corner is (0: no strike).
-const OUT=.8,HOLD=.18,BACK=1.75,STRIKE=OUT+HOLD+BACK;
+const OUT=1.4,HOLD=.4,BACK=3.2,STRIKE=OUT+HOLD+BACK;
 const LAVA=`uniform vec4 stk;
 float lavaR(){float t=stk.z;if(t<${OUT}){float x=1.-t/${OUT};return stk.w*(1.-x*x);}float x=clamp((t-${OUT+HOLD})/${BACK},0.,1.);return stk.w*(1.-x*x*(3.-2.*x));}   // how far the lava reaches now
 float lavaD(vec2 p){vec2 q=p-stk.xy;float d=length(q),a=atan(q.y,q.x+1e-5);return d*(1.+.07*sin(3.*a+1.)+.05*sin(7.*a+4.*d)+.03*sin(13.*a-5.*d));}   // its edge is ragged
@@ -40,7 +40,7 @@ void main(){uint id=uint(gl_VertexID);int ro=role();
  vec2 p=s.xy,v=vec2(0);float a=rn(id,1u),b=rn(id,2u),e=rn(id,3u),r=max(length(p),1e-3),shake=.12/sqrt(max(dt,.004)),rad=dig>.5?1.12:1.06;
  vec4 md=m0;float od=ord,jt=jit,hit=0.;vec2 away=vec2(0);
  if(stk.w>0.){float R=lavaR(),d=lavaD(p);bool back=stk.z>${OUT};away=(p-stk.xy)/max(length(p-stk.xy),1e-3);
-  hit=(d-R)/.16;hit=exp(-hit*hit)*(back?-1.1*smoothstep(0.,.35,stk.z-${OUT}):5.5);   // the front throws the sand out, then drags it a little way back
+  hit=(d-R)/.16;hit=exp(-hit*hit)*(back?-1.1*smoothstep(0.,.35,stk.z-${OUT}):3.8);   // the front throws the sand out, then drags it a little way back
   if(d<R){jt+=.9;od*=.25;}else if(back){md=m1;od+=.9;}}                       // in the lava it churns; behind it, the new note
  float ang=6.2831853*rn(id,fr*7u+11u);vec2 rd=vec2(cos(ang),sin(ang))*sqrt(rn(id,fr*7u+12u));
  if(ro==0){
