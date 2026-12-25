@@ -2,6 +2,10 @@
 
 One entry per version. The version is `VERSION` in `index.html`; it shows in About and in the feedback email's subject.
 
+## 1.31.1 — 24 December 2026
+Starlight's explosion is one of its stars (Hugh: "Explosion should just be a star somewhere on the screen. Random, really.").
+- **Any star you can see can explode,** wherever it is on the screen, even behind the hands or digits, which stay on top. It swells for a second, then goes in a flash with sparks and a small cloud of fire that cools and fades. Each is a different size, and that star is gone afterwards. It used to be a larger cloud in a place kept clear of the time.
+
 ## 1.31.0 — 24 December 2026
 Starlight's sky answers the clock (Hugh: "starlight seems to be missing something", and of the study, "Build it.").
 - **The clock lights the sky.** The gas near the hands or digits glows in their colours, bends round them, and curls behind the hands and the seconds' comet. Planets catch the light, and the comet's as it passes.

@@ -88,8 +88,10 @@ with sync_playwright() as p:
     ok(min(v[0] for v in w) > .2 and w[1][1] < .1 and w[2][1] < .15 and min(w[0][1], w[3][1]) > .15, f'digits: at the minute the ones that change are redrawn, and the others stay {[[round(x,2) for x in v] for v in w]}')
     w = pg.evaluate("[[9,40],[10,.6],[10,8]].map(([m,s])=>{at(10,m,s);const a=state().ma;let n=0;for(let i=0;i<40;i++)if(on(a,.14+i*.015)>200)n++;return n/40})")
     ok(w[0] == 1 and w[2] == 1 and .4 < w[1] < .97, f'hands: the minute hand is redrawn a stretch at a time {w}')
-    v = pg.evaluate("[(at(10,9,20),STARS.event('boom'),at(10,9,20.3,6),STARS.happening),px().reduce((a,b)=>a+b),(at(10,9,33,240),STARS.happening),(at(10,9,20),px().reduce((a,b)=>a+b))]")
-    ok(v[0] == 'boom' and v[2] == '' and v[1] > v[3] * 1.05, f'an explosion lights the sky, and is over in eleven seconds ({v[1] / v[3]:.2f})')
+    v = pg.evaluate("""()=>{const out=[],R=Math.random;STYLE.secs='off';for(const r of[.07,.23,.41,.58,.76,.93]){Math.random=()=>r;at(10,9,20);STARS.event('boom');at(10,9,20.1,2);const w=STARS.boomAt;const a=glow(...w);
+      at(10,9,21.5,28);const b=glow(...STARS.boomAt);at(10,9,34,260);out.push([w[0],w[1],a,b,STARS.happening,glow(...STARS.boomAt)]);}Math.random=R;STYLE.secs='on';return out}""")
+    ok(all(abs(x[0]) < 1 and abs(x[1]) < 1.775 and x[3] > 150 and x[4] == '' for x in v), f'a star explodes, on the screen, and is over in twelve seconds {[[round(y) for y in x[2:4]] for x in v]}')
+    ok(max(x[1] for x in v) - min(x[1] for x in v) > .8 and len({round(x[0], 2) for x in v}) == 6, f'and it can be anywhere {[[round(y, 1) for y in x[:2]] for x in v]}')
     ok(pg.evaluate("(STARS.event('ships'),at(10,9,21,20),STARS.jump(250,90),at(10,9,22,20),STARS.event('star'),[STARS.happening,(at(10,9,28,120),STARS.jumping)])") == ['', -1], 'a jump ends whatever was passing, and nothing passes during it')
     HOUR = "(()=>{const c={star:0,ships:0,boom:0};let was='';const t=new Date(2026,11,22,13,2,0).getTime();for(let i=0;i<6720;i++){off=t+i*500-Date.now();STARS.step(.5,starState(state()));const h=STARS.happening;if(h&&h!==was)c[h]++;was=h;}return c})()"
     c = pg.evaluate(HOUR); ok(sum(c.values()) >= 20 and c['star'] > c['boom'] and c['ships'] > 0, f'something passes about every two minutes, an explosion least often {c}')

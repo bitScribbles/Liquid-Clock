@@ -4,7 +4,7 @@
 //   const s = makeStars(() => reducedMotion);  s.resize(w, h, density);  each frame: s.step(dt, now);  s.draw(colours, now)
 // The clock lights the sky: gas glows in the blades' colours, bends round them and curls behind the hands and the comet, and worlds catch it.
 // With digits, the ones that change are redrawn each minute, pixel by pixel, and so is the minute hand, from its hilt to its tip.
-// Now and then something small happens, clear of the time: a shooting star, ships passing through or, rarely, an explosion (s.event(kind)).
+// Now and then something small happens, clear of the time: a shooting star, ships passing through or, rarely, one of the stars exploding (s.event(kind)).
 //   s.jump(x, y): a tap. Hyperspace from under the finger, then another sky, five seconds in all. s.look(dx, dy): a drag looks around.
 // Units: the clock's centre is 0, 0 and the screen's shorter side runs from -1 to 1.
 window.makeStars = calm => {
@@ -15,7 +15,7 @@ float pn(vec2 p,float w){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);float a=mod(
 float fbm(vec2 p){float v=0.,a=.5;for(int i=0;i<5;i++){v+=a*n(p);p=mat2(1.6,1.2,-1.2,1.6)*p+3.1;a*=.5;}return v;}`;
 // the sky, at half size: gas and dust, a world (five kinds, one after another), midnight's black hole, and hyperspace's tunnel
 const SKY=`precision highp float;uniform vec2 r,vp,look,asp;uniform float t,seed,place,zoom,tun,rot,suck,T;uniform vec3 cb,g1,g2;
-uniform float ha,ma,sa,dg,lit,run,ig,og;uniform vec4 rip,boom;uniform vec2 mv;uniform vec3 ch,cm;uniform sampler2D lt;float mask=0.;vec2 PL;${NOISE}
+uniform float ha,ma,sa,dg,lit,run,ig,og;uniform vec4 rip,boom;uniform float bs;uniform vec2 mv;uniform vec3 ch,cm;uniform sampler2D lt;float mask=0.;vec2 PL;${NOISE}
 vec2 off(vec2 p,vec2 u,float l){return p-u*clamp(dot(p,u),.10,l);}   // from the nearest point of a blade
 float figs(vec2 p){vec2 u=p/3.6+.5;vec4 g=texture2D(lt,u);vec2 b=smoothstep(0.,.12,u)*smoothstep(1.,.88,u);return (g.r+g.g*ig+g.b*og)*b.x*b.y;}   // the figures' glow: those that stay, those that are changing, and what they change from or to
 vec3 lamp(float R,vec2 q,float z){                                   // the clock's light on a world, the comet's as it passes, and an explosion's
@@ -38,7 +38,7 @@ void main(){vec2 p=(gl_FragCoord.xy-.5*r)/min(r.x,r.y)*2.,p0=p;
   else{float g=figs(P),e=.07;L+=ch*g*1.25;push-=vec2(figs(P+vec2(e,0))-g,figs(P+vec2(0,e))-g)*.55;push+=ed*g*.05;}
   if(run>0.){float an=atan(P.x,P.y),bk=mod(sa-an,6.2831853),rr=length(P)-.92;vec2 a=P-vec2(sin(sa),cos(sa))*.92;float x=length(a)+1e-3;   // the comet, and its wake
    float wk=smoothstep(0.,.3,bk)*exp(-bk*2.4)*exp(-rr*rr*26.);L+=mix(cm,vec3(1.),.35)*(exp(-x*5.)*.6+wk*.32)*run;push+=(ed*wk*.10+a*exp(-x*x*40.)*.9)*run;}
-if(boom.w>0.){float x=length(p-boom.xy);L+=vec3(1.,.66,.40)*exp(-x*1.9)*boom.w*2.2*exp(-boom.z*.8);}
+if(boom.w>0.){float x=length(p-boom.xy);L+=vec3(1.,.66,.40)*exp(-x*2.6)*boom.w*1.2*exp(-boom.z*.8);}
   if(rip.w>0.){vec2 a=P-rip.xy;float x=length(a)+1e-3,k=(x+.55*(fbm(P*1.5+vec2(t*.05,seed))-.5)-rip.z)/.5,f=exp(-k*k)*rip.w*smoothstep(0.,.3,x);push+=ed*f*.035;L+=ch*f*.26;}   // uneven, so it's a swell and never a ring
  }
  vec2 s=(q+push*lit)*.62+look*.10+vec2(seed*7.13,seed*3.71)+.12*vec2(sin(t*.021),sin(t*.017));float e=.14*sin(t*.013);
@@ -57,13 +57,13 @@ if(boom.w>0.){float x=length(p-boom.xy);L+=vec3(1.,.66,.40)*exp(-x*1.9)*boom.w*2
   vec3 rc=mix(A,vec3(.95,.9,.85),.4)*ring*.75;if(u.y>0.)c=mix(c,rc,ring*.8);world(W,C,.46,A,mix(g2,vec3(.8,.7,.6),.3),vec2(-.8,.35),c,1.);if(u.y<=0.)c=mix(c,rc,ring*.8);}
  else if(k<3.5){world(W,vec2(asp.x*.1,-asp.y-1.55),2.1,A,B,vec2(.25,1.),c,0.);world(W,asp*vec2(-.55,.72),.15,vec3(.85),vec3(.4),vec2(.8,-.3),c,0.);}
  else c+=gas*pow(d,3.)*1.1;
- if(boom.w>0.){vec2 a=p-boom.xy;float bt=boom.z,x=length(a),Rb=.34*(1.-exp(-bt*1.1))+.016*bt+.01;vec2 u=a/Rb;                      // the explosion: a white flash, then a torn cloud of fire
+ if(boom.w>0.){vec2 a=p-boom.xy;float bt=boom.z,x=length(a),Rb=bs*(1.-exp(-bt*1.1))+.05*bs*bt+.01;vec2 u=a/Rb;                      // the explosion: a white flash, then a torn cloud of fire
   float nn=fbm(u*1.7+vec2(seed*3.,bt*.10)+.8*vec2(n(u*2.2+seed),n(u*2.2+9.)))-.5,dd=x/Rb+nn*1.5,hol=smoothstep(.6,5.,bt);          // that opens, thins and cools
   float fire=smoothstep(1.05,.30,dd)*mix(1.,smoothstep(.05,.75,dd),hol)*(.55+1.1*smoothstep(-.12,.25,nn)),heat=exp(-bt*.44);
   vec3 hotc=mix(mix(g2,vec3(.75,.16,.06),.6),vec3(1.,.52,.16),clamp(fire*heat*2.2,0.,1.));hotc=mix(hotc,vec3(1.,.93,.78),clamp(fire*heat*2.4-.9,0.,1.));
   c+=hotc*fire*(.25+1.5*heat)*boom.w;
-  vec2 sq=vec2(a.x*.94+a.y*.34,(a.y*.94-a.x*.34)*2.6);float w=length(sq)-.62*bt;c+=mix(vec3(1.,.8,.6),g1,.35)*exp(-w*w*900.)*.55*exp(-bt*1.5)*smoothstep(.35,.62,n(sq*5.+seed))*boom.w*smoothstep(.1,.3,bt);   // a broken wave of light, tilted away
-  float fl=exp(-max(bt-.10,0.)*3.4)*smoothstep(0.,.08,bt);c+=(vec3(1.,.95,.86)*exp(-x*x*260.)*2.2+vec3(1.,.74,.48)*exp(-x*9.)*.8)*fl*boom.w;}
+  vec2 sq=vec2(a.x*.94+a.y*.34,(a.y*.94-a.x*.34)*2.6);float w=length(sq)-2.2*bs*bt;c+=mix(vec3(1.,.8,.6),g1,.35)*exp(-w*w*900.)*.55*exp(-bt*1.5)*smoothstep(.35,.62,n(sq*5.+seed))*boom.w*smoothstep(.1,.3,bt);   // a broken wave of light, tilted away
+  float fl=exp(-max(bt-.10,0.)*3.4)*smoothstep(0.,.08,bt);c+=(vec3(1.,.95,.86)*exp(-x*x*420.)*2.2+vec3(1.,.74,.48)*exp(-x*11.)*.4)*fl*boom.w;}
  if(suck>0.){float gone=smoothstep(.1,.45,suck);c=mix(c,c0,gone);mask*=1.-gone;float h=suck*.5;c*=smoothstep(h*.94,h*1.06,R);float ring=exp(-abs(R-h*1.13)/(.02+h*.05));vec2 e=vec2(p.x,p.y*4.2);float a=length(e),dk=smoothstep(h*1.15,h*1.6,a)*smoothstep(h*3.6,h*1.7,a)*(.55+.45*n(vec2(atan(e.y,e.x)*3.,a*22./max(h,.05)-T*3.)));
   vec3 hot=mix(vec3(1.,.93,.82),g1*1.4,.35);c+=hot*ring*1.1*min(1.,suck*4.);float front=smoothstep(.01,-.01,p.y)+smoothstep(h*.94,h*1.06,R);c+=hot*dk*min(front,1.)*.9*min(1.,suck*3.);}
  if(tun>0.){vec2 u=p-vp;float a=length(u)+1e-3,lr=log(a),an=atan(u.y,u.x+1e-5)/6.2831853+.5+.05*lr+.025*T;
@@ -72,7 +72,7 @@ if(boom.w>0.){float x=length(p-boom.xy);L+=vec3(1.,.66,.40)*exp(-x*1.9)*boom.w*2
   h*=.55+.45*smoothstep(0.,.9,a);h+=vec3(.55,.78,1.)*exp(-a*5.5)*.8;c=mix(c,h,tun);}
  gl_FragColor=vec4(pow(max(c,0.),vec3(.92)),1.-mask*(1.-tun));}`;
 // the stars: each a point, or a line from where it is to where it was
-const STARV=`precision highp float;attribute vec4 a;attribute vec3 e;uniform vec2 vp,asp,look,px;uniform sampler2D sky;uniform float trav,str,rot,trail,suck,zoom,amp,T,wide;
+const STARV=`precision highp float;attribute vec4 a;attribute vec3 e;uniform vec2 vp,asp,look,px;uniform sampler2D sky;uniform vec3 dead;uniform float trav,str,rot,trail,suck,zoom,amp,T,wide;
 varying vec4 v;varying vec3 col;varying float br;
 vec2 at(float z,float an){float M=max(asp.x,asp.y);vec2 q=a.xy*M*1.12/(.06+z)*.98;q+=look*.42/(.2+z);float R=length(q);
  if(suck>0.){float k=suck/(R+.02);an-=k*k*.9;q*=max(0.,1.-.42*k*k);}
@@ -84,7 +84,7 @@ void main(){float z=fract(a.z-trav);vec2 h=at(z,-rot),t=at(z+str,-rot+trail);
  col=mix(mix(vec3(.72,.83,1.),vec3(1.,.86,.72),fract(a.w*57.)),vec3(1.),.35);
  br=(.28+.5*a.w*a.w+.9*big)*smoothstep(0.,.05,z)*smoothstep(1.,.86,z)*amp*(.86+.14*sin(T*(1.+3.*fract(a.w*91.))+a.w*400.))/(1.+len/wide*.0035);
  if(suck>0.)br*=smoothstep(suck*.5,suck*.56,length(h));
- br*=texture2D(sky,h/asp*.5+.5).a;
+ br*=texture2D(sky,h/asp*.5+.5).a*step(1e-5,distance(a.xyz,dead));   // dead: the star that has exploded
  gl_Position=vec4(P*px/asp,0.,1.);}`;
 const STARF=`precision highp float;varying vec4 v;varying vec3 col;varying float br;void main(){float d=length(vec2(v.x-clamp(v.x,0.,v.z),v.y))/v.w;gl_FragColor=vec4(col*br*(exp(-d*d*1.6)+.10*exp(-d*1.1)),0.);}`;
 // the clock: blades of light, drawn over everything. Its alpha darkens what's behind a little, so the time is always clear
@@ -135,9 +135,9 @@ function prog(v,f){const P=gl.createProgram();[[gl.VERTEX_SHADER,v],[gl.FRAGMENT
  gl.bindAttribLocation(P,0,v===VS?'p':v===LINV?'none':'a');gl.bindAttribLocation(P,1,'e');gl.linkProgram(P);const u={};for(let i=0,n=gl.getProgramParameter(P,gl.ACTIVE_UNIFORMS)||0;i<n;i++){const k=gl.getActiveUniform(P,i).name;u[k]=gl.getUniformLocation(P,k);}return{P,u};}
 const sky=prog(VS,SKY),star=prog(STARV,STARF),clk=prog(VS,CLK),copy=prog(VS,COPY),lin=prog(LINV,LINF);
 const quad=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,quad);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
-let N=2600;const sb=gl.createBuffer(),eLoc=gl.getAttribLocation(star.P,'e');
+let N=2600;const SD=new Float32Array(N*4),sb=gl.createBuffer(),eLoc=gl.getAttribLocation(star.P,'e');
 {const sd=new Float32Array(N*42);let s=7;const rnd=()=>(s=(s*16807)%2147483647)/2147483647;
- for(let i=0;i<N;i++){const a=[rnd()*2-1,rnd()*2-1,rnd(),rnd()];[[0,-1],[1,-1],[0,1],[0,1],[1,-1],[1,1]].forEach((e,j)=>sd.set([...a,...e,0],(i*6+j)*7));}
+ for(let i=0;i<N;i++){const a=[rnd()*2-1,rnd()*2-1,rnd(),rnd()];SD.set(a,i*4);[[0,-1],[1,-1],[0,1],[0,1],[1,-1],[1,1]].forEach((e,j)=>sd.set([...a,...e,0],(i*6+j)*7));}
  gl.bindBuffer(gl.ARRAY_BUFFER,sb);gl.bufferData(gl.ARRAY_BUFFER,sd,gl.STATIC_DRAW);}
 const tex=()=>{const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);for(const[k,v]of[[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE],[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR]])gl.texParameteri(gl.TEXTURE_2D,k,v);return t;};
 const st=tex(),tt=tex(),gt=tex(),ot=tex(),fb=gl.createFramebuffer();
@@ -172,13 +172,13 @@ const ss=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x);};
 const SKIES=[0,1,2,3,14,15,21,27,33,39,20,6,7,18,34,45,31,12,38,9,30,41,22,43,44];   // the best of fifty, each unlike the one before (% 5 is its world)
 const SPIN=.35,JUMP=5;                                // the hour's fastest turn (radians a second), and the jump's length (seconds)
 // small things between taps. Each knows how long it lasts; an explosion is the rare one, about four times an hour
-const LAST={star:1.5,ships:17,boom:11},hash=i=>{const x=Math.sin(i*127.1+3.7)*43758.5453;return x-Math.floor(x);};
-let hap=null,due=-1,k1=1,k2=0,rd=0,rp=[0,0,0,0];
-function begin(kind,sd){hap={kind,t:0,sd,far:Math.max(asp[0],asp[1])};api.at=performance.now();}
+const SWELL=1.3,LAST={star:1.5,ships:17,boom:12},hash=i=>{const x=Math.sin(i*127.1+3.7)*43758.5453;return x-Math.floor(x);};
+let dead=[9,9,9],last=-1,hap=null,due=-1,k1=1,k2=0,rd=0,rp=[0,0,0,0];
+function begin(kind,sd){hap={kind,t:0,sd,who:kind==='boom'?last=choose(sd):-1};api.at=performance.now();}
 function band(u,v){const tall=asp[1]>=asp[0],L=tall?asp[1]:asp[0],lo=Math.min(1.02,L*.8);return tall?[u,lo+(L-lo)*v]:[lo+(L-lo)*v,u];}   // a place clear of the clock: above it, or beside it
 let ev=null,jumps=0,trav=0,T=0,lk=[0,0],aim=[0,0],o={},n=0,tick=0;
 const api={canvas:c,at:-1e9,lost:false,
- get jumping(){return ev?ev.t:-1;},get sky(){return n;},get now(){return o;},get happening(){return hap?hap.kind:'';},event(kind){if(!ev&&!o.midnight)begin(kind,Math.random());},
+ get jumping(){return ev?ev.t:-1;},get sky(){return n;},get now(){return o;},get happening(){return hap?hap.kind:'';},get boomAt(){return last>=0?where(last).slice(0,2):null;},event(kind){if(!ev&&!o.midnight)begin(kind,Math.random());},
  resize(w,h,d){W=w;H=h;D=d;c.width=W*D;c.height=H*D;const m=Math.min(W,H);asp=[W/m,H/m];skySize();},
  ease(){if(q>.3)q*=.75;else if(N>1300)N=1300;else return false;skySize();return true;},   // a device that can't keep up: a softer sky, then fewer stars
  look(dx,dy){const m=Math.min(W,H)/2,k=v=>Math.max(-1.2,Math.min(1.2,v));aim=[k(aim[0]+dx/m),k(aim[1]-dy/m)];api.at=performance.now();},
@@ -207,7 +207,7 @@ const api={canvas:c,at:-1e9,lost:false,
   // small events: about one every two minutes, at a time the clock itself decides, unlike the day before; none in the big moments, or with reduce motion
   const slot=Math.floor(s.min/2)+(s.day%97)*720,at=12+hash(slot)*78,now2=(s.min%2)*60+u;
   if(!still&&!ev&&!hap&&!o.midnight&&!s.spw&&due!==slot&&now2>=at&&now2<at+2){due=slot;const k=hash(slot+.5);begin(k<.55?'star':k<.86?'ships':'boom',hash(slot+.25));}
-  if(hap){hap.t+=dt;if(ev||o.midnight||hap.t>LAST[hap.kind])hap=null;else api.at=performance.now();}
+  if(hap){hap.t+=dt;if(hap.who>=0&&hap.t>SWELL)dead=[...SD.subarray(hap.who*4,hap.who*4+3)];if(ev||o.midnight||hap.t>LAST[hap.kind])hap=null;else api.at=performance.now();}
   n=s.day+jumps;trav=(trav+o.sp*dt)%1;
   const to=[aim[0]+s.tilt[0]*.45,aim[1]+s.tilt[1]*.45],was=lk;lk=lk.map((v,i)=>v+(to[i]-v)*Math.min(1,dt*5));if(performance.now()-api.at>400)aim=aim.map(v=>v*Math.exp(-dt*.7));
   o.busy=!!ev||turning||hap&&hap.kind==='boom'||o.suck>0||o.rot!==0||Math.hypot(lk[0]-was[0],lk[1]-was[1])>.002;},
@@ -219,26 +219,31 @@ const api={canvas:c,at:-1e9,lost:false,
    gl.useProgram(sky.P);gl.bindFramebuffer(gl.FRAMEBUFFER,fb);gl.viewport(0,0,sw,sh);gl.uniform2f(u.r,sw,sh);gl.uniform2fv(u.vp,o.vp);gl.uniform2fv(u.look,lk);gl.uniform2fv(u.asp,asp);
    const k=SKIES[n%SKIES.length];
    F(u,{t:T,T:T%1000,seed:1.7+(k*3.37)%50,place:k%5,zoom:o.zoom,tun:o.tun,rot:o.rot,suck:o.suck,
-    ha:s.ha,ma:s.ma,sa:s.sa,dg:s.lines?1:0,lit:o.fade*(1-o.tun)*(1-.8*Math.min(1,o.suck))*(1+.25*s.pu),run:s.run?1:0,ig:k1,og:k2});gl.uniform3fv(u.ch,p.h);gl.uniform3fv(u.cm,p.m);gl.uniform2f(u.mv,s.tilt[0]*.035,s.tilt[1]*.035);gl.uniform4fv(u.rip,rp);{const b=hap&&hap.kind==='boom'?blast():null;gl.uniform4f(u.boom,b?b[0]:0,b?b[1]:0,b?hap.t:0,b?1-ss(7,11,hap.t):0);}
+    ha:s.ha,ma:s.ma,sa:s.sa,dg:s.lines?1:0,lit:o.fade*(1-o.tun)*(1-.8*Math.min(1,o.suck))*(1+.25*s.pu),run:s.run?1:0,ig:k1,og:k2});gl.uniform3fv(u.ch,p.h);gl.uniform3fv(u.cm,p.m);gl.uniform2f(u.mv,s.tilt[0]*.035,s.tilt[1]*.035);gl.uniform4fv(u.rip,rp);{const b=hap&&hap.kind==='boom'&&hap.t>SWELL?where(hap.who):null,t=b?hap.t-SWELL:0;gl.uniform4f(u.boom,b?b[0]:0,b?b[1]:0,t,b?1-ss(6.5,10.6,t):0);gl.uniform1f(u.bs,b?.13+.10*hash(hap.sd):1);}
    gl.bindTexture(gl.TEXTURE_2D,gt);gl.uniform3fv(u.cb,f(p.b));gl.uniform3fv(u.g1,f(p.g1));gl.uniform3fv(u.g2,f(p.g2));gl.drawArrays(gl.TRIANGLES,0,3);}
   gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,c.width,c.height);gl.useProgram(copy.P);gl.uniform2f(copy.u.r,c.width,c.height);gl.bindTexture(gl.TEXTURE_2D,st);gl.drawArrays(gl.TRIANGLES,0,3);
   gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);u=star.u;gl.useProgram(star.P);gl.bindBuffer(gl.ARRAY_BUFFER,sb);gl.vertexAttribPointer(0,4,gl.FLOAT,false,28,0);gl.enableVertexAttribArray(eLoc);gl.vertexAttribPointer(eLoc,3,gl.FLOAT,false,28,16);
-  gl.uniform2fv(u.vp,o.vp);gl.uniform2fv(u.asp,asp);gl.uniform2fv(u.look,lk);gl.uniform2f(u.px,px,px);
+  gl.uniform2fv(u.vp,o.vp);gl.uniform2fv(u.asp,asp);gl.uniform2fv(u.look,lk);gl.uniform2f(u.px,px,px);gl.uniform3fv(u.dead,dead);
   F(u,{trav,str:o.str,rot:o.rot,trail:o.trail,suck:o.suck,amp:o.amp*o.fade,T:T%1000,wide:o.wide*D*.62});gl.drawArrays(gl.TRIANGLES,0,N*6);
   if(hap)small(p,D);
   gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);u=clk.u;gl.useProgram(clk.P);gl.disableVertexAttribArray(eLoc);gl.bindBuffer(gl.ARRAY_BUFFER,quad);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);gl.bindTexture(gl.TEXTURE_2D,tt);
   gl.uniform2f(u.r,c.width,c.height);{const q=.5*(1-ss(0,2.5,Math.min(s.s,60-s.s)));gl.uniform4fv(u.cut,cut);gl.uniform4f(u.mv2,far[0]*q,far[1]*q,-far[0]*(1-q),-far[1]*(1-q));}gl.uniform1i(u.ty,1);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,ot);gl.activeTexture(gl.TEXTURE0);gl.uniform4f(u.tb,0,0,1.14,s.lines&&s.lines.length>1?1.14:.57);gl.uniform2f(u.mv,s.tilt[0]*.035,s.tilt[1]*.035);
   F(u,{ha:s.ha,ma:s.ma,sa:s.sa,T:calm()?0:T%1000,dg:s.lines?1:0,dim:o.dim,k:k1,k2,rd,two:s.lines&&s.lines.length>1?1:0,fw:s.fine?.55:1,marks:s.marks?1:0,run:s.run?1:0,flare:.4*s.pu});gl.uniform3fv(u.ch,p.h);gl.uniform3fv(u.cm,p.m);gl.drawArrays(gl.TRIANGLES,0,3);}};
-const blast=()=>{const pl=SKIES[n%SKIES.length]%5,side=pl===1||pl===2?-1:pl===3?1:0,u=side?side*(.12+.45*hap.sd):(hap.sd-.5)*1.1,b=band(u,.38+.3*hash(hap.sd));   // where the explosion is:
- return side<0&&asp[0]>asp[1]?[-b[0],b[1]]:b;};                            // on the far side from the suns, the ringed world and the small moon
+// the star that explodes: any that can be seen, wherever it is, and followed as it drifts
+function where(i){const z=((SD[i*4+2]-trav)%1+1)%1,k=Math.max(asp[0],asp[1])*1.0976/(.06+z),l=.42/(.2+z);return[SD[i*4]*k+lk[0]*l,SD[i*4+1]*k+lk[1]*l,z];}
+function covered(x,y){const pl=SKIES[n%SKIES.length]%5,q=(cx,cy,R)=>Math.hypot(x+lk[0]*.16-cx,y+lk[1]*.16-cy)<R;                  // behind a world or a sun
+ return pl===0?q(-.62*asp[0],-.86*asp[1],.8):pl===1?q(.52*asp[0],.74*asp[1],.2)||q(.18*asp[0],.86*asp[1],.15):pl===2?q(.60*asp[0],.78*asp[1],.52):pl===3?q(asp[0]*.1,-asp[1]-1.55,2.15)||q(-.55*asp[0],.72*asp[1],.2):false;}
+function choose(sd){let i=Math.floor(sd*N);for(let j=0;j<N;j++,i=(i+1)%N){const[x,y,z]=where(i);if(z>.25&&z<.85&&SD[i*4+3]>.45&&Math.abs(x)<asp[0]*.93&&Math.abs(y)<asp[1]*.95&&!covered(x,y))break;}return i;}
 // the shooting star and the ships
-function small(p,D){const u=lin.u,t=hap.t,sd=hap.sd;gl.useProgram(lin.P);gl.uniform2fv(u.asp,asp);gl.uniform2f(u.px,2/(Math.min(W,H)*D),2/(Math.min(W,H)*D));
+function small(p,D){const u=lin.u,sd=hap.sd;let t=hap.t;gl.useProgram(lin.P);gl.uniform2fv(u.asp,asp);gl.uniform2f(u.px,2/(Math.min(W,H)*D),2/(Math.min(W,H)*D));
  const line=(a,b,w,k,f)=>{gl.uniform2fv(u.A,a);gl.uniform2fv(u.B,b);gl.uniform1f(u.w,w*D);gl.uniform3fv(u.k,k);gl.uniform1f(u.f,f);gl.drawArrays(gl.TRIANGLES,0,6);};
  if(hap.kind==='star'){const dir=sd<.5?1:-1,a=band(-dir*(.85-.2*sd),.95),b=band(dir*(.35+.4*sd),.12),h=Math.min(1,t/1.05),e=h*(2-h),q=Math.max(0,e-.38*(1-h*.4)),at=v=>[a[0]+(b[0]-a[0])*v,a[1]+(b[1]-a[1])*v];
   const g=ss(0,.12,t)*(1-ss(.85,1.4,t));line(at(e),at(q),1.7,[g,g*.97,g*.9],1);line(at(e),at(e),2.6,[g,g,g],0);return;}
- if(hap.kind==='boom'){const c=blast(),f=Math.min(1,t/.07)*Math.exp(-Math.max(0,t-.12)*3.2);                                             // the flash's rays, and sparks thrown out
-  if(f>.01){for(const[x,y,w]of[[.55,.03,1.1],[.03,.20,.8]])for(const m of[1,-1])line(c,[c[0]+x*m*(.4+.6*f),c[1]+y*m*(.4+.6*f)],w,[f,f*.88,f*.72],1);line(c,c,9*f+1,[f,f*.95,f*.86],0);}
-  for(let i=0;i<26;i++){const a=hash(sd+i)*6.283,v=.16+.42*Math.pow(hash(sd+i+.4),2),k=1.1+hash(sd+i+.7),g=.9*Math.exp(-t*(.55+.5*hash(sd+i+.2)))*ss(.05,.2,t)*(1-ss(4,6,t));if(g<.02)continue;
+ if(hap.kind==='boom'){const c=where(hap.who).slice(0,2),z=.6+.6*hash(sd);                                   // the star swells and trembles, then the flash's rays, and sparks thrown out
+  if(t<SWELL){const g=Math.pow(t/SWELL,2.2),b=g*(.9+.1*Math.sin(t*31));line(c,c,.8+2.6*g,[b,b*.9,b*.74],0);return;}
+  t-=SWELL;const f=Math.min(1,t/.07)*Math.exp(-Math.max(0,t-.12)*3.2);
+  if(f>.01){for(const[x,y,w]of[[.42,.02,1.],[.02,.17,.8]])for(const m of[1,-1])line(c,[c[0]+x*z*m*(.4+.6*f),c[1]+y*z*m*(.4+.6*f)],w,[f,f*.88,f*.72],1);line(c,c,(7*f+1)*z,[f,f*.95,f*.86],0);}
+  for(let i=0;i<26;i++){const a=hash(sd+i)*6.283,v=z*.75*(.16+.42*Math.pow(hash(sd+i+.4),2)),k=1.1+hash(sd+i+.7),g=.9*Math.exp(-t*(.55+.5*hash(sd+i+.2)))*ss(.05,.2,t)*(1-ss(4,6,t));if(g<.02)continue;
    const q=x=>v*(1-Math.exp(-Math.max(0,x)*k)),A=q(t),B=q(t-.22-.1*t),h=Math.exp(-t*.9);line([c[0]+Math.cos(a)*A,c[1]+Math.sin(a)*A],[c[0]+Math.cos(a)*B,c[1]+Math.sin(a)*B],.75+.5*h,[g,g*(.45+.45*h),g*(.18+.6*h)],1);}return;}
  const dir=sd<.5?1:-1,c=band(0,.5);                          // five small ships: out of hyperspace one by one, a slow glide, and away
  for(let i=0;i<5;i++){const row=(i+1)>>1,side=i%2?1:-1,t0=.35+i*.28+.2*hash(i+sd),out=14+row*.35+(i%2)*.15,T=t-t0;if(T<0)continue;
