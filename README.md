@@ -8,7 +8,7 @@ Live at https://liquidclock.bitscribbles.com
 Plain files, no build step, served as they are from `main` by a Cloudflare Worker:
 - `index.html` — everything: WebGL for the liquid, a 2D canvas for the hands, face and digits, the settings panel and About.
 - `sand.js` — the sand (Material → Sand): the grains' movement and drawing, in WebGL 2 on its own canvas. `index.html` tells it the time and the colours.
-- `stars.js` — Starlight (Material → Starlight): the sky, the blades of light and the jump, in WebGL on its own canvas.
+- `stars.js` — Starlight (Material → Starlight): the sky, the blades of light that light it, the minute's redrawing, the small events and the jump, in WebGL on its own canvas.
 - `reminders.js` — Nudges: the list in Settings, the words on the clock, and telling [Float](https://bitscribbles.com/upnext.html#float) (bitScribbles' server) when to send each. The words never leave the browser.
 - `sw.js` — the service worker that lets the clock open offline, and writes a nudge's notification when Float's push arrives. Bump `CACHE` with each release.
 - `manifest.json` and the icons (`icon-192.png`, `icon-512.png`, `maskable-512.png`, `apple-touch-icon.png`, `favicon.png`), made by `design/make-icons.py` from `design/liquid-icon.svg`.
