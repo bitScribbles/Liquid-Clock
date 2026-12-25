@@ -2,6 +2,14 @@
 
 One entry per version. The version is `VERSION` in `index.html`; it shows in About and in the feedback email's subject.
 
+## 1.31.0 — 24 December 2026
+Starlight's sky answers the clock (Hugh: "starlight seems to be missing something", and of the study, "Build it.").
+- **The clock lights the sky.** The gas near the hands or digits glows in their colours, bends round them, and curls behind the hands and the seconds' comet. Planets catch the light, and the comet's as it passes.
+- **Each new minute is redrawn, pixel by pixel.** With digits, the old ones' pixels go out by chance while the new ones' light up, over about five seconds; digits that don't change stay still. The minute hand is redrawn from its hilt to its tip in about four, a short stretch at a time, so it can always be read. A soft swell of light drifts out through the gas. (A wipe and a ring came first, and were too mechanical.)
+- **Small things happen between taps,** about every two minutes, clear of the time: a shooting star, five small ships passing through and, about four times an hour, an explosion that lights the gas and planets round it. None in a jump, at midnight or while the hour turns.
+- With reduce motion the minute simply changes and nothing passes by; the light stays.
+- `STARS.event('star' | 'ships' | 'boom')` plays one, for checking.
+
 ## 1.30.1 — 23 December 2026
 Sand on larger screens (Hugh: "on a larger screen the second hand looks a bit disconnected from the rest of the sand. Can it be more organic?").
 - **The seconds are part of the sand now.** They were a solid, pale tadpole in an empty groove. Now it's a loose little heap that draws the sand beside it in behind, with a trail that wanders, thins and turns to the plate's own colours. The sand wanders back after it has passed. The same with digits, and on every screen.
