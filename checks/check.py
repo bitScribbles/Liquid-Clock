@@ -2,7 +2,7 @@
 
 Run from the repo root after `cd checks && npm install`:
     python3 checks/check.py
-(checks/sand.py covers the sand, checks/wave.py the liquid's tidal wave, checks/stars.py Starlight; they can run at the same time.)
+(checks/sand.py covers the sand, checks/wave.py the liquid's tidal wave, checks/stars.py Starlight, checks/lights.py Lights; they can run at the same time.)
 Needs Python Playwright with Chromium. Screenshots go to checks/out/.
 """
 import http.server, os, socketserver, threading, functools
@@ -77,7 +77,7 @@ with sync_playwright() as p:
       const nm=document.getElementById('cuName');nm.value='Night <b>owl</b>';nm.dispatchEvent(new Event('input',{bubbles:true}));
       const t=document.querySelector('.pc[data-id=mine1]');r.push(t.textContent==='Night <b>owl</b>'&&!t.querySelector('b'));
       r.push(JSON.parse(localStorage.getItem('lc.mine'))[0].name==='Night <b>owl</b>');
-      r.push(document.querySelectorAll('#ps h4').length===4&&[...document.querySelectorAll('#ps .pg')][3].children.length===3);
+      r.push(document.querySelectorAll('#ps h4').length===5&&[...document.querySelectorAll('#ps .pg')][4].children.length===3);
       document.querySelector('.pc[data-id=mine3]').click();r.push(palId==='mine3'&&mine[2].name==='Palette 3'&&!mine[1]);
       const d=document.getElementById('cuDel');d.click();r.push(!!mine[2]);d.click();r.push(!mine[2]&&palId==='marquis'&&!document.getElementById('cu').classList.contains('show'));
       return r})()""")

@@ -2,6 +2,17 @@
 
 One entry per version. The version is `VERSION` in `index.html`; it shows in About and in the feedback email's subject.
 
+## 1.32.0 — 26 December 2026
+Lights, a fourth material with two sides (Hugh, from ideas for Stranger Things: "Stranger Things 1.", and of the study, "Build it").
+- **Material → Lights:** the hands or digits are coloured bulbs on old wallpaper, which they light. Strings of them hang above and below. The seconds are small bulbs round the dial that light one after another. Bold and Fine, Digits and Stacked, face markings, 24-hour time and the seconds all work.
+- **Tap, away from the centre,** to cross over. The bulbs flicker out, and the wall burns away from under your finger. On the other side the same clock is made of vines, with ash in the air and red lightning in the clouds. Tap again and the wall grows back and the bulbs come on. One at a time, and none in the minute either side of midnight.
+- **Drag** to set the bulbs swinging. Over there, the vines draw back from your finger, and dead bulbs glimmer near it.
+- **On the hour** the wall slowly cracks open through the minute before, twelve bulbs flare in turn, and it heals through the minute after (off with Spin on the hour). **At midnight** the clock crosses by itself, twelve seconds before, and comes home ten seconds into the new day.
+- **Five palettes** in a Lights group: Fairy lights, Candlelight, Holly, Sherbet and Frost. They work with the other materials, and every other palette works with Lights: its brightest colours become the bulbs, and its swirl tints the paper.
+- Parallax lifts the lights off the wall. Deep and Cut-out don't apply. Lights keeps its own palette and options, as the others do.
+- Lightning never comes more than once every two seconds. With reduce motion it's a slow glow, the two sides fade into each other, and nothing flickers.
+- Battery: 30 pictures a second while calm. A phone that can't keep up gets a softer picture.
+
 ## 1.31.1 — 24 December 2026
 Starlight's explosion is one of its stars (Hugh: "Explosion should just be a star somewhere on the screen. Random, really.").
 - **Any star you can see can explode,** wherever it is on the screen, even behind the hands or digits, which stay on top. It swells for a second, then goes in a flash with sparks and a small cloud of fire that cools and fades. Each is a different size, and that star is gone afterwards. It used to be a larger cloud in a place kept clear of the time.

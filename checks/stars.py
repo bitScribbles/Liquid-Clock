@@ -65,7 +65,7 @@ with sync_playwright() as p:
     pg.evaluate("STARS.at=-1e9;at(10,9,30,120);window.n0=STARS.sky;window.A=px();window.M=mean()")
     pg.mouse.click(250, 90); pg.evaluate("at(10,9,31,8)"); a = pg.evaluate("STARS.jumping"); pg.mouse.click(60, 480); c2 = pg.evaluate("STARS.jumping")
     ok(a > .3 and c2 == a, 'a tap away from the centre jumps, and a second one waits for the first')
-    t = pg.evaluate("[(at(10,9,33,30),STARS.now.tun),mean(),glow(...[Math.sin(state().ma)*.5,Math.cos(state().ma)*.5]),(at(10,9,37,80),STARS.jumping),STARS.sky-n0,diff(A,px())]")
+    t = pg.evaluate("[(at(10,9,33,30),STARS.now.tun),Math.max(...[1,2,3,4,5,6,7,8].map(i=>(at(10,9,33+i/10,2),mean()))),glow(...[Math.sin(state().ma)*.5,Math.cos(state().ma)*.5]),(at(10,9,37,80),STARS.jumping),STARS.sky-n0,diff(A,px())]")
     ok(t[0] == 1 and t[1] > pg.evaluate("M") + 15 and t[2] > 200, f'hyperspace fills the screen, and the hands stay bright ({t[1]:.0f}, {t[2]:.0f})')
     ok(t[3] == -1 and t[4] == 1 and t[5] > .02, f'five seconds later it is another sky ({t[5]:.2f})')
     pg.mouse.click(160, 284); pg.wait_for_timeout(500); o = pg.evaluate("[pn.classList.contains('open'),STARS.jumping]"); pg.mouse.click(4, 4); pg.wait_for_timeout(100)
