@@ -2,6 +2,11 @@
 
 One entry per version. The version is `VERSION` in `index.html`; it shows in About and in the feedback email's subject.
 
+## 1.32.1 — 26 December 2026
+Lights: a drag turns the lights off (Hugh: "Dragging should turn the lights off though.").
+- **Drag over the bulbs and they go out,** in the hands or digits, the dial and the strings, and the wall goes dark with them. Three to five seconds after your finger has passed, they flicker back on one by one, so the time is never gone for long. They still swing. With reduce motion they fade out and in.
+- The other side is unchanged: the vines draw back from your finger, and dead bulbs glimmer near it.
+
 ## 1.32.0 — 26 December 2026
 Lights, a fourth material with two sides (Hugh, from ideas for Stranger Things: "Stranger Things 1.", and of the study, "Build it").
 - **Material → Lights:** the hands or digits are coloured bulbs on old wallpaper, which they light. Strings of them hang above and below. The seconds are small bulbs round the dial that light one after another. Bold and Fine, Digits and Stacked, face markings, 24-hour time and the seconds all work.

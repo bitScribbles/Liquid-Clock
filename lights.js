@@ -2,7 +2,8 @@
 // the bulbs flicker out, the wall burns away from under the finger, and there the same clock is made of vines, with ash in the air and red
 // lightning in the clouds. The next tap comes home. WebGL 2 on its own canvas. index.html tells it the time, the colours and what's going on:
 //   const l = makeLights(() => reducedMotion);  l.resize(w, h, density);  each frame: l.step(dt, now);  l.draw(colours, now)
-//   l.cross(x, y): a tap. l.stir(x0, y0, x1, y1, secs): a drag sets the bulbs swinging; over there it parts the vines, and dead bulbs glimmer.
+//   l.cross(x, y): a tap. l.stir(x0, y0, x1, y1, secs): a drag puts out the bulbs it passes for a few seconds (1.32.1), and they swing;
+//   over there it parts the vines, and dead bulbs glimmer.
 // On the hour the wall cracks open, a little at a time, then heals. At midnight the clock crosses by itself, and comes home to the new day.
 // The time is drawn once, as single lines (FIG and hand()): bulbs sit along them, and vines wind round them.
 // Units: the clock's centre is 0, 0 and the screen's shorter side runs from -1 to 1.
@@ -118,7 +119,7 @@ const lines=FIG.map(d=>{const v=[],a=[];let x=0,y=0,cx=0,cy=0;for(const[,c,n]of 
 let W=1,H=1,D=1,q=1,asp=[1,1],T=0,id=0,S={s:0,mx:-1e9,tilt:[0,0]};      // S: what the page says is going on
 // a stroke: points with their length along, its bulbs, and how far it has grown
 function stroke(pts,o){const s={pts,len:[0],id:id++,age:0,dead:-1,bulbs:[],...o};measure(s);const gap=o.gap,n=max(1,Math.round(s.L/gap));for(let i=0;i<=n;i++)if(!(o.open&&i===n))s.bulbs.push(bulb(i/n,o.size,o.time));return s;}
-const bulb=(t,size,time)=>({t,size,time,h:random(),h2:random(),c:id++,v:0,a:0,va:0,x:0,y:0,g:0});
+const bulb=(t,size,time)=>({t,size,time,h:random(),h2:random(),c:id++,v:0,a:0,va:0,x:0,y:0,g:0,out:-9});
 function measure(s){const p=s.pts,l=s.len;l.length=1;for(let i=1;i<p.length;i++)l[i]=l[i-1]+hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]);s.L=l[l.length-1];}
 function along(s,t){const d=t*s.L,l=s.len;let i=1;while(i<l.length-1&&l[i]<d)i++;const f=(d-l[i-1])/(l[i]-l[i-1]||1),a=s.pts[i-1],b=s.pts[i],k=hypot(b[0]-a[0],b[1]-a[1])||1;return[a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f,(b[0]-a[0])/k,(b[1]-a[1])/k];}
 let time=[],deco=[],ring=null,roots=[],slots=[];
@@ -183,7 +184,9 @@ function build(dt,C){NT=0;NB=0;ring.age+=dt;deco.forEach(s=>{s.age+=dt;});const 
   if(b.i!==undefined){const back=(sec-b.i+60)%60,run=back<1?ss(0,.25,back):exp(-(back-1)*.75);lvl=(S.run?run*1.05:0);if(S.marks&&b.i%5===0)lvl=.42+.75*lvl;if(S.spw>0){const q=S.hsp-.5-(b.i/5||12)*.45;lvl+=(b.i%5?0:1.1)*exp(-q*q*6);}}   // as the hour comes, twelve bulbs flare in turn
   else if(s.hang)lvl=.62+.12*sin(T*.7+b.h*20);else lvl=1.02+.05*sin(T*1.1+b.h*30)+.22*(S.pu||0);
   if(dip&&dip.h===floor(b.h2*7)&&!s.time)lvl*=dip.v;
-  let tg=on*lvl;const df=abs(tg-b.v);if(!calm()&&df>.35&&(X||s.dead>=0||s.age<4))tg*=hs(floor(T*11)+b.c)>.42?1:.12;b.v+=(tg-b.v)*min(1,dt*(calm()?2.2:b.i%5?16:15));
+  // put out by a drag; each comes back in its own time, with a flicker
+  if(b.out>-1)b.out-=dt;if(b.out>0)on=0;
+  let tg=on*lvl;const df=abs(tg-b.v);if(!calm()&&df>.35&&(X||s.dead>=0||s.age<4||b.out>-1&&b.out<=0))tg*=hs(floor(T*11)+b.c)>.42?1:.12;b.v+=(tg-b.v)*min(1,dt*(calm()?2.2:b.i%5?16:15));
   // over there the dead bulbs glimmer near your finger
   const dx=x-fg[0],dy=y-fg[1],gl_=fp*B*exp(-(dx*dx+dy*dy)*11)*(.6+.4*sin(T*9+b.h*40));b.g+=(gl_-b.g)*min(1,dt*7);
   b.va+=(-b.a*46-b.va*2.4)*dt+(calm()?0:.4*(random()-.5)*dt);b.a+=b.va*dt;
@@ -223,12 +226,13 @@ function size(){const k=D*q;cv.width=Math.round(W*k);cv.height=Math.round(H*k);s
  [[skyT,fS,sw,sh],[lampT,fL,lw,lh]].forEach(([t,f,w,h])=>{gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,w,h,0,gl.RGBA,gl.UNSIGNED_BYTE,null);gl.bindFramebuffer(gl.FRAMEBUFFER,f);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,t,0);});gl.bindFramebuffer(gl.FRAMEBUFFER,null);}
 // ---- touch ----
 const place=(x,y)=>{const m=min(W,H)/2;return[(x-W/2)/m,(H/2-y)/m];};
-function brush(x,y,vx,vy){fg=[x,y];fp=min(1,fp+.25);for(const s of[...deco,ring,...time])for(const b of s.bulbs){const dx=b.x-x,dy=b.y-y,g=exp(-(dx*dx+dy*dy)*45);if(g>.02)b.va+=(vx*cos(b.a)-vy*sin(b.a))*g*2.2*(s.hang?-1:1);}}
+function brush(x,y,vx,vy,x0,y0){fg=[x,y];fp=min(1,fp+.25);const lx=x-x0,ly=y-y0,l2=lx*lx+ly*ly||1;for(const s of[...deco,ring,...time])for(const b of s.bulbs){const u=max(0,min(1,((b.x-x0)*lx+(b.y-y0)*ly)/l2)),dx=b.x-x0-lx*u,dy=b.y-y0-ly*u,d2=dx*dx+dy*dy,g=exp(-d2*45);  // anywhere along the stretch, so a quick drag misses none
+ if(d2<.036&&there(b.x,b.y)<.5)b.out=2.6+2.6*b.h;if(g>.02)b.va+=(vx*cos(b.a)-vy*sin(b.a))*g*2.2*(s.hang?-1:1);}}
 const api={canvas:cv,at:-1e9,lost:false,step,draw,strike,
  resize(w,h,d){W=w;H=h;D=d;const m=min(W,H);asp=[W/m,H/m];size();layout();},
  ease(){if(q<.6)return false;q*=.8;size();return true;},                                                // a device that can't keep up: a softer picture
  cross(x,y){if(S.mx>=-60&&S.mx<14)return false;return cross(...place(x,y));},                            // one at a time, and not while midnight has the clock
- stir(x0,y0,x1,y1,t){const a=place(x0,y0),b=place(x1,y1),g=max(.008,t),v=i=>max(-4,min(4,(b[i]-a[i])/g));api.at=held=performance.now();brush(b[0],b[1],v(0),v(1));},
+ stir(x0,y0,x1,y1,t){const a=place(x0,y0),b=place(x1,y1),g=max(.008,t),v=i=>max(-4,min(4,(b[i]-a[i])/g));api.at=held=performance.now();brush(b[0],b[1],v(0),v(1),a[0],a[1]);},
  get side(){return side;},get crossing(){return X?X.t:-1;},get now(){return{crack,storm,flash:flashV,bulbs:NB,cords:NT};}};
 cv.addEventListener('webglcontextlost',()=>{api.lost=true;});       // the page makes a new one
 return api;};
