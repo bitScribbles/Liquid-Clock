@@ -64,6 +64,9 @@ with sync_playwright() as p:
     # a drag, and a tap: the other side
     pg.evaluate("at(10,9,20,100);window.A=px()"); pg.mouse.move(250, 90); pg.mouse.down(); pg.mouse.move(120, 70, steps=6); pg.mouse.up(); ok(pg.evaluate("LIGHTS.crossing===-1&&LIGHTS.side===0"), "a drag isn't a crossing")
     k = pg.evaluate("(at(10,9,20.2,6),diff(A,px()))"); ok(k > .001, f'a drag sets the bulbs swinging ({k:.4f})')
+    k = pg.evaluate("""()=>{at(3,2,20,160);const far=()=>glow(0,-.905),a=hands(),d0=far(),s=state(),p=r=>[W/2+Math.sin(s.ha)*r*W/2,H/2-Math.cos(s.ha)*r*W/2],[x,y]=p(0),[u,v]=p(.6);stirBy(x,y,u,v,.05);
+        at(3,2,21.5,30);const b=hands(),d1=far();at(3,2,30,160);const c=hands();return[a[0]-a[2],b[0]-b[2],c[0]-c[2],d0,d1]}""")
+    ok(k[0] > 60 and k[1] < k[0] * .4 and k[2] > k[0] * .8 and abs(k[3] - k[4]) < 25, f'even one quick drag puts out the bulbs it passes, and no others; seconds later they are back {[round(v) for v in k]}')
     pg.evaluate("at(10,9,30,60);window.A=px();window.w0=warm()"); pg.mouse.click(250, 90); pg.evaluate("at(10,9,31,20)"); a = pg.evaluate("LIGHTS.crossing"); pg.mouse.click(60, 480); c2 = pg.evaluate("LIGHTS.crossing")
     ok(a > .5 and c2 == a, 'a tap away from the centre crosses over, and a second one waits for the first')
     t = pg.evaluate("(at(10,9,37,120),[LIGHTS.side,LIGHTS.crossing,diff(A,px()),w0-warm(),...hands()])")
