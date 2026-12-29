@@ -2,13 +2,15 @@
 // Network first (so updates show up straight away when online), falling back
 // to the saved copy when offline or when the network takes more than 3 seconds.
 // Bump CACHE with each release so old copies are cleared.
-const CACHE = 'liquid-clock-1.35.0';
+// new-year.mp3 isn't listed: it's kept when it's first fetched, by clocks with New Year sound on.
+const CACHE = 'liquid-clock-1.36.0';
 const ASSETS = [
     './',
     'manifest.json',
     'lib/gpu-io.min.js',
     'sand.js',
     'stars.js',
+    'bubbles.js',
     'reminders.js',
     'favicon.png',
     'icon-192.png',

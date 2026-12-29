@@ -206,7 +206,7 @@ with sync_playwright() as p:
     dg.context.close()
 
     # midnight: the colours gather into a knot, stop dead at 12:00, then spin back out in the new day's mix
-    M = "(()=>{const d=new Date();d.setHours(24,0,0,0);return d.getTime()})()"
+    M = "(()=>{const d=new Date();d.setHours(24,0,0,0);if(!d.getMonth()&&d.getDate()===1)d.setDate(2);return d.getTime()})()"   # never New Year's, which is its own (checks/newyear.py)
     s = at(pg, M, -300); ok(s['gth'][0] == 0 and 'mid' not in s, 'midnight: nothing building through the minutes before')
     ok(pg.evaluate("!document.querySelector('#void,#flash,#glow,#hint')"), 'no black, white or orange screens (or the old hint) left')
     g = [now_at(pg, M, x)['gth'][0] for x in (-61, -45, -20, -5, -.1)]
@@ -230,13 +230,13 @@ with sync_playwright() as p:
     ok(now_at(pg, M, -30)['spw'] == 0 and now_at(pg, M, 30)['spw'] == 0, 'on the hour: not at midnight, which has its own build')
     om = lambda x: pg.evaluate("(x=>{off=("+Hr+")+x-Date.now();const d=fluidDrive(state());return d?d.om:0})", int(x*1000))
     ok(om(-30) > 0 and om(30) < 0 and om(-70) == 0, 'on the hour: the fluid turns counterclockwise before, clockwise after')
-    # On the hour: Spin or Off; New Year plays as an ordinary midnight for now; drops and Paris dawn are gone
+    # On the hour: Spin or Off; drops and Paris dawn are gone
     pg.evaluate("STYLE.hours='off'"); t = now_at(pg, Hr, -30)
     fd = pg.evaluate("(x=>{off=("+Hr+")+x-Date.now();return fluidDrive(state())})", -30000); pg.evaluate("STYLE.hours='spin'")
     ok(t['spw'] == 0 and fd is None, 'on the hour: Off means no spin')
     NY = "new Date(new Date().getFullYear()+1,0,1).getTime()"
-    s = now_at(pg, NY, 2); ok(s['frz'] == 1 and s['gth'][0] > 0, 'New Year: an ordinary midnight for now (gathered and held)')
-    ok(pg.evaluate("['bursts','burst','dawnState','parisSunrise','newYear'].every(n=>typeof window[n]==='undefined')"), 'no drops, Paris dawn or New Year special left in the code')
+    s = now_at(pg, NY, 2); ok(s['frz'] == 0 and s['gth'][0] == 0 and s['ny']['x'] > 1.9, 'New Year: not the ordinary midnight (checks/newyear.py has the rest)')
+    ok(pg.evaluate("['bursts','burst','dawnState','parisSunrise'].every(n=>typeof window[n]==='undefined')"), 'no drops or Paris dawn left in the code')
 
     # battery: 30 fps while calm, every frame through midnight and after a touch
     gap = lambda base_js, x: pg.evaluate(f"x=>{{const B={base_js};off=B+x-Date.now();return frameGap(state(),1e9)}}", int(x*1000))  # set and read in one go

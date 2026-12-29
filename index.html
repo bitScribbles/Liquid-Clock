@@ -119,7 +119,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:
 .opts>:last-child,section>.row:last-of-type{border-bottom:0}
 .row small{display:block;margin-top:2px;font-size:calc(12*var(--t));line-height:1.4;color:var(--mid)}
 button.row{width:100%;background:none;border-width:0 0 1px;text-align:left;cursor:pointer}
-.row .l{flex:1 1 12em;min-width:0}
+.row .l{flex:1 1 12em;min-width:0}.row .go{padding:0 6px;font:600 calc(15*var(--t))/1.4 var(--body);color:var(--teal)}
 .sw{flex:none;position:relative;width:51px;height:31px;border-radius:999px;background:rgba(250,250,249,.22);transition:background .2s}
 .sw::after{content:"";position:absolute;top:3px;left:3px;width:25px;height:25px;border-radius:50%;background:var(--paper);box-shadow:0 1px 3px rgba(0,0,0,.3);transition:left .2s}
 .row[aria-checked=true] .sw{background:var(--teal)}
@@ -177,12 +177,12 @@ button.row{width:100%;background:none;border-width:0 0 1px;text-align:left;curso
 #code button{flex:1 1 8em;min-height:46px;border-radius:999px;border:1px solid rgba(168,152,245,.7);background:none;color:var(--paper);cursor:pointer;font:600 calc(14*var(--t)) var(--body)}
 #code #codeDone{background:var(--teal);border-color:var(--teal);color:var(--ink)}
 /* on the clock: a nudge's words, until touched */
-#say:empty{display:none}
-#say{position:fixed;left:0;right:0;padding:24px 16px 40px;bottom:calc(max(20px,4vh) - 40px + env(safe-area-inset-bottom,0px));z-index:2;max-height:44vh;overflow-y:auto;display:flex;flex-direction:column;align-items:center;gap:10px;pointer-events:none}
-#say button{pointer-events:auto;flex:none;max-width:min(520px,100%);box-sizing:border-box;padding:14px 24px;border:0;border-radius:22px;cursor:pointer;background:#FAFAF9;color:#14171C;box-shadow:0 8px 28px rgba(0,0,0,.3);
+#say:empty,#nyTap:empty{display:none}
+#say,#nyTap{position:fixed;left:0;right:0;padding:24px 16px 40px;bottom:calc(max(20px,4vh) - 40px + env(safe-area-inset-bottom,0px));z-index:2;max-height:44vh;overflow-y:auto;display:flex;flex-direction:column;align-items:center;gap:10px;pointer-events:none}
+#say button,#nyTap button{pointer-events:auto;flex:none;max-width:min(520px,100%);box-sizing:border-box;padding:14px 24px;border:0;border-radius:22px;cursor:pointer;background:#FAFAF9;color:#14171C;box-shadow:0 8px 28px rgba(0,0,0,.3);
  font:500 calc(24*var(--t))/1.25 'Space Grotesk',-apple-system,system-ui,sans-serif;overflow-wrap:anywhere;animation:sayIn .6s cubic-bezier(.2,.8,.2,1)}
 #say small{display:block;margin-top:4px;font:400 calc(13*var(--t))/1.4 'Inter',-apple-system,system-ui,sans-serif;color:#565B63}
-#say button:focus-visible{outline:3px solid #14171C;outline-offset:-6px}
+#say button:focus-visible,#nyTap button:focus-visible{outline:3px solid #14171C;outline-offset:-6px}
 @keyframes sayIn{from{opacity:0;transform:translateY(16px)}}
 #vAbout{display:none}
 #pn.about #vAbout{display:block}
@@ -258,10 +258,10 @@ button.row{width:100%;background:none;border-width:0 0 1px;text-align:left;curso
 #ob .acts .primary{background:var(--teal);border-color:var(--teal);color:var(--ink)}
 #ob button:focus-visible,#ob select:focus-visible,#ob a:focus-visible{outline:2px solid var(--teal);outline-offset:3px}
 #ob [hidden]{display:none!important}
-@media (prefers-reduced-motion:reduce){#say button{animation:none}#hub.new::after{animation:none}#pn,#pn.open,.sw,.sw::after{transition:none}#ob .dot::after{animation:none;opacity:0}}
+@media (prefers-reduced-motion:reduce){#say button,#nyTap button{animation:none}#hub.new::after{animation:none}#pn,#pn.open,.sw,.sw::after{transition:none}#ob .dot::after{animation:none;opacity:0}}
 </style></head>
 <body><canvas id="bg"></canvas><canvas id="clk"></canvas><div id="sandBox"></div>
-<div id="say" role="status"></div>
+<div id="say" role="status"></div><div id="nyTap" role="status"></div>
 <button id="hub" aria-label="Settings and About"></button>
 <div id="ob" role="dialog" aria-modal="true" aria-labelledby="obT1"><div class="card">
 <section id="ob1">
@@ -311,6 +311,8 @@ button.row{width:100%;background:none;border-width:0 0 1px;text-align:left;curso
 <section aria-labelledby="hCol"><h3 id="hCol">Colours</h3><div id="ps" role="group" aria-labelledby="hCol"></div><div id="cu"></div></section>
 <section aria-labelledby="hMoments"><h3 id="hMoments">Moments</h3>
 <button class="row" role="switch" data-k="hours" data-on="spin" data-off="off"><span class="l">Spin on the hour<small>The liquid, sand or stars turn in the minutes around each hour</small></span><span class="sw" aria-hidden="true"></span></button>
+<button class="row" role="switch" id="nySw" data-k="nys" data-on="on" data-off="off"><span class="l">New Year sound<small>Pops for the last minute of the year, then Auld Lang Syne on bells. Touch the clock once after opening it, so it may play.</small></span><span class="sw" aria-hidden="true"></span></button>
+<button class="row" id="nyTry"><span class="l">See New Year now<small>The last minute, midnight and the tune, in two minutes</small></span><span class="go" aria-hidden="true">Play</span></button>
 </section>
 </div></div>
 <div id="vAbout">
@@ -330,6 +332,7 @@ button.row{width:100%;background:none;border-width:0 0 1px;text-align:left;curso
 <li>In the last ten seconds of every minute it builds, peaks as the minute turns, then settles.</li>
 <li>Through the minute before each hour, the liquid starts turning counterclockwise around the hands, small at the centre at first, then growing out to the minute ring. Through the minute after, it unwinds clockwise from the edge back to the centre. You can turn it off with On the hour, under Moments in Settings.</li>
 <li>Midnight is different. Through the last minute, all the colour is drawn, spiralling counterclockwise, into a small knot at the centre, leaving the clock bare. At 12:00 everything stops dead for a few seconds. Then the knot lets go and the colours spin slowly back out across the screen, in a new mix for the new day.</li>
+<li>New Year is different again, with the liquid. Through the last minute of the year the clock's markings float off as bubbles, one a second. For the last ten seconds bubbles gather into each number, inside a big one that swells until it pops at 12:00 and lets the new year's colours out. Then come the 56 notes of Auld Lang Syne, and a bubble brings back a marking for each. Its last chord brings 12, 3, 6 and 9, which makes 60. New Year sound, under Moments in Settings, plays pops and bells to go with it. A clock can make a sound only after it's been touched, so touch it once after opening it that evening. See New Year now shows it all early.</li>
 <li>Sand, under Material in Settings, swaps the liquid for thousands of loose grains. They settle where the plate beneath them is still, as sand does on a plate that's humming. As each minute ends the plate trembles, and the grains jump into a new pattern. The hands, or the digits, are heaps of paler sand. On the hour the pattern winds round the clock; at midnight every grain is drawn into one heap, then spreads out again. Drag a finger through it, and the time finds its way back. Tap it, away from the centre, and it's a hammer on an anvil: lava runs out to the edges, then draws back and leaves a new pattern.</li>
 <li>Starlight, under Material in Settings, takes the clock into deep space. The stars drift by, and the hands, or the digits, are blades of light. Each day has a sky of its own. Tap it, away from the centre, and you jump to hyperspace, to arrive under another sky. Drag a finger to look around. The clock lights the gas and planets near it, and each new minute is redrawn pixel by pixel. Every couple of minutes something passes: a shooting star, a few ships or, rarely, one of the stars exploding. On the hour the stars wheel round the clock; at midnight a black hole draws them in, then lets them all go. With reduce motion on, a tap fades to the next sky instead, the minute simply changes, and nothing passes by.</li>
 <li>Second hand, under Clock in Settings, adds a thin second hand in the palette's tips colour. It sweeps smoothly and leaves a faint wake in the liquid. With Sand, it's a trail of grains running round the clock, and with Starlight, a comet.</li>
@@ -373,6 +376,7 @@ button.row{width:100%;background:none;border-width:0 0 1px;text-align:left;curso
 <p>Fonts: Space Grotesk, Inter, JetBrains Mono and Caveat, under the SIL Open Font License (<a href="fonts/OFL.txt" target="_blank" rel="noopener">the licence</a>).</p>
 <p>The liquid is domain-warped noise, after <a href="https://iquilezles.org/articles/warp/" target="_blank" rel="noopener">Inigo Quilez's article</a> on the technique.</p>
 <p>The fluid that stirs it, turns it on the hour and gathers it at midnight runs on <a href="https://github.com/amandaghassaei/gpu-io" target="_blank" rel="noopener">gpu-io</a>, Amanda Ghassaei's library for simulations on the GPU, under the MIT licence (<a href="lib/gpu-io-LICENSE.txt" target="_blank" rel="noopener">the licence</a>). The fluid itself follows Jos Stam's Stable Fluids. The sand, the starlight, the lights and everything else is written for Liquid Clock.</p>
+<p>Auld Lang Syne is a traditional Scots tune. The bells and pops that play it were made for the clock.</p>
 <p>© 2026 bitScribbles Studio Ltd.</p>
 </div></div>
 <dialog id="code" aria-labelledby="hCode"><h2 id="hCode">Liquid Clock</h2><p>Point a phone's camera at this</p>
@@ -383,6 +387,7 @@ button.row{width:100%;background:none;border-width:0 0 1px;text-align:left;curso
 <script src="lib/gpu-io.min.js"></script>
 <script src="sand.js"></script>
 <script src="stars.js"></script>
+<script src="bubbles.js"></script>
 <script>
 // ---- liquid background (WebGL, domain-warped noise) ----
 // Domain warping after Inigo Quilez, https://iquilezles.org/articles/warp/ (credited in About).
@@ -398,6 +403,7 @@ uniform float dg,ct;uniform vec2 bx,dp;   // ct: Cut-out (no shadow under the ha
    // digits: the time's half-size, and where the seconds dot is (both in the shader's units)
 uniform float hsp,spw;          // on the hour: seconds from the hour (-60..60) and how strongly the liquid turns (0 = off; the fluid does it when it can)
 uniform sampler2D fmap;uniform float fon;   // Stir: where the fluid has moved the colours from (offsets, in screen fractions)
+uniform vec2 nb;   // New Year: how round the edge of tid is (the big bubble's own wobble), and its clock
 uniform vec4 tid;uniform vec3 dsn;  // a tidal wave: where, how far it reaches on its way back (0: none), and the mix it leaves
 uniform vec4 gth;uniform vec3 dsd;  // midnight: gather (1/knot radius, spiral, zoom-out); the day's mix (offset, swap)
 uniform vec3 cBase,cW1,cW2,cAcc,cDeep,cHi,cPlum,cPlumD,cS1,cS2,cS3;
@@ -440,7 +446,9 @@ void main(){vec2 u0=(gl_FragCoord.xy-.5*r)/min(r.x,r.y)*1.6;
  float amp=exp(-d*3.2)*(.35+.55*pu)+wake*.1;                         // ripples stay near the hands; spread across the screen they fold into a grid
  uv+=amp*vec2(sin(P+uv.y*5.),cos(P+uv.x*5.));
  uv+=amp*.22*vec2(sin(2.*P+uv.x*9.+1.),cos(2.*P-uv.y*9.));
- vec3 mx=tid.z>0.&&ragged(u0-tid.xy)>tid.z?dsn:dsd;uv+=mx.xy;                                                // each day has its own mix (it turns over at midnight)
+ vec2 np=u0-tid.xy;float na=atan(np.y,np.x+1e-5),nd=ragged(np);
+ if(nb.x>0.)nd=mix(nd,length(np)/(1.+.012*(sin(2.*na+nb.y*2.1)+.6*sin(3.*na-nb.y*1.7)+.4*sin(5.*na+nb.y*3.))),nb.x);
+ vec3 mx=tid.z>0.&&nd>tid.z?dsn:dsd;uv+=mx.xy;                                                // each day has its own mix (it turns over at midnight)
  float s=t*.033;
  vec2 q=vec2(fbm(uv+s),fbm(uv+vec2(5.2,1.3)-s));float wg=3.;
  vec2 w=vec2(fbm(uv+wg*q+vec2(1.7,9.2)+s*1.3),fbm(uv+wg*q+vec2(8.3,2.8)-s));
@@ -572,7 +580,7 @@ cu.addEventListener('click',e=>{const b=e.target.closest('#cuDel');if(!b)return;
  if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Tap again to remove '+mineName(i);setTimeout(()=>{delete b.dataset.sure;b.textContent='Remove this palette'},4000);return;}  // two taps, so one slip can't lose it
  delete b.dataset.sure;mine[i]=null;palId='marquis';applyPalette();});
 
-const VERSION='1.35.0';
+const VERSION='1.36.0';
 document.getElementById('ver').textContent=VERSION;
 document.getElementById('mail').href='mailto:support@bitscribbles.com?subject='+encodeURIComponent('Liquid Clock '+VERSION);
 const hub=document.getElementById('hub'),tCol=document.getElementById('tCol'),tAbout=document.getElementById('tAbout');
@@ -603,6 +611,7 @@ codeEl.addEventListener('keydown',e=>{if(e.key==='Escape')e.stopPropagation();})
 // go without one (and then show no cue). After an update with a new entry, a teal dot breathes at the centre and on the
 // About tab until About has been opened. New people (the welcome) never see it.
 const WHATS_NEW=[
+ {v:'1.36.0',d:'2026-12-29',items:['New Year, in the liquid. Through the last minute of the year the clock floats away in bubbles. They count down from ten, and at midnight the colours burst out.','Then a bubble puts each marking back, one for every note of Auld Lang Syne. For the sound, turn on New Year sound under Moments in Settings, then touch the clock once after opening it.','You don\'t have to wait: See New Year now is in the same place.']},
  {v:'1.34.0',d:'2026-12-29',items:['How to add the clock to a Home Screen, with a short video for iPhone. It\'s at the top of About and, in a browser, of Settings.']},
  {v:'1.33.0',d:'2026-12-29',items:['Share the clock with someone, by link or by a code to scan. It\'s at the top of Settings and of About.']},
  {v:'1.31.0',d:'2026-12-24',items:['In Starlight, the clock lights the sky. The gas glows in its colours and curls behind the hands, and planets catch the light.','Each new minute is redrawn, pixel by pixel.','Things happen between taps: a shooting star, passing ships and, now and then, something less expected.']},
@@ -643,7 +652,7 @@ applyPalette();
 // ---- style: the clock (hands, digits or stacked) and its options, parallax, deep, on the hour ----
 // 12 or 24 hours starts from the region (phones don't share their own 24-hour switch with web pages), then it's a setting
 const REGION24=(()=>{try{const c=new Intl.DateTimeFormat(undefined,{hour:'numeric'}).resolvedOptions().hourCycle;return c==='h23'||c==='h24'}catch(e){return false}})();
-STYLE={mat:'liquid',clock:'hands',hands:'bold',face:'plain',secs:'off',nums:'bold',dot:'on',cut:'off',hours:'spin',para:'off',deep:'off',h24:REGION24?'on':'off'};try{Object.assign(STYLE,JSON.parse(store.get('lc.style')||'{}'))}catch(e){}
+STYLE={mat:'liquid',clock:'hands',hands:'bold',face:'plain',secs:'off',nums:'bold',dot:'on',cut:'off',hours:'spin',nys:'off',para:'off',deep:'off',h24:REGION24?'on':'off'};try{Object.assign(STYLE,JSON.parse(store.get('lc.style')||'{}'))}catch(e){}
 if(STYLE.hours!=='off')STYLE.hours='spin';     // 1.12's On and 1.13's Drop (the drops are gone in 1.15) become Spin
 if(STYLE.depth){STYLE.para=STYLE.depth==='off'?'off':'on';STYLE.deep=STYLE.depth==='deep'?'on':'off';}   // 1.14 and before: one Depth setting
 delete STYLE.depth;delete STYLE.ink;            // and Edges (Ink) is gone
@@ -682,6 +691,7 @@ function applyStyle(){
  const sand=sandOn(),stars=starsOn(),own=sand||stars,say=(id,...t)=>document.getElementById(id).textContent=t[sand?1:stars?2:0];
  bg.hidden=document.getElementById('clk').hidden=own;if(SAND)SAND.canvas.hidden=!sand;if(STARS)STARS.canvas.hidden=!stars;
  const dp=document.getElementById('oDeep');document.getElementById('oLiquid').hidden=own;dp.hidden=stars;dp.classList.toggle('last',sand);dp.previousElementSibling.classList.toggle('last',stars);
+ for(const id of['nySw','nyTry'])document.getElementById(id).hidden=own;document.getElementById('nySw').previousElementSibling.classList.toggle('last',own);   // New Year's bubbles are the liquid's
  say('paraHint','The clock floats over the liquid as you tilt','The heaps lean and the light swings as you tilt','You look around the sky as you tilt');
  say('deepHint','The liquid becomes glossy paint that catches the light','Taller heaps, longer shadows and more glints','');
  say('secHint','','A trail of sand that runs round the clock','A comet that runs round the clock');
@@ -697,7 +707,8 @@ stEl.addEventListener('click',e=>{let k,v;const b=e.target.closest('.seg[data-k]
  else if(b.matches('[role=switch]')){k=b.dataset.k;v=STYLE[k]===b.dataset.on?b.dataset.off:b.dataset.on;}
  else{k=b.closest('.seg').dataset.k;v=b.dataset.v;}
  if(k==='mat'){document.getElementById('snote').textContent='';setMat(v);if(tilted())askTilt();applyPalette();applyStyle();return;}
- STYLE[k]=v;if((k==='para'||k==='deep')&&v==='on')askTilt();applyStyle();});
+
+ STYLE[k]=v;if(k==='nys'&&v==='on')NYT.load();if((k==='para'||k==='deep')&&v==='on')askTilt();applyStyle();});
 
 // ---- depth: tilt the phone (or move the mouse) and the hands, their shadow, the liquid and its light shift ----
 let tilt=[0,0],tiltAim=[0,0],tiltAt=-1e9,mouseAt=-1e9,tiltBase=null,tiltOn=false,tiltDenied=false;
@@ -908,7 +919,7 @@ const lay=(()=>{const p=gl.createProgram();gl.attachShader(p,sh(gl.VERTEX_SHADER
    if(on){gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,1);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,1);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,ck);
     gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,0);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,0);gl.activeTexture(gl.TEXTURE7);gl.bindTexture(gl.TEXTURE_2D,FL?FL.clockTex():null);}
    gl.uniform2f(q.r,bg.width,bg.height);gl.uniform1i(q.liq,5);gl.uniform1i(q.clk,6);gl.uniform1i(q.cmap,7);if(w){gl.uniform4f(q.wv,w.x,w.y,w.R,w.t);gl.uniform1f(q.back,w.back);}else gl.uniform1f(q.on,on?1:0);
-   gl.uniform1f(q.mode,STYLE.cut==='on'?2:PAL.dark?1:0);gl.drawArrays(gl.TRIANGLES,0,3);gl.activeTexture(gl.TEXTURE0);gl.useProgram(pr);
+   gl.uniform1f(q.mode,cutNow?2:PAL.dark?1:0);gl.drawArrays(gl.TRIANGLES,0,3);gl.activeTexture(gl.TEXTURE0);gl.useProgram(pr);
    const v=on?'hidden':'';if(ck.style.visibility!==v)ck.style.visibility=v;}};})();
 function size(){D=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;
  bg.width=ck.width=W*D;bg.height=ck.height=H*D;lay.resize();if(window.FL)FL.resize();if(SAND)SAND.resize(W,H,D);if(STARS)STARS.resize(W,H,D);}
@@ -984,14 +995,14 @@ const FL=(()=>{if(!window.GPUIO)return null;try{
    // one step a frame, carried by the last velocity: held while the finger moves, then flowing back
    const since=performance.now()-api.clockAt,heal=api.d?.9:since<250?.996:.975;advM.setUniform('u_in',0);fixM.setUniform('u_in',0);fixM.setUniform('u_relax',heal);
    for(let i=0;i<n;i++){composer.step({program:api.d?still:advM,input:api.d?cmap:[cmap,vel],output:hat});if(api.d)composer.step({program:ease,input:hat,output:cmap});else composer.step({program:fixM,input:[cmap,hat,vel],output:cmap});}},
-  stir(x0,y0,x1,y1){if(x0===x1&&y0===y1)return;const k=bg.width/innerWidth;api.on=true;api.at=performance.now();if(!api.d)api.clockAt=api.at;
+  stir(x0,y0,x1,y1,own){if(x0===x1&&y0===y1)return;const k=bg.width/innerWidth;api.on=true;api.at=performance.now();if(!api.d&&!own)api.clockAt=api.at;
    touch.setUniform('u_vec',[x1-x0,-(y1-y0)]);
    composer.stepSegment({program:touch,input:vel,output:vel,position1:[x1*k,(innerHeight-y1)*k],position2:[x0*k,(innerHeight-y0)*k],thickness:44*k,endCaps:true});}};
  api.resize();return api;}catch(e){console.warn('Stir unavailable',e);return null;}})();
 window.FL=FL;size();
 // a finger (or a held mouse) dragged anywhere but the settings stirs the liquid
 const drags={};
-function stirBy(x0,y0,x1,y1,s){if(sandOn()&&SAND)SAND.stir(x0,y0,x1,y1,s);else if(starsOn()&&STARS)STARS.look(x1-x0,y1-y0);else if(FL)FL.stir(x0,y0,x1,y1);}
+function stirBy(x0,y0,x1,y1,s){if(sandOn()&&SAND)SAND.stir(x0,y0,x1,y1,s);else if(starsOn()&&STARS)STARS.look(x1-x0,y1-y0);else{if(NYB&&state().ny)NYB.touch(x1,y1,22,x1-x0,y1-y0);if(FL)FL.stir(x0,y0,x1,y1);}}
 addEventListener('pointerdown',e=>{if(!FL&&!SAND&&!STARS||pn.classList.contains('open')||e.target.closest&&e.target.closest('#pn,#ob'))return;drags[e.pointerId]=[e.clientX,e.clientY,e.timeStamp];});
 addEventListener('pointermove',e=>{const d=drags[e.pointerId];if(!d)return;
  stirBy(d[0],d[1],e.clientX,e.clientY,(e.timeStamp-d[2])/1000);
@@ -1002,8 +1013,8 @@ addEventListener('pointermove',e=>{const d=drags[e.pointerId];if(!d)return;
 // tap that only puts Settings or a nudge away, nor on bitscribbles.com's card
 let blow=null;
 addEventListener('pointerdown',e=>{const busy=blow&&e.timeStamp-blow[2]<400;   // a second finger: a pinch, not a tap
- blow=busy||EMBED||!e.isPrimary||e.button>0||pn.classList.contains('open')||document.getElementById('ob').classList.contains('open')||e.target.closest&&e.target.closest('#pn,#ob,#hub,#say')?null:[e.clientX,e.clientY,e.timeStamp];},true);
-addEventListener('pointerup',e=>{const b=blow;blow=null;if(b&&e.timeStamp-b[2]<400&&Math.hypot(e.clientX-b[0],e.clientY-b[1])<10){if(sandOn()){if(SAND)SAND.strike(b[0],b[1]);}else if(starsOn()){if(STARS)STARS.jump(b[0],b[1]);}else tideAt(b[0],b[1]);}});
+ blow=busy||EMBED||!e.isPrimary||e.button>0||pn.classList.contains('open')||document.getElementById('ob').classList.contains('open')||e.target.closest&&e.target.closest('#pn,#ob,#hub,#say,#nyTap')?null:[e.clientX,e.clientY,e.timeStamp];},true);
+addEventListener('pointerup',e=>{const b=blow;blow=null;if(b&&e.timeStamp-b[2]<400&&Math.hypot(e.clientX-b[0],e.clientY-b[1])<10){if(sandOn()){if(SAND)SAND.strike(b[0],b[1]);}else if(starsOn()){if(STARS)STARS.jump(b[0],b[1]);}else if(NYB&&state().ny)NYB.touch(b[0],b[1],26);else tideAt(b[0],b[1]);}});
 addEventListener('pointercancel',()=>{blow=null;});
 
 // preview a time: add ?t=23:59:30 to the URL, or ?hour for the spin into the next hour
@@ -1011,14 +1022,37 @@ let off=0;{const m=/t=(\d+):(\d+)(?::(\d+))?/.exec(location.search);
  if(m){const d=new Date();d.setHours(+m[1],+m[2],+(m[3]||0),0);off=d-Date.now();}
  if(/[?&]hour\b/.test(location.search)){const d=new Date();d.setHours(d.getHours()+1,0,0,0);if(d.getHours()===0)d.setHours(1);off=d-65e3-Date.now();}}
 
+// New Year (1.36.0; bubbles.js), in place of the liquid's ordinary midnight: null, or seconds from midnight while it's on, and the
+// year it brings in. Try it with ?newyear, or See New Year now in Settings, which moves the clock to the last minute and back again.
+const nyEve=()=>{const d=new Date();return+new Date(d.getFullYear()+(d.getMonth()?1:0),0,1);};   // the next one; through January, the one just gone
+if(/[?&]newyear\b/.test(location.search))off=nyEve()-65e3-Date.now();
+const nyTap=document.getElementById('nyTap'),NYT=makeTune('new-year.mp3',v=>{nyTap.innerHTML=v?'<button type="button">Tap for the sound</button>':'';});
+addEventListener('touchend',()=>{if(STYLE.nys==='on')NYT.touched();},true);addEventListener('click',()=>{if(STYLE.nys==='on')NYT.touched();},true);
+addEventListener('visibilitychange',()=>{if(document.hidden)NYT.hide();});
+let nyWas=null,nyDip=false,nyLoad=0;                  // nyWas: the clock's own offset, while New Year is being tried
+const nyFade=f=>{nyDip=true;for(const c of[bg,ck]){c.style.transition='opacity .5s';c.style.opacity=0;}setTimeout(()=>{f();for(const c of[bg,ck])c.style.opacity='';setTimeout(()=>{for(const c of[bg,ck])c.style.transition='';nyDip=false;},550);},550);};
+function nyStart(){if(nyDip)return;closePanel();if(nyWas!==null){nyStop();return;}
+ if(Math.abs(Date.now()+off-nyEve())<180e3)return;   // the real one is about to play, or is playing
+ nyFade(()=>{nyWas=off;window.NY_TRYING=true;off=nyEve()-62.8e3-Date.now();if(NYB)NYB.reset();});}
+function nyStop(){if(nyDip)return;nyFade(()=>{off=nyWas;nyWas=null;window.NY_TRYING=false;if(NYB)NYB.reset();});}
+document.getElementById('nyTry').addEventListener('click',nyStart);
+function nySound(S,ms){if(nyWas!==null&&!S.ny&&!nyDip)nyStop();NYT.tick(S.ny&&STYLE.nys==='on'?S.ny.x:null);
+ if(ms>nyLoad){nyLoad=ms+60e3;if(!EMBED&&STYLE.nys==='on'&&STYLE.mat==='liquid'&&Math.abs(nyEve()-Date.now()-off)<864e5)NYT.load();}}   // fetched the day before, so it's there without a connection
+// Cut-out gives way to the whole liquid for New Year: it fades out as the minute starts and back in at the end
+let cutNow=false;const nyFrom=-61.8,nyBack=59.6;
+const nyCut=S=>STYLE.cut==='on'&&(!S.ny||S.ny.x<nyFrom||S.ny.x>=nyBack);
+const nyVeil=S=>!S.ny||STYLE.cut!=='on'?1:S.ny.x<0?(S.ny.x<nyFrom?1-nySm(NY_FROM,nyFrom,S.ny.x):nySm(nyFrom,nyFrom+1.2,S.ny.x)):S.ny.x<nyBack?1-nySm(nyBack-1.2,nyBack,S.ny.x):nySm(nyBack,NY_TO-.4,S.ny.x);
+let NYB=null;const uNb=gl.getUniformLocation(pr,'nb');
+function newYear(d,x){if(EMBED||STYLE.mat!=='liquid'||x<NY_FROM||x>=NY_TO)return null;const e=new Date(+d-x*1000+1000);if(e.getMonth()||e.getDate()>1)return null;
+ if(!NYB){NYB=makeBubbles(gl);NYB.onhit((r,p)=>{if(STYLE.nys==='on')NYT.pop(r,p);});}return{x,year:e.getFullYear(),old:dayMix(new Date(+e-5000)),mix:dayMix(e)};}
 function state(){
  const d=new Date(Date.now()+off),sec=d.getSeconds()+d.getMilliseconds()/1000,
   m=d.getMinutes()+sec/60,h=(d.getHours()%12)+m/60;
  const pu=Math.max(Math.exp(-sec/5),Math.pow(Math.max(0,(sec-50)/10),2)); // minute surge
  const day=d.getHours()*3600+d.getMinutes()*60+sec,x=day>43200?day-86400:day; // signed secs from midnight
  const k=CALM.matches?.3:1;                                                  // reduce motion: a third of the surge
- const sp=spin(d),gt=gather(x,d);
- return{ha:h*Math.PI/6,ma:m*Math.PI/30,sa:sec*Math.PI/30,pu:pu*k*(sp.w?.35:1),hsp:sp.x,spw:sp.w*(CALM.matches?.5:1),gth:gt.gth,frz:gt.frz,dsd:gt.dsd,mx:x};}
+ const ny=newYear(d,x),sp=spin(d),gt=ny?{gth:[0,0,1],frz:0,dsd:ny.x<0?ny.old:ny.mix}:gather(x,d);
+ return{ha:h*Math.PI/6,ma:m*Math.PI/30,sa:sec*Math.PI/30,pu:pu*k*(sp.w?.35:1),hsp:sp.x,spw:sp.w*(CALM.matches?.5:1),gth:gt.gth,frz:gt.frz,dsd:gt.dsd,mx:x,ny};}
 
 // the tidal wave's timing: out, a pause, and back (five seconds, as the sand's hammer blow)
 const T_OUT=1.4,T_HOLD=.4,T_BACK=3.2;
@@ -1048,7 +1082,7 @@ function gather(x,d){const k=CALM.matches?.5:1,dsd=dayMix(d);   // the new day's
 // the liquid really turns, spirals in and spins back out. Returns what the fluid should do now (or null), and switches
 // the shader's own twist off for whatever the fluid is doing.
 let gReset=false;
-function fluidDrive(S){const R=.42*Math.min(innerWidth,innerHeight)*1.03,big=Math.hypot(innerWidth,innerHeight),k=CALM.matches?.5:1;
+function fluidDrive(S){if(S.ny)return null;const R=.42*Math.min(innerWidth,innerHeight)*1.03,big=Math.hypot(innerWidth,innerHeight),k=CALM.matches?.5:1;
  if(S.spw>0){const h=S.hsp,w=S.spw;S.spw=0;
   if(h<0)return{om:.003*w,rin:0,rout:R*Math.max(.08,(h+60)/60),k:.05,relax:.9995};        // before the hour: counterclockwise, growing out
   return{om:-.004*w,rin:R*Math.max(0,1-h/40),rout:R*1.15,w:R*.5,k:.05*(h>45?1-(h-45)/15:1),relax:h>45?.9995-.0015*(h-45)/15:.9995};}  // after: clockwise from the edge in
@@ -1081,25 +1115,34 @@ function hand(a,len,wd,tail,seed,mo,t){
  for(let i=N;i>=0;i--)cx.lineTo(Rt[i][0],Rt[i][1]);cx.closePath();
  cx.fill();cx.lineJoin='round';cx.lineWidth=wd*.35;cx.stroke();cx.restore();}
 
-function drawFace(R){                               // optional: a dotted minute ring and 12, 3, 6, 9; bolder with Bold hands
- if(STYLE.hands!=='fine')return drawBoldFace(R);
- cx.save();cx.fillStyle=PAL.core;cx.globalAlpha=1;cx.filter=`blur(${R*.003}px)`;
- for(let i=0;i<60;i++){const a=i*Math.PI/30,r=i%15===0?R*.024:i%5===0?R*.018:R*.01;
+function drawFace(R,vis=()=>1,al=1){                               // optional: a dotted minute ring and 12, 3, 6, 9; bolder with Bold hands
+ if(STYLE.hands!=='fine')return drawBoldFace(R,vis,al);
+ cx.save();cx.fillStyle=PAL.core;cx.globalAlpha=al;cx.filter=`blur(${R*.003}px)`;
+ for(let i=0;i<60;i++){const k=vis(i);if(k<=0)continue;const a=i*Math.PI/30,r=k*(i%15===0?R*.024:i%5===0?R*.018:R*.01);
   cx.beginPath();cx.arc(Math.sin(a)*R,-Math.cos(a)*R,r,0,7);cx.fill();}
  cx.font=`500 ${R*.17}px "Space Grotesk",-apple-system,system-ui,sans-serif`;cx.textAlign='center';cx.textBaseline='middle';
- [[12,0],[3,1],[6,2],[9,3]].forEach(([n,q])=>{const a=q*Math.PI/2,rr=R*.8;cx.fillText(n,Math.sin(a)*rr,-Math.cos(a)*rr+R*.012);}); // inside the ring
+ [[12,0],[3,1],[6,2],[9,3]].forEach(([n,q])=>{if(vis(q*15)<=0)return;const a=q*Math.PI/2,rr=R*.8;cx.fillText(n,Math.sin(a)*rr,-Math.cos(a)*rr+R*.012);}); // inside the ring
  cx.restore();}
 
-function drawClock(S,t){
+function drawClock(S,t){paintClock(S,t);veil(nyVeil(S));}
+function veil(k){if(k>=1)return;cx.save();cx.setTransform(1,0,0,1,0,0);cx.filter='none';cx.globalAlpha=1;cx.globalCompositeOperation='destination-in';cx.fillStyle=`rgba(0,0,0,${k})`;cx.fillRect(0,0,ck.width,ck.height);cx.restore();}   // fades all that's drawn so far
+function paintClock(S,t){
  const w=W*D,h=H*D,R=Math.min(w,h)*.42,mo=.11+.1*S.pu,fine=STYLE.hands==='fine';
- const cut=STYLE.cut==='on',blend=cut?'normal':PAL.dark?'screen':'multiply';if(ck.style.mixBlendMode!==blend)ck.style.mixBlendMode=blend;
+ const cut=cutNow,blend=cut?'normal':PAL.dark?'screen':'multiply';if(ck.style.mixBlendMode!==blend)ck.style.mixBlendMode=blend;
  cx.clearRect(0,0,w,h);
  if(cut){cx.fillStyle=PAL.base;cx.fillRect(0,0,w,h);}       // Cut-out: the palette's background covers the liquid...
  cx.save();
  const pm=STYLE.para!=='on'?0:Math.min(w,h)*.034/1.6;cx.translate(w/2+tilt[0]*pm,h/2-tilt[1]*pm);
+ if(digital()&&S.ny&&!cut){const k=NYB.hands(S.ny.x),y=S.ny.x,q=nySm(NY_FROM,NY_FROM+2,y);NUM.dk=y<0?1-q:nySm(NY_TO-6,NY_TO-2,y);
+  if(k>0){drawDigits(R,mo,t,cut);cx.filter='none';cx.globalAlpha=1;veil(k);}NUM.dk=1;
+  cx.fillStyle=PAL.core;for(let i=0;i<60;i++){const v=NYB.mark(i,y);if(v<=0)continue;const p=ringAt(i,R);cx.globalAlpha=y<0?q:1;cx.beginPath();cx.arc(p[0],p[1],R*v*(i%15===0?.036:i%5===0?.028:.017),0,7);cx.fill();}
+  cx.globalAlpha=1;cx.restore();return;}
  if(digital()){drawDigits(R,mo,t,cut);cx.filter='none';cx.globalAlpha=1;cx.restore();return;}
  if(cut){cutHands(S,R,mo,t);cx.restore();return;}
- if(STYLE.face==='marks')drawFace(R);
+ if(S.ny){const k=NYB.hands(S.ny.x);cx.fillStyle=cx.strokeStyle=PAL.hands;if(k>0){drawHands(S,R,mo,t,fine);veil(k);}
+  const y=S.ny.x;drawFace(R,i=>NYB.mark(i,y),STYLE.face==='marks'?1:y<0?nySm(NY_FROM,NY_FROM+2,y):1-nySm(56,58.4,y));cx.restore();return;}
+ if(STYLE.face==='marks')drawFace(R);drawHands(S,R,mo,t,fine);cx.restore();}
+function drawHands(S,R,mo,t,fine){
  cx.fillStyle=cx.strokeStyle=PAL.hands;
  // soft outer pass: blurred edges pick up the liquid's colours (multiply blend)
  cx.filter=`blur(${R*(fine?.008:.02)}px)`;cx.globalAlpha=fine?.5:.7;
@@ -1110,15 +1153,15 @@ function drawClock(S,t){
  if(fine){hand(S.ha,R*.59,R*.016,R*.08,0,mo,t);hand(S.ma,R*.93,R*.011,R*.1,3,mo,t);cx.beginPath();cx.arc(0,0,R*.02,0,7);cx.fill();}
  else{hand(S.ha,R*.6,R*.06,R*.08,0,mo,t);hand(S.ma,R*.93,R*.04,R*.1,3,mo,t);cx.beginPath();cx.arc(0,0,R*.05,0,7);cx.fill();}
  if(STYLE.secs==='on')secondHand(S.sa,R,mo,t,fine);
- cx.filter='none';cx.restore();}
+ cx.filter='none';cx.globalAlpha=1;}
 
-function drawBoldFace(R){                           // (1.21.0) Bold hands: dots for the minutes, bars for every five, heavier numerals
- cx.save();cx.fillStyle=cx.strokeStyle=PAL.core;cx.globalAlpha=1;cx.filter=`blur(${R*.004}px)`;cx.lineCap='round';
- for(let i=0;i<60;i++){const a=i*Math.PI/30,s=Math.sin(a),c=-Math.cos(a);
+function drawBoldFace(R,vis=()=>1,al=1){                           // (1.21.0) Bold hands: dots for the minutes, bars for every five, heavier numerals
+ cx.save();cx.fillStyle=cx.strokeStyle=PAL.core;cx.globalAlpha=al;cx.filter=`blur(${R*.004}px)`;cx.lineCap='round';
+ for(let i=0;i<60;i++){const k=vis(i);if(k<=0)continue;const a=i*Math.PI/30,s=Math.sin(a),c=-Math.cos(a);
   if(i%5===0){cx.lineWidth=R*(i%15===0?.05:.035);cx.beginPath();cx.moveTo(s*R*.96,c*R*.96);cx.lineTo(s*R*1.04,c*R*1.04);cx.stroke();}
-  else{cx.beginPath();cx.arc(s*R,c*R,R*.016,0,7);cx.fill();}}
+  else{cx.beginPath();cx.arc(s*R,c*R,R*.016*k,0,7);cx.fill();}}
  cx.font=`700 ${R*.2}px "Space Grotesk",-apple-system,system-ui,sans-serif`;cx.textAlign='center';cx.textBaseline='middle';
- [[12,0],[3,1],[6,2],[9,3]].forEach(([n,q])=>{const a=q*Math.PI/2,rr=R*.78;cx.fillText(n,Math.sin(a)*rr,-Math.cos(a)*rr+R*.014);});
+ [[12,0],[3,1],[6,2],[9,3]].forEach(([n,q])=>{if(vis(q*15)<=0)return;const a=q*Math.PI/2,rr=R*.78;cx.fillText(n,Math.sin(a)*rr,-Math.cos(a)*rr+R*.014);});
  cx.restore();}
 
 // ...and the clock is cut out of it, so the liquid shows only through wide hands (and the dotted ring and second hand)
@@ -1183,6 +1226,10 @@ function roundPt(x0,y0,x1,y1,r,u){const a=u*2*Math.PI,dx=Math.sin(a),dy=-Math.co
  return[dx*lo,cy+dy*lo];}
 function dotPath(R){const b=NUM.box,p=R*.16,x0=b[0]-p,y0=b[1]-p,x1=b[2]+p,y1=b[3]+p;return[x0,y0,x1,y1,Math.min((y1-y0)/2,R*.3)];}
 function dotAt(d,R){return roundPt(...dotPath(R),(d.getSeconds()+d.getMilliseconds()/1000)/60);}
+// the 60 markings of New Year, evenly round the time on the seconds dot's own path, clockwise from the top
+const RING={key:'',p:[]};
+function ringAt(i,R){const k=NUM.box.join()+R;if(k!==RING.key){RING.key=k;const P=dotPath(R),q=[...Array(1201).keys()].map(j=>roundPt(...P,j/1200)),l=[0];for(let j=1;j<=1200;j++)l.push(l[j-1]+Math.hypot(q[j][0]-q[j-1][0],q[j][1]-q[j-1][1]));
+  let j=0;RING.p=[...Array(60).keys()].map(n=>{while(j<1200&&l[j]<l[1200]*n/60)j++;return q[j];});}return RING.p[i];}
 function drawDigits(R,mo,t,cut){const d=new Date(Date.now()+off);numMask(d,R);
  const m=NUM.mask,rp=NUM.rip,tn=NUM.tint,amp=R*.1*mo;
  // ripple: shift thin rows of the numerals sideways, in two waves, as the hands' edges ripple
@@ -1196,13 +1243,13 @@ function drawDigits(R,mo,t,cut){const d=new Date(Date.now()+off);numMask(d,R);
  if(cut){cx.globalCompositeOperation='destination-out';cx.filter=`blur(${R*.004}px)`;cx.drawImage(rp,x0,y0);cx.globalCompositeOperation='source-over';}  // Cut-out: windows onto the liquid
  else{pass(PAL.hands,R*(fine?.012:.02),fine?.55:.7);   // soft outer pass: picks up the liquid's colours
   pass(PAL.core,R*.003,.9);}                        // crisper core
- if(STYLE.dot==='on'){                              // the seconds: a dot gliding round the time, with a faint wake (back in 1.22.0)
+ const dk=NUM.dk??1;if(STYLE.dot==='on'&&dk>0){      // the seconds: a dot gliding round the time, with a faint wake (back in 1.22.0)
   const P=dotPath(R),u=(d.getSeconds()+d.getMilliseconds()/1000)/60;cx.fillStyle=cut?'#000':PAL.core;cx.filter='none';
   if(cut)cx.globalCompositeOperation='destination-out';   // Cut-out: the dot is a window onto the liquid too
-  cx.filter=`none`;for(let k=28;k>=1;k--){const q=roundPt(...P,u-k*.0025);cx.globalAlpha=.22*(1-k/29);cx.beginPath();cx.arc(q[0],q[1],R*.03*(1-k/45),0,7);cx.fill();}
+  cx.filter=`none`;for(let k=28;k>=1;k--){const q=roundPt(...P,u-k*.0025);cx.globalAlpha=dk*.22*(1-k/29);cx.beginPath();cx.arc(q[0],q[1],R*.03*(1-k/45),0,7);cx.fill();}
   const q=roundPt(...P,u);
-  cx.filter=`blur(${R*.01}px)`;cx.globalAlpha=.6;cx.beginPath();cx.arc(q[0],q[1],R*.065,0,7);cx.fill();
-  cx.filter=`blur(${R*.002}px)`;cx.globalAlpha=1;cx.beginPath();cx.arc(q[0],q[1],R*.042,0,7);cx.fill();cx.globalCompositeOperation='source-over';}}
+  cx.filter=`blur(${R*.01}px)`;cx.globalAlpha=dk*.6;cx.beginPath();cx.arc(q[0],q[1],R*.065,0,7);cx.fill();
+  cx.filter=`blur(${R*.002}px)`;cx.globalAlpha=dk;cx.beginPath();cx.arc(q[0],q[1],R*.042,0,7);cx.fill();cx.globalCompositeOperation='source-over';}}
 // the time's extent and the dot, in the liquid shader's units (it churns round the time and lights up at the dot)
 function digitUniforms(){const w=W*D,h=H*D,R=Math.min(w,h)*.42,k=1.6/Math.min(w,h),d=new Date(Date.now()+off);numMask(d,R);
  const b=NUM.box;gl.uniform2f(uBx,(b[2]-b[0])/2*k,(b[3]-b[1])/2*k);
@@ -1211,7 +1258,7 @@ function digitUniforms(){const w=W*D,h=H*D,R=Math.min(w,h)*.42,k=1.6/Math.min(w,
 // Battery: draw at 30 fps while calm; every frame through midnight, right after a touch and while the liquid is stirred.
 let lastDraw=-1e9;
 function frameGap(S,sinceTap){                      // milliseconds to wait between drawn frames
- if(S.gth&&S.gth[0]>0||sinceTap<1500)return 0;     // midnight, or just touched or stirred: every frame
+ if(S.ny||S.gth&&S.gth[0]>0||sinceTap<1500)return 0;     // midnight, or just touched or stirred: every frame
  return 1000/30-3;}                                  // calm: 30 fps
 // ---- sand (1.23.0; sand.js moves and draws the grains): what it shows now. A new pattern each minute, and each day starts
 // from a different one. The hour turns the pattern as it turns the liquid; midnight draws every grain into one heap,
@@ -1253,25 +1300,32 @@ if(EMBED){addEventListener('touchmove',e=>{if(e.cancelable)e.preventDefault();},
  parent.postMessage({lc:'loaded'},'*');}
 function frame(ms){
  requestAnimationFrame(frame);if(!guest(ms))return;
- const S=state(),now=performance.now(),sinceTap=now-tapAt;S.pu=Math.max(S.pu,Math.exp(-sinceTap/700));sweep(S,ms);
+ const S=state(),now=performance.now(),sinceTap=now-tapAt;cutNow=nyCut(S);nySound(S,ms);S.pu=Math.max(S.pu,Math.exp(-sinceTap/700));sweep(S,ms);
  if(sandOn())pace(ms,SAND);else if(starsOn())pace(ms,STARS);
  if(ms-lastDraw<frameGap(S,Math.min(sinceTap,sandOn()?now-SAND.at:starsOn()?now-STARS.at:tide?0:FL?now-FL.at:1e9)))return;
  lastDraw=ms;
  const t=ms/1000,dt=Math.min(.1,(ms-last)/1000);last=ms;
  if(sandOn()){sandFrame(S,dt,sinceTap);return;}
  if(starsOn()){starFrame(S,dt);return;}
+ let nz=0;if(S.ny){tide=null;const y=S.ny.x,u1=1.6/Math.min(W,H),far=Math.hypot(.5*W,.5*H)*u1*1.2,r0=.42*1.6*.96;   // nz: how far the new year's colours reach
+  const fg=digital(),RD=.42*Math.min(W*D,H*D);if(fg)numMask(new Date(Date.now()+off),RD);
+  NYB.step(y,dt,{ring:fg&&(i=>ringAt(i,RD).map(v=>v/D)),stacked:STYLE.clock==='stacked',num:{key:NUM.key,mask:NUM.mask,cy:NUM.cy,D},W,H,cx:W/2,cy:H/2,R:.42*Math.min(W,H),year:S.ny.year,calm:CALM.matches,push:FL&&((a,b,c,d)=>FL.stir(a,b,c,d,1))});
+  nz=y<0?NYB.bigR(y)*u1:y<1.5?r0+(far-r0)*(1-Math.pow(1-y/1.5,2.4)):0;}
  if(FL){FL.drive(fluidDrive(S));if(!S.frz)FL.step(dt);gl.disable(gl.BLEND);  // gpu-io shares the
   gl.useProgram(pr);gl.bindBuffer(gl.ARRAY_BUFFER,vbuf);gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,2,gl.FLOAT,false,0,0);  // context: put
   gl.activeTexture(gl.TEXTURE4);gl.bindTexture(gl.TEXTURE_2D,FL.on?FL.tex():null);gl.uniform1i(uFmap,4);gl.uniform1f(uFon,FL.on?1:0);gl.activeTexture(gl.TEXTURE0);}  // ours back
- const flow=FL?FL.clockOn():0;lay.begin();gl.uniform1f(uCt,STYLE.cut==='on'?1:Math.min(1,flow*3));   // no shadow under hands that are flowing
+ const flow=FL?FL.clockOn():0;lay.begin();gl.uniform1f(uCt,cutNow?1:Math.min(1,flow*3));   // no shadow under hands that are flowing
  if(S.frz)tFz+=dt;else Ph=(Ph+dt*(.9+3.3*S.pu))%(Math.PI*2);   // midnight's hold: the liquid stops dead
  gl.uniform2f(uR,lay.w,lay.h);gl.uniform1f(uT,t-tFz);gl.uniform1f(uP,Ph);
  gl.uniform1f(uPu,S.pu);gl.uniform1f(uHa,S.ha);gl.uniform1f(uMa,S.ma);gl.uniform1f(uSa,S.sa);
  gl.uniform4f(uGth,S.gth[0],S.gth[1],S.gth[2],0);gl.uniform1f(uHsp,S.hsp);gl.uniform1f(uSpw,S.spw);
- const w=tideStep(dt),m0=washed(S.dsd,mixN),m1=washed(S.dsd,mixN+1);
- gl.uniform3f(uDsd,...m0);gl.uniform3f(uDsn,...m1);gl.uniform4f(uTid,w?w.x:0,w?w.y:0,w&&w.back>=1?Math.max(w.R-.015,1e-4):0,0);
+ const w=S.ny?null:tideStep(dt),m0=[...washed(S.dsd,mixN)],m1=[...washed(S.dsd,mixN+1)];
+ if(nz>0){m0.splice(0,3,...washed(S.ny.mix,mixN));m1.splice(0,3,...washed(S.ny.old,mixN));}
+ gl.uniform2f(uNb,nz>0?(S.ny.x<0?1:Math.max(0,1-S.ny.x/.25)):0,NYB?NYB.time():0);
+ gl.uniform3f(uDsd,...m0);gl.uniform3f(uDsn,...m1);gl.uniform4f(uTid,w?w.x:0,w?w.y:0,nz||(w&&w.back>=1?Math.max(w.R-.015,1e-4):0),0);
  tiltStep(dt);gl.uniform2f(uTl,tilt[0],tilt[1]);if(digital())digitUniforms();
- gl.drawArrays(gl.TRIANGLES,0,3);drawClock(S,t);lay.end(flow>0,w);}
+ gl.drawArrays(gl.TRIANGLES,0,3);drawClock(S,t);lay.end(flow>0||!!S.ny,w);
+ if(S.ny){NYB.draw(S.ny.x,D,W,H,hex(PAL.core),hex(PAL.base),PAL.dark,cutNow?2:PAL.dark?1:0);gl.useProgram(pr);gl.bindBuffer(gl.ARRAY_BUFFER,vbuf);gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,2,gl.FLOAT,false,0,0);}}
 requestAnimationFrame(frame);
 
 // Keep the screen awake. iPhone grants this only as part of a real tap, and a finger landing (pointerdown) may not count
