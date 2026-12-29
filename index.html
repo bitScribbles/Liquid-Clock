@@ -1304,7 +1304,7 @@ function frame(ms){
  if(sandOn()){sandFrame(S,dt,sinceTap);return;}
  if(starsOn()){starFrame(S,dt);return;}
  if(lightsOn()){lightFrame(S,dt);return;}
- let nz=0;if(S.ny){const y=S.ny.x,u1=1.6/Math.min(W,H),far=Math.hypot(.5*W,.5*H)*u1*1.2,r0=.42*1.6*.96;   // nz: how far the new year's colours reach
+ let nz=0;if(S.ny){tide=null;const y=S.ny.x,u1=1.6/Math.min(W,H),far=Math.hypot(.5*W,.5*H)*u1*1.2,r0=.42*1.6*.96;   // nz: how far the new year's colours reach
   const fg=digital(),RD=.42*Math.min(W*D,H*D);if(fg)numMask(new Date(Date.now()+off),RD);
   NYB.step(y,dt,{ring:fg&&(i=>ringAt(i,RD).map(v=>v/D)),stacked:STYLE.clock==='stacked',num:{key:NUM.key,mask:NUM.mask,cy:NUM.cy,D},W,H,cx:W/2,cy:H/2,R:.42*Math.min(W,H),year:S.ny.year,calm:CALM.matches,push:FL&&((a,b,c,d)=>FL.stir(a,b,c,d,1))});
   nz=y<0?NYB.bigR(y)*u1:y<1.5?r0+(far-r0)*(1-Math.pow(1-y/1.5,2.4)):0;}
