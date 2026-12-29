@@ -2,6 +2,12 @@
 
 One entry per version. The version is `VERSION` in `index.html`; it shows in About and in the feedback email's subject.
 
+## 1.34.0 — 29 December 2026
+Material centred, and the Home Screen how-to where people can find it (Hugh: "Materials section should be centered on devices. And it needs 'add to Home Screen' how-to videos like the others.").
+- **Material:** the four choices fill the row under "Made of", so they sit centred on a phone, a tablet and a computer.
+- **Add to your Home Screen** is a row in the card at the top of Settings (in a browser tab) and of About (always, so an installed clock can show someone else how). It opens the steps with the video already playing. The videos were in the welcome and behind About's How to install, both easy to miss, and never in the installed clock.
+- The videos are still for an iPhone in Safari 27 or later, or in Chrome. Other devices get their own written steps.
+
 ## 1.33.0 — 29 December 2026
 Share Liquid Clock (Hugh: sharing the apps wasn't simple to find).
 - **First in Settings and in About:** one tap opens the device's share sheet with a short line and the clock's address; where there's no share sheet, the link is copied.

@@ -364,9 +364,23 @@ with sync_playwright() as p:
     ok(not shown(w) and w.evaluate("localStorage.getItem('lc.welcomed')") == '1' and w.evaluate("document.activeElement.id") == 'hub',
        'welcome: Start the clock closes it, remembers, and leaves focus on the centre')
     w.reload(); w.wait_for_timeout(1400); ok(not shown(w), 'welcome: not shown again')
-    w.click('#hub', force=True); w.wait_for_timeout(500); w.click('#tAbout'); w.wait_for_timeout(200); w.click('#howTo'); w.wait_for_timeout(400)
+    w.click('#hub', force=True); w.wait_for_timeout(500); w.click('#tAbout'); w.wait_for_timeout(200); w.click('#howTo'); w.wait_for_timeout(1200)
     ok(shown(w) and w.is_visible('#ob2') and not w.evaluate("document.getElementById('pn').classList.contains('open')"), 'welcome: About → How to install opens the install screen')
+    ok(w.is_visible('#obVid') and w.evaluate("obVid.src.startsWith('blob:')") and w.inner_text('#obDone') == 'Done' and not w.is_visible('#obBack') and not w.inner_text('#obStep2'),
+       'how to: from About, the video is already open, with Done and no welcome steps')
+    if not w.is_visible('#obBr'): w.click('#obChange')
+    w.select_option('#obBr', 'chrome')
+    try: w.wait_for_function("Math.round(obVid.duration)===24", timeout=8000)   # Chrome's is 24 s, Safari's 26
+    except Exception: pass
+    ok(w.is_visible('#obVid') and 'Chrome' in w.inner_text('#obCap') and w.evaluate("Math.round(obVid.duration)") == 24, "how to: changing the browser plays that browser's video")
+    w.select_option('#obBr', 'safari')
     w.keyboard.press('Escape'); w.wait_for_timeout(200); ok(not shown(w), 'welcome: Escape closes it')
+    w.click('#hub', force=True); w.wait_for_timeout(500)
+    ok('Add to your Home Screen' in w.inner_text('#vCol .how') and 'video' in w.inner_text('#vCol .how'), 'how to: a row in the card at the top of Settings')
+    c_ = w.evaluate("(()=>{const s=document.querySelector('.seg[data-k=mat]').getBoundingClientRect(),d=document.querySelector('.seg[data-k=mat] div').getBoundingClientRect();return [d.left-s.left,s.right-d.right,d.height]})()")
+    ok(abs(c_[0] - c_[1]) < 1 and c_[2] < 60, f'Material: its choices are centred, on one line {c_}')
+    w.click('#vCol .how'); w.wait_for_timeout(1200); ok(shown(w) and w.is_visible('#obVid'), 'how to: from Settings, the video is already open'); audit(w, 'How to', 'ob')
+    w.click('#obDone'); w.wait_for_timeout(200); ok(not shown(w), 'how to: Done closes it')
     w.context.close()
     w = iphone(SAFARI26); w.click('#obNext'); w.wait_for_timeout(200)
     ok('⋯' in w.inner_text('#obSteps') and not w.is_visible('#obClip'), 'welcome: Safari 26 gets ⋯ and no clip')
@@ -377,6 +391,9 @@ with sync_playwright() as p:
     w = iphone(init="Object.defineProperty(navigator,'standalone',{value:true})")
     ok(shown(w) and w.inner_text('#obNext') == 'Start the clock' and not w.is_visible('#howWrap'), 'welcome: installed, just screen 1, and no How to install')
     w.click('#obNext'); w.wait_for_timeout(200); ok(not shown(w), 'welcome: installed, Start the clock closes it')
+    w.click('#hub', force=True); w.wait_for_timeout(500); ok(not w.is_visible('#vCol .how'), 'how to: installed, not in Settings')
+    w.click('#tAbout'); w.click('#vAbout .how'); w.wait_for_timeout(1200)
+    ok(shown(w) and w.is_visible('#obVid') and 'Already installed' in w.inner_text('#obDev'), 'how to: installed, About still shows it, for someone else')
     w.context.close()
 
     ok(not errs, f'no page errors {errs or ""}')
