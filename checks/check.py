@@ -2,7 +2,7 @@
 
 Run from the repo root after `cd checks && npm install`:
     python3 checks/check.py
-(checks/sand.py covers the sand, checks/wave.py the liquid's tidal wave, checks/stars.py Starlight; they can run at the same time.)
+(checks/sand.py covers the sand, checks/wave.py the liquid's tidal wave, checks/stars.py Starlight, checks/seconds.py the seconds with figures; they can run at the same time.)
 Needs Python Playwright with Chromium. Screenshots go to checks/out/.
 """
 import http.server, os, socketserver, threading, functools

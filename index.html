@@ -117,7 +117,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:
 .row,.seg{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 12px;min-height:52px;padding:4px 0;box-sizing:border-box;
  border-bottom:1px solid var(--rule);font:400 calc(15*var(--t))/1.3 var(--body);color:var(--text)}
 .opts>:last-child,section>.row:last-of-type{border-bottom:0}
-.row small{display:block;margin-top:2px;font-size:calc(12*var(--t));line-height:1.4;color:var(--mid)}
+.row small,.seg small{display:block;margin-top:2px;font-size:calc(12*var(--t));line-height:1.4;color:var(--mid)}
 button.row{width:100%;background:none;border-width:0 0 1px;text-align:left;cursor:pointer}
 .row .l{flex:1 1 12em;min-width:0}.row .go{padding:0 6px;font:600 calc(15*var(--t))/1.4 var(--body);color:var(--teal)}
 .sw{flex:none;position:relative;width:51px;height:31px;border-radius:999px;background:rgba(250,250,249,.22);transition:background .2s}
@@ -129,6 +129,7 @@ button.row{width:100%;background:none;border-width:0 0 1px;text-align:left;curso
 /* Made of: its four choices fill the row under the label, so they sit centred at every width */
 .seg[data-k=mat]>span,.seg[data-k=mat]>div{flex:1 0 100%;box-sizing:border-box}.seg[data-k=mat]{padding:10px 0 12px}
 .seg[data-k=mat] button{flex:1 1 auto;padding:7px 8px}
+.seg[data-k=dot]>span{flex:1 1 7.5em;min-width:0}
 .seg button[aria-pressed=true]{background:var(--teal);color:var(--ink)}
 #st .note{margin:6px 0 0;font:400 calc(12*var(--t))/1.45 var(--body);color:var(--mid)}
 #st .note:empty{display:none}
@@ -295,7 +296,7 @@ button.row{width:100%;background:none;border-width:0 0 1px;text-align:left;curso
 <section aria-labelledby="hClock"><h3 id="hClock">Clock</h3>
 <div class="tiles" role="group" aria-labelledby="hClock"><button class="tile" data-v="hands"><i aria-hidden="true"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-linecap="round"><circle cx="20" cy="20" r="17" stroke-width="1.6" stroke-dasharray=".1 3.45"/><path d="M20 20 13 13M20 20 27 9" stroke-width="2.6"/></svg></i>Hands</button><button class="tile" data-v="digits"><i aria-hidden="true"><span class="tn">10:24</span><span class="td" style="right:12%;top:22%"></span></i>Digits</button><button class="tile" data-v="stacked"><i aria-hidden="true"><span class="tn st">10<br>24</span><span class="td" style="right:20%;top:14%"></span></i>Stacked</button></div>
 <div class="opts" id="oHands"><div class="seg" data-k="hands"><span>Hands</span><div><button data-v="bold">Bold</button><button data-v="fine">Fine</button></div></div><button class="row" role="switch" data-k="secs" data-on="on" data-off="off"><span class="l">Second hand<small id="secHint"></small></span><span class="sw" aria-hidden="true"></span></button><button class="row" role="switch" data-k="face" data-on="marks" data-off="plain"><span class="l">Face markings</span><span class="sw" aria-hidden="true"></span></button></div>
-<div class="opts" id="oDigits" hidden><div class="seg" data-k="nums"><span>Numbers</span><div><button data-v="bold">Bold</button><button data-v="fine">Fine</button></div></div><button class="row" role="switch" data-k="dot" data-on="on" data-off="off"><span class="l">Seconds<small>A dot that travels round the time</small></span><span class="sw" aria-hidden="true"></span></button><button class="row" role="switch" data-k="h24" data-on="on" data-off="off"><span class="l">24-hour time</span><span class="sw" aria-hidden="true"></span></button></div>
+<div class="opts" id="oDigits" hidden><div class="seg" data-k="nums"><span>Numbers</span><div><button data-v="bold">Bold</button><button data-v="fine">Fine</button></div></div><div class="seg" data-k="dot"><span>Seconds<small id="dotHint"></small></span><div><button data-v="off">Off</button><button data-v="on">Glide</button><button data-v="dots">Dots</button></div></div><button class="row" role="switch" data-k="h24" data-on="on" data-off="off"><span class="l">24-hour time</span><span class="sw" aria-hidden="true"></span></button></div>
 </section>
 <section aria-labelledby="hMat"><h3 id="hMat">Material</h3>
 <div class="seg" data-k="mat"><span>Made of</span><div><button data-v="liquid">Liquid</button><button data-v="sand">Sand</button><button data-v="stars">Starlight</button></div></div>
@@ -328,7 +329,7 @@ button.row{width:100%;background:none;border-width:0 0 1px;text-align:left;curso
 <h3>How it moves</h3>
 <ul>
 <li>The liquid churns hardest around the hands, most of all at their tips.</li>
-<li>Prefer numbers? Under Clock in Settings, choose Digits or Stacked (the hour over the minutes). When a figure changes it flips over, like a split-flap clock. The seconds become a dot that travels round the time once a minute, and the liquid follows it. It starts with 12 or 24 hours as your region does; the 24-hour time switch changes it.</li>
+<li>Prefer numbers? Under Clock in Settings, choose Digits or Stacked (the hour over the minutes). When a figure changes it flips over, like a split-flap clock. The seconds become a dot that travels round the time once a minute, and the liquid follows it. Or choose Dots under Seconds: sixty of them stand round the time, and one brightens each second. It starts with 12 or 24 hours as your region does; the 24-hour time switch changes it.</li>
 <li>In the last ten seconds of every minute it builds, peaks as the minute turns, then settles.</li>
 <li>Through the minute before each hour, the liquid starts turning counterclockwise around the hands, small at the centre at first, then growing out to the minute ring. Through the minute after, it unwinds clockwise from the edge back to the centre. You can turn it off with On the hour, under Moments in Settings.</li>
 <li>Midnight is different. Through the last minute, all the colour is drawn, spiralling counterclockwise, into a small knot at the centre, leaving the clock bare. At 12:00 everything stops dead for a few seconds. Then the knot lets go and the colours spin slowly back out across the screen, in a new mix for the new day.</li>
@@ -583,7 +584,7 @@ cu.addEventListener('click',e=>{const b=e.target.closest('#cuDel');if(!b)return;
  if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Tap again to remove '+mineName(i);setTimeout(()=>{delete b.dataset.sure;b.textContent='Remove this palette'},4000);return;}  // two taps, so one slip can't lose it
  delete b.dataset.sure;mine[i]=null;palId='marquis';applyPalette();});
 
-const VERSION='1.38.0';
+const VERSION='1.39.0';
 document.getElementById('ver').textContent=VERSION;
 document.getElementById('mail').href='mailto:support@bitscribbles.com?subject='+encodeURIComponent('Liquid Clock '+VERSION);
 const hub=document.getElementById('hub'),tCol=document.getElementById('tCol'),tAbout=document.getElementById('tAbout');
@@ -614,6 +615,7 @@ codeEl.addEventListener('keydown',e=>{if(e.key==='Escape')e.stopPropagation();})
 // go without one (and then show no cue). After an update with a new entry, a teal dot breathes at the centre and on the
 // About tab until About has been opened. New people (the welcome) never see it.
 const WHATS_NEW=[
+ {v:'1.39.0',d:'2026-12-29',items:['Seconds as dots, for Digits and Stacked. Sixty dots stand round the time, and one brightens each second. Under Clock in Settings, Seconds is now Off, Glide (the dot that travels round) or Dots, and each material remembers its own.']},
  {v:'1.38.0',d:'2026-12-29',items:['New Year, in Starlight. The markings drift off as stars, and more stars rush in to count down from ten inside a black hole. At midnight one explodes, and the stars draw the new year as a constellation.','Then an orchestra plays Auld Lang Syne, from one quiet horn to everyone at once, with a starburst for every note. The sound and See New Year now are under Moments in Settings.','Fixed: after an update, New Year in the sand could play without moving the sand.']},
  {v:'1.37.0',d:'2026-12-29',items:['New Year, in the sand. The markings crumble through the last minute of the year, and heaps of sand count down from ten, each thrown flat by a thump. At midnight a hammer blow of lava leaves the new year behind.','Then Auld Lang Syne plays on gongs, and every note shakes the sand into a new pattern. The sound and See New Year now are under Moments in Settings, as they are for the liquid.']},
  {v:'1.36.0',d:'2026-12-29',items:['New Year, in the liquid. Through the last minute of the year the clock floats away in bubbles. They count down from ten, and at midnight the colours burst out.','Then a bubble puts each marking back, one for every note of Auld Lang Syne. For the sound, turn on New Year sound under Moments in Settings, then touch the clock once after opening it.','You don\'t have to wait: See New Year now is in the same place.']},
@@ -663,14 +665,14 @@ if(STYLE.depth){STYLE.para=STYLE.depth==='off'?'off':'on';STYLE.deep=STYLE.depth
 delete STYLE.depth;delete STYLE.ink;            // and Edges (Ink) is gone
 if(!['hands','digits','stacked'].includes(STYLE.clock))STYLE.clock='hands';
 const digital=()=>STYLE.clock!=='hands';
-// Liquid, Sand (1.23.0) or Starlight (1.30.0). Each keeps its own palette, second hand, face markings, Parallax and Deep (STYLE.kept), so trying one doesn't
+// Liquid, Sand (1.23.0) or Starlight (1.30.0). Each keeps its own palette, second hand, face markings, seconds, Parallax and Deep (STYLE.kept), so trying one doesn't
 // change the others; the others start with a palette of their own, the markings and the seconds.
 {const q=STYLE.mat==='sand'&&STYLE.kept&&STYLE.kept.liquid;   // before 1.25 the sand had neither: a saved choice is the liquid's
  if(q&&!('para' in q)){q.para=STYLE.para;q.deep=STYLE.deep;STYLE.para=STYLE.deep='off';}}
 let SAND=null,sandNo=false,STARS=null,starsNo=false;
 const FIRST={liquid:'marquis',sand:'golden',stars:'deepblue'};
-function setMat(m){if(m===STYLE.mat)return;const k=STYLE.kept||{};k[STYLE.mat]={pal:palId,secs:STYLE.secs,face:STYLE.face,para:STYLE.para,deep:STYLE.deep};
- const w=k[m]||{pal:FIRST[m],secs:'on',face:'marks'};STYLE.kept=k;STYLE.mat=m;STYLE.secs=w.secs;STYLE.face=w.face;STYLE.para=w.para||'off';STYLE.deep=w.deep||'off';palId=palOf(w.pal)?w.pal:FIRST[m];}
+function setMat(m){if(m===STYLE.mat)return;const k=STYLE.kept||{};k[STYLE.mat]={pal:palId,secs:STYLE.secs,face:STYLE.face,para:STYLE.para,deep:STYLE.deep,dot:STYLE.dot};
+ const w=k[m]||{pal:FIRST[m],secs:'on',face:'marks'};STYLE.kept=k;STYLE.mat=m;STYLE.secs=w.secs;STYLE.face=w.face;STYLE.para=w.para||'off';STYLE.deep=w.deep||'off';STYLE.dot=w.dot||(STYLE.dot==='off'?'off':'on');palId=palOf(w.pal)?w.pal:FIRST[m];}
 if(!FIRST[STYLE.mat]){const was=STYLE.mat;setMat('liquid');delete STYLE.kept[was];}   // Lights was a material from 1.32 to 1.34: back to the liquid, as it was left
 else if(palGone)palId=FIRST[STYLE.mat];
 if(STYLE.kept)delete STYLE.kept.lights;
@@ -700,6 +702,7 @@ function applyStyle(){
  say('deepHint','The liquid becomes glossy paint that catches the light','Taller heaps, longer shadows and more glints','');
  say('secHint','','A trail of sand that runs round the clock','A comet that runs round the clock');
  gl.useProgram(pr);gl.uniform1f(uPara,STYLE.para==='on'?1:0);gl.uniform1f(uLit,STYLE.deep==='on'?1:0);gl.uniform1f(uHw,STYLE.hands==='fine'?0:1);gl.uniform1f(uSec,!digital()&&STYLE.secs==='on'?1:0);gl.uniform1f(uDg,digital()?1:0);gl.uniform1f(uCt,STYLE.cut==='on'?1:0);
+ document.getElementById('dotHint').textContent={on:'A dot travels round the time',dots:'One dot brightens each second'}[STYLE.dot]||'';
  if(tilted())listenTilt();depthNote();
  stEl.querySelectorAll('.seg[data-k]').forEach(g=>g.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',STYLE[g.dataset.k]===b.dataset.v)));
  stEl.querySelectorAll('[role=switch][data-k]').forEach(b=>b.setAttribute('aria-checked',STYLE[b.dataset.k]===b.dataset.on));
@@ -1231,6 +1234,23 @@ function roundPt(x0,y0,x1,y1,r,u){const a=u*2*Math.PI,dx=Math.sin(a),dy=-Math.co
  let lo=0,hi=(x1-x0)+(y1-y0);for(let i=0;i<24;i++){const m=(lo+hi)/2;if(sd(dx*m,dy*m)<0)lo=m;else hi=m;}
  return[dx*lo,cy+dy*lo];}
 function dotPath(R){const b=NUM.box,p=R*.16,x0=b[0]-p,y0=b[1]-p,x1=b[2]+p,y1=b[3]+p;return[x0,y0,x1,y1,Math.min((y1-y0)/2,R*.3)];}
+// the seconds with figures (STYLE.dot): 'on' is Glide, the dot travelling round; 'dots' (1.39.0) is sixty faint dots, as on the face of the hands,
+// and one brightens each second, starting with the top one. As the minute turns they dim again in a quick sweep.
+// secDot(i, s): how lit dot i (0 to 59) is s seconds into the minute, and its flash as its second comes
+const dotty=()=>STYLE.dot==='dots',s01=x=>{x=Math.min(1,Math.max(0,x));return x*x*(3-2*x);};
+const nowSec=()=>{const d=new Date(Date.now()+off);return d.getSeconds()+d.getMilliseconds()/1000;};
+function secDot(i,s){const x=s-i;return x>=0?[s01(x/.18),CALM.matches?0:Math.exp(-x*3.5)*s01(x/.1)]:[1-s01((s-i*.018)/.7),0];}
+// the path the dots stand on. Figures differ in width, so it eases to its new size when they change, in place of a jump
+const PTH={box:null,key:'',p:[]};
+function dotPts(R){const P=dotPath(R),now=performance.now();if(!PTH.box||PTH.R!==R||PTH.st!==STYLE.clock||CALM.matches)PTH.box=[...P];else{const k=1-Math.exp(-Math.min(100,now-PTH.at)/260);PTH.box=PTH.box.map((v,i)=>Math.abs(P[i]-v)<.3?P[i]:v+(P[i]-v)*k);}
+ PTH.R=R;PTH.st=STYLE.clock;PTH.at=now;const key=PTH.box.join();if(key===PTH.key)return PTH.p;PTH.key=key;
+ const q=[...Array(361).keys()].map(j=>roundPt(...PTH.box,j/360)),l=[0];for(let j=1;j<=360;j++)l.push(l[j-1]+Math.hypot(q[j][0]-q[j-1][0],q[j][1]-q[j-1][1]));
+ let j=0;return PTH.p=[...Array(60).keys()].map(n=>{const t=l[360]*n/60;while(j<359&&l[j+1]<=t)j++;const k=(t-l[j])/(l[j+1]-l[j]||1);return[0,1].map(i=>q[j][i]+(q[j+1][i]-q[j][i])*k);});}
+function drawDots(R,cut,dk){const s=nowSec(),P=dotPts(R);cx.fillStyle=cut?'#000':PAL.core;cx.filter='none';if(cut)cx.globalCompositeOperation='destination-out';
+ for(let i=0;i<60;i++){const[l,g]=secDot(i,s),v=.26+.74*l,b=i%15===0?.034:i%5===0?.027:.018,p=P[i],r=R*b*(.72+.28*v);
+  if(g>.02){cx.globalAlpha=dk*.32*g;cx.beginPath();cx.arc(p[0],p[1],r+R*.030*g,0,7);cx.fill();}
+  cx.globalAlpha=dk*.95*v;cx.beginPath();cx.arc(p[0],p[1],r+R*.011*g,0,7);cx.fill();}
+ cx.globalCompositeOperation='source-over';}
 function dotAt(d,R){return roundPt(...dotPath(R),(d.getSeconds()+d.getMilliseconds()/1000)/60);}
 // the 60 markings of New Year, evenly round the time on the seconds dot's own path, clockwise from the top
 const RING={key:'',p:[]};
@@ -1249,7 +1269,7 @@ function drawDigits(R,mo,t,cut){const d=new Date(Date.now()+off);numMask(d,R);
  if(cut){cx.globalCompositeOperation='destination-out';cx.filter=`blur(${R*.004}px)`;cx.drawImage(rp,x0,y0);cx.globalCompositeOperation='source-over';}  // Cut-out: windows onto the liquid
  else{pass(PAL.hands,R*(fine?.012:.02),fine?.55:.7);   // soft outer pass: picks up the liquid's colours
   pass(PAL.core,R*.003,.9);}                        // crisper core
- const dk=NUM.dk??1;if(STYLE.dot==='on'&&dk>0){      // the seconds: a dot gliding round the time, with a faint wake (back in 1.22.0)
+ const dk=NUM.dk??1;if(dotty()&&dk>0)drawDots(R,cut,dk);else if(STYLE.dot==='on'&&dk>0){      // the seconds: a dot gliding round the time, with a faint wake (back in 1.22.0)
   const P=dotPath(R),u=(d.getSeconds()+d.getMilliseconds()/1000)/60;cx.fillStyle=cut?'#000':PAL.core;cx.filter='none';
   if(cut)cx.globalCompositeOperation='destination-out';   // Cut-out: the dot is a window onto the liquid too
   cx.filter=`none`;for(let k=28;k>=1;k--){const q=roundPt(...P,u-k*.0025);cx.globalAlpha=dk*.22*(1-k/29);cx.beginPath();cx.arc(q[0],q[1],R*.03*(1-k/45),0,7);cx.fill();}
@@ -1292,9 +1312,10 @@ const SNY=(()=>{const P=[[4,8.5,.5],[6,9.5,.35],[5,10.5,.42],[8,11.5,.3],[7,12.5
   return{m,kick,out:x<N[0].x-.05?1:0,snap,jit,ord,note,lines};};})();
 function sandState(S,sinceTap){const s=sandState0(S,sinceTap);if(!S.ny)return s;const y=SNY(S.ny.x,S.ny.year);
  return Object.assign(s,{ny:y,lines:y.lines||s.lines,weight:y.lines?700:s.weight,ring:true,run:false,spw:0,g:[0,0,0,0]});}
+function dotBits(){const s=nowSec(),m=[0,0];for(let i=0;i<60;i++)if(secDot(i,s)[0]>.45)m[i<30?0:1]|=1<<(i%30);return m;}   // which of the sand's sixty heaps are pale
 function sandState0(S,sinceTap){const d=new Date(Date.now()+off),fig=digital();
  return{ha:S.ha,ma:S.ma,sa:S.sa,s:d.getSeconds()+d.getMilliseconds()/1000,min:d.getHours()*60+d.getMinutes()+d.getDate()*3,
-  lines:fig?numLines(d):null,weight:STYLE.nums==='fine'?500:700,fine:!fig&&STYLE.hands==='fine',ring:fig?STYLE.dot==='on':STYLE.face==='marks',run:fig?STYLE.dot==='on':STYLE.secs==='on',
+  lines:fig?numLines(d):null,weight:STYLE.nums==='fine'?500:700,fine:!fig&&STYLE.hands==='fine',ring:fig?STYLE.dot!=='off':STYLE.face==='marks',run:(fig?STYLE.dot:STYLE.secs)==='on',dots:fig&&dotty()?dotBits():null,
   tap:Math.exp(-sinceTap/700),hsp:S.hsp,spw:S.spw,g:sandGather(S.mx),
   tilt:tilted()?tilt:[0,0],para:STYLE.para==='on',deep:STYLE.deep==='on'};}
 let slow=0,rafAt=0;                                  // a device that can't keep up (under about 22 pictures a second) gets fewer, larger grains, or a softer sky
@@ -1306,7 +1327,7 @@ function sandFrame(S,dt,sinceTap){if(SAND.lost&&!sandReady()){applyStyle();retur
 function starState(S){const d=new Date(Date.now()+off),fig=digital(),q=new Date(+d-(S.ny?0:4050)),N=S.ny;
  return{ny:N?{x:N.x,year:N.year,stacked:STYLE.clock==='stacked'}:null,ha:S.ha,ma:S.ma,sa:S.sa,pu:S.pu,hsp:S.hsp,spw:S.spw,mx:S.mx,day:Math.floor((+q-q.getTimezoneOffset()*6e4)/864e5)%1000,
   s:d.getSeconds()+d.getMilliseconds()/1000,min:d.getHours()*60+d.getMinutes(),other:fig?numLines(new Date(+d+(d.getSeconds()<30?-6e4:6e4))):null,   // other: the time across the nearest turn of the minute
-  lines:fig?numLines(d):null,weight:STYLE.nums==='fine'?500:700,fine:STYLE.hands==='fine',marks:STYLE.face!=='marks'?0:!N?1:N.x<0?1-nySm(-63,-61,N.x):nySm(57,60,N.x),run:(fig?STYLE.dot:STYLE.secs)==='on',tilt:STYLE.para==='on'?tilt:[0,0]};}
+  lines:fig?numLines(d):null,weight:STYLE.nums==='fine'?500:700,fine:STYLE.hands==='fine',marks:STYLE.face!=='marks'?0:!N?1:N.x<0?1-nySm(-63,-61,N.x):nySm(57,60,N.x),run:(fig?STYLE.dot:STYLE.secs)==='on',dots:fig&&dotty(),tilt:STYLE.para==='on'?tilt:[0,0]};}
 function starFrame(S,dt){if(STARS.lost&&!starsReady()){applyStyle();return;}
  tiltStep(dt);const s=starState(S);STARS.step(dt,s);STARS.draw(PAL.stars,s);}
 // ---- guest (?embed): stops while the page says so (scrolled away), and its hands sweep round from the still picture's 10:09

@@ -2,6 +2,12 @@
 
 One entry per version. The version is `VERSION` in `index.html`; it shows in About and in the feedback email's subject.
 
+## 1.39.0 — 29 December 2026
+Seconds as dots, for Digits and Stacked (Hugh, on the study: "Glide! Build it.").
+- **Dots:** sixty faint dots stand round the time, a little larger every five, as on the face of the hands. One brightens each second, and they dim again in a quick sweep as the minute turns. In the sand they're small heaps that turn pale; in Starlight, small stars.
+- **Glide** is the name for the dot that travels round, as before, and it's still what everyone starts with.
+- **Settings:** Seconds is now Off, Glide or Dots in place of a switch. Each material remembers its own.
+
 ## 1.38.0 — 29 December 2026
 New Year in Starlight, with an orchestra (Hugh, on the study: "Open the PR").
 - **The last minute of the year:** the markings drift off as stars, one a second, while a black hole slowly opens at the centre. For the last ten seconds stars rush in and make each number inside it.
