@@ -2,6 +2,16 @@
 
 One entry per version. The version is `VERSION` in `index.html`; it shows in About and in the feedback email's subject.
 
+## 1.38.0 — 29 December 2026
+New Year in Starlight, with an orchestra (Hugh, on the study: "Open the PR").
+- **The last minute of the year:** the markings drift off as stars, one a second, while a black hole slowly opens at the centre. For the last ten seconds stars rush in and make each number inside it.
+- **Midnight:** a star explodes out of the black hole and a new sky opens. The stars gather into the new year and are joined up, as a constellation.
+- **Auld Lang Syne:** each note sets off a far-off starburst and brings back a marking. The bursts are small for the horn, larger with the strings, and largest with everyone. After a minute the ordinary clock is back.
+- **Its own sound,** `new-year-stars.mp3`: a low hum that builds, bells for the countdown, everything drawn in, then a blast in two blows ("Big blast"), and an orchestra that grows from one horn ("Lone horn"). The players are the MuseScore General instruments (MIT; credited in About). It's fetched only with New Year sound on and the material Starlight.
+- **Fixed: New Year in the sand could play without moving the sand.** On a slow connection an update could arrive in halves, a new page with the old `sand.js`, which knows nothing of New Year. The clock now starts again by itself when a new version takes over: at once if it hasn't been touched, or else the next time it's out of sight.
+- **New Year sound** and **See New Year now** show for every material. Tapping doesn't jump to hyperspace during New Year. With reduce motion the stars fly much less, and midnight's flash is softer.
+- The clock on the website keeps its ordinary midnight.
+
 ## 1.37.0 — 29 December 2026
 New Year in the sand, with gongs (Hugh, on the study: "Gong! Build it.").
 - **The last minute of the year:** the markings crumble one a second, and the plate trembles more and more. From ten, each number is a heap of sand. A blow from under the plate throws it flat, and it gathers into the next.

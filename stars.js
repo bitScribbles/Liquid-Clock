@@ -182,7 +182,7 @@ function begin(kind,sd){hap={kind,t:0,sd,who:kind==='boom'?last=choose(sd):-1};a
 function band(u,v){const tall=asp[1]>=asp[0],L=tall?asp[1]:asp[0],lo=Math.min(1.02,L*.8);return tall?[u,lo+(L-lo)*v]:[lo+(L-lo)*v,u];}   // a place clear of the clock: above it, or beside it
 let ev=null,jumps=0,trav=0,T=0,lk=[0,0],aim=[0,0],o={},n=0,tick=0;
 const api={canvas:c,at:-1e9,lost:false,
- get jumping(){return ev?ev.t:-1;},get sky(){return n;},get now(){return o;},get happening(){return hap?hap.kind:'';},get boomAt(){return last>=0?where(last).slice(0,2):null;},event(kind){if(!ev&&!o.midnight)begin(kind,Math.random());},
+ get jumping(){return ev?ev.t:-1;},get sky(){return n;},get now(){return o;},get ny(){return{n:nf,on:nb,off:nf?NS.reduce((m,v,i)=>i%4<2?m+Math.abs(v-lay(nf).spots[(i>>2)*2+i%4]*lay(nf).h)/M:m,0):-1};},get happening(){return hap?hap.kind:'';},get boomAt(){return last>=0?where(last).slice(0,2):null;},event(kind){if(!ev&&!o.midnight)begin(kind,Math.random());},
  resize(w,h,d){W=w;H=h;D=d;c.width=W*D;c.height=H*D;const m=Math.min(W,H);asp=[W/m,H/m];skySize();},
  ease(){if(q>.3)q*=.75;else if(N>1300)N=1300;else return false;skySize();return true;},   // a device that can't keep up: a softer sky, then fewer stars
  look(dx,dy){const m=Math.min(W,H)/2,k=v=>Math.max(-1.2,Math.min(1.2,v));aim=[k(aim[0]+dx/m),k(aim[1]-dy/m)];api.at=performance.now();},

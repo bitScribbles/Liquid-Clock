@@ -52,7 +52,7 @@ implode()
 for f,v in((87.31,.12),(174.61,.14),(349.23,.13),(523.25,.10),(698.46,.12),(1046.5,.05)):ding(f,.01,v*.6,4)
 # the orchestra, in a hall of its own; the horn is lifted a little, so a phone can carry it, and it still grows three times as loud
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)));import new_year_orchestra as O
-y,_=O.render('horn',62);i=int((O.TOP-A0)*SR);m=min(y.shape[1],N-i);x=np.arange(m)/SR+O.TOP;c=slice(int((22-O.TOP)*SR),int((38-O.TOP)*SR))
+y,_=O.render(62);i=int((O.TOP-A0)*SR);m=min(y.shape[1],N-i);x=np.arange(m)/SR+O.TOP;c=slice(int((22-O.TOP)*SR),int((38-O.TOP)*SR))
 y=y[:,:m]*10**(-17.2/20)/np.sqrt((y[:,c]**2).mean())*10**(np.interp(x,[O.TOP,14,22,24],[5.5,4.5,3,0])/20)*np.interp(x,[O.TOP,O.TOP+.4],[0,1])
 # the space: a long, dark echo of the bells, wider than it is loud, and the card's own echo half a beat apart
 d=int(Bt/2*SR);wet=np.zeros_like(B_);e=B_

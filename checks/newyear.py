@@ -35,7 +35,6 @@ with sync_playwright() as p:
     ok(pg.evaluate("NY_SONG.notes.length===56&&NY_DOTS.length===56&&Math.abs(NY_SONG.notes[55].x-40.397)<.01"), 'the tune: 56 notes for the 56 markings between 12, 3, 6 and 9')
     m = pg.evaluate("[-60,-30.5,-.5,3,20,45].map(x=>[...Array(60).keys()].filter(i=>NYB.mark(i,x)>0).length)")
     ok(m[0] == 60 and 28 <= m[1] <= 32 and m[2] == 1 and m[3] == 0 and 15 < m[4] < 40 and m[5] == 60, f'the markings leave one a second, and are all back by the end {m}')
-    ok(pg.evaluate("(()=>{off=nyEve()-20e3-Date.now();STYLE.mat='stars';const s=state();STYLE.mat='liquid';return s.ny})()") is None, 'Starlight keeps its own midnight')
     ok(pg.evaluate("document.getElementById('nyTap').children.length") == 0 and not any('new-year' in r for r in pg.reqs), 'sound off (the start): nothing is fetched or asked')
 
     # the pictures, for each clock: no errors as each comes to its big moments

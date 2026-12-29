@@ -311,7 +311,7 @@ button.row{width:100%;background:none;border-width:0 0 1px;text-align:left;curso
 <section aria-labelledby="hCol"><h3 id="hCol">Colours</h3><div id="ps" role="group" aria-labelledby="hCol"></div><div id="cu"></div></section>
 <section aria-labelledby="hMoments"><h3 id="hMoments">Moments</h3>
 <button class="row" role="switch" data-k="hours" data-on="spin" data-off="off"><span class="l">Spin on the hour<small>The liquid, sand or stars turn in the minutes around each hour</small></span><span class="sw" aria-hidden="true"></span></button>
-<button class="row" role="switch" id="nySw" data-k="nys" data-on="on" data-off="off"><span class="l">New Year sound<small>The last minute of the year, then Auld Lang Syne: pops and bells in the liquid, thumps and gongs in the sand. Touch the clock once after opening it, so it may play.</small></span><span class="sw" aria-hidden="true"></span></button>
+<button class="row" role="switch" id="nySw" data-k="nys" data-on="on" data-off="off"><span class="l">New Year sound<small>The last minute of the year, then Auld Lang Syne. The liquid has bells, the sand gongs, and Starlight an orchestra. Touch the clock once after opening it, so it may play.</small></span><span class="sw" aria-hidden="true"></span></button>
 <button class="row" id="nyTry"><span class="l">See New Year now<small>The last minute, midnight and the tune, in two minutes</small></span><span class="go" aria-hidden="true">Play</span></button>
 </section>
 </div></div>
@@ -333,7 +333,8 @@ button.row{width:100%;background:none;border-width:0 0 1px;text-align:left;curso
 <li>Through the minute before each hour, the liquid starts turning counterclockwise around the hands, small at the centre at first, then growing out to the minute ring. Through the minute after, it unwinds clockwise from the edge back to the centre. You can turn it off with On the hour, under Moments in Settings.</li>
 <li>Midnight is different. Through the last minute, all the colour is drawn, spiralling counterclockwise, into a small knot at the centre, leaving the clock bare. At 12:00 everything stops dead for a few seconds. Then the knot lets go and the colours spin slowly back out across the screen, in a new mix for the new day.</li>
 <li>New Year is different again, with the liquid. Through the last minute of the year the clock's markings float off as bubbles, one a second. For the last ten seconds bubbles gather into each number, inside a big one that swells until it pops at 12:00 and lets the new year's colours out. Then come the 56 notes of Auld Lang Syne, and a bubble brings back a marking for each. Its last chord brings 12, 3, 6 and 9, which makes 60. New Year sound, under Moments in Settings, plays pops and bells to go with it. A clock can make a sound only after it's been touched, so touch it once after opening it that evening. See New Year now shows it all early.</li>
-<li>Sand has a New Year of its own. The markings crumble one a second, and the plate starts to tremble. For the last ten seconds each number is a heap of sand; a thump throws it flat, and it gathers into the next. At 12:00 a hammer blow sends lava out to the edges and back, with the new year standing in it. Auld Lang Syne is played on gongs, and each note shakes the sand into a new pattern: the higher the note, the finer the lines, as on a real plate. Starlight keeps its usual midnight.</li>
+<li>Sand has a New Year of its own. The markings crumble one a second, and the plate starts to tremble. For the last ten seconds each number is a heap of sand; a thump throws it flat, and it gathers into the next. At 12:00 a hammer blow sends lava out to the edges and back, with the new year standing in it. Auld Lang Syne is played on gongs, and each note shakes the sand into a new pattern: the higher the note, the finer the lines, as on a real plate.</li>
+<li>In Starlight, the markings drift off as stars while a black hole slowly opens at the centre. For the last ten seconds stars rush in and make each number inside it. At 12:00 a star explodes and a new sky opens, and the stars join up into the new year, as a constellation. Auld Lang Syne starts on one quiet horn; the strings take it up, then the whole orchestra. Each note sets off a small starburst, far away, and lights one marking again.</li>
 <li>Sand, under Material in Settings, swaps the liquid for thousands of loose grains. They settle where the plate beneath them is still, as sand does on a plate that's humming. As each minute ends the plate trembles, and the grains jump into a new pattern. The hands, or the digits, are heaps of paler sand. On the hour the pattern winds round the clock; at midnight every grain is drawn into one heap, then spreads out again. Drag a finger through it, and the time finds its way back. Tap it, away from the centre, and it's a hammer on an anvil: lava runs out to the edges, then draws back and leaves a new pattern.</li>
 <li>Starlight, under Material in Settings, takes the clock into deep space. The stars drift by, and the hands, or the digits, are blades of light. Each day has a sky of its own. Tap it, away from the centre, and you jump to hyperspace, to arrive under another sky. Drag a finger to look around. The clock lights the gas and planets near it, and each new minute is redrawn pixel by pixel. Every couple of minutes something passes: a shooting star, a few ships or, rarely, one of the stars exploding. On the hour the stars wheel round the clock; at midnight a black hole draws them in, then lets them all go. With reduce motion on, a tap fades to the next sky instead, the minute simply changes, and nothing passes by.</li>
 <li>Second hand, under Clock in Settings, adds a thin second hand in the palette's tips colour. It sweeps smoothly and leaves a faint wake in the liquid. With Sand, it's a trail of grains running round the clock, and with Starlight, a comet.</li>
@@ -376,7 +377,8 @@ button.row{width:100%;background:none;border-width:0 0 1px;text-align:left;curso
 <p>Open source under the MIT licence. The code is on <a href="https://github.com/bitScribbles/Liquid-Clock" target="_blank" rel="noopener">GitHub</a>.</p>
 <p>Fonts: Space Grotesk, Inter, JetBrains Mono and Caveat, under the SIL Open Font License (<a href="fonts/OFL.txt" target="_blank" rel="noopener">the licence</a>).</p>
 <p>The liquid is domain-warped noise, after <a href="https://iquilezles.org/articles/warp/" target="_blank" rel="noopener">Inigo Quilez's article</a> on the technique.</p>
-<p>The fluid that stirs it, turns it on the hour and gathers it at midnight runs on <a href="https://github.com/amandaghassaei/gpu-io" target="_blank" rel="noopener">gpu-io</a>, Amanda Ghassaei's library for simulations on the GPU, under the MIT licence (<a href="lib/gpu-io-LICENSE.txt" target="_blank" rel="noopener">the licence</a>). The fluid itself follows Jos Stam's Stable Fluids. The sand, the starlight, the lights and everything else is written for Liquid Clock.</p>
+<p>The fluid that stirs it, turns it on the hour and gathers it at midnight runs on <a href="https://github.com/amandaghassaei/gpu-io" target="_blank" rel="noopener">gpu-io</a>, Amanda Ghassaei's library for simulations on the GPU, under the MIT licence (<a href="lib/gpu-io-LICENSE.txt" target="_blank" rel="noopener">the licence</a>). The fluid itself follows Jos Stam's Stable Fluids. The sand, the starlight and everything else is written for Liquid Clock.</p>
+<p>The orchestra at New Year is played by MuseScore General, a set of recorded instruments by S. Christian Collins, Frank Wen, Michael Cowgill and others, under the MIT licence (<a href="lib/musescore-general-LICENSE.txt" target="_blank" rel="noopener">the licence</a>). The arrangement is our own.</p>
 <p>Auld Lang Syne is a traditional Scots tune. The bells, gongs, pops and thumps that play it were made for the clock.</p>
 <p>© 2026 bitScribbles Studio Ltd.</p>
 </div></div>
@@ -581,7 +583,7 @@ cu.addEventListener('click',e=>{const b=e.target.closest('#cuDel');if(!b)return;
  if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Tap again to remove '+mineName(i);setTimeout(()=>{delete b.dataset.sure;b.textContent='Remove this palette'},4000);return;}  // two taps, so one slip can't lose it
  delete b.dataset.sure;mine[i]=null;palId='marquis';applyPalette();});
 
-const VERSION='1.37.0';
+const VERSION='1.38.0';
 document.getElementById('ver').textContent=VERSION;
 document.getElementById('mail').href='mailto:support@bitscribbles.com?subject='+encodeURIComponent('Liquid Clock '+VERSION);
 const hub=document.getElementById('hub'),tCol=document.getElementById('tCol'),tAbout=document.getElementById('tAbout');
@@ -612,6 +614,7 @@ codeEl.addEventListener('keydown',e=>{if(e.key==='Escape')e.stopPropagation();})
 // go without one (and then show no cue). After an update with a new entry, a teal dot breathes at the centre and on the
 // About tab until About has been opened. New people (the welcome) never see it.
 const WHATS_NEW=[
+ {v:'1.38.0',d:'2026-12-29',items:['New Year, in Starlight. The markings drift off as stars, and more stars rush in to count down from ten inside a black hole. At midnight one explodes, and the stars draw the new year as a constellation.','Then an orchestra plays Auld Lang Syne, from one quiet horn to everyone at once, with a starburst for every note. The sound and See New Year now are under Moments in Settings.','Fixed: after an update, New Year in the sand could play without moving the sand.']},
  {v:'1.37.0',d:'2026-12-29',items:['New Year, in the sand. The markings crumble through the last minute of the year, and heaps of sand count down from ten, each thrown flat by a thump. At midnight a hammer blow of lava leaves the new year behind.','Then Auld Lang Syne plays on gongs, and every note shakes the sand into a new pattern. The sound and See New Year now are under Moments in Settings, as they are for the liquid.']},
  {v:'1.36.0',d:'2026-12-29',items:['New Year, in the liquid. Through the last minute of the year the clock floats away in bubbles. They count down from ten, and at midnight the colours burst out.','Then a bubble puts each marking back, one for every note of Auld Lang Syne. For the sound, turn on New Year sound under Moments in Settings, then touch the clock once after opening it.','You don\'t have to wait: See New Year now is in the same place.']},
  {v:'1.34.0',d:'2026-12-29',items:['How to add the clock to a Home Screen, with a short video for iPhone. It\'s at the top of About and, in a browser, of Settings.']},
@@ -693,7 +696,6 @@ function applyStyle(){
  const sand=sandOn(),stars=starsOn(),own=sand||stars,say=(id,...t)=>document.getElementById(id).textContent=t[sand?1:stars?2:0];
  bg.hidden=document.getElementById('clk').hidden=own;if(SAND)SAND.canvas.hidden=!sand;if(STARS)STARS.canvas.hidden=!stars;
  const dp=document.getElementById('oDeep');document.getElementById('oLiquid').hidden=own;dp.hidden=stars;dp.classList.toggle('last',sand);dp.previousElementSibling.classList.toggle('last',stars);
- for(const id of['nySw','nyTry'])document.getElementById(id).hidden=stars;document.getElementById('nySw').previousElementSibling.classList.toggle('last',stars);   // New Year is for the liquid and the sand
  say('paraHint','The clock floats over the liquid as you tilt','The heaps lean and the light swings as you tilt','You look around the sky as you tilt');
  say('deepHint','The liquid becomes glossy paint that catches the light','Taller heaps, longer shadows and more glints','');
  say('secHint','','A trail of sand that runs round the clock','A comet that runs round the clock');
@@ -1024,7 +1026,7 @@ let off=0;{const m=/t=(\d+):(\d+)(?::(\d+))?/.exec(location.search);
  if(m){const d=new Date();d.setHours(+m[1],+m[2],+(m[3]||0),0);off=d-Date.now();}
  if(/[?&]hour\b/.test(location.search)){const d=new Date();d.setHours(d.getHours()+1,0,0,0);if(d.getHours()===0)d.setHours(1);off=d-65e3-Date.now();}}
 
-// New Year (1.36.0; bubbles.js; in the sand from 1.37.0, see SNY), in place of the ordinary midnight: null, or seconds from midnight while it's on, and the
+// New Year (1.36.0; bubbles.js; in the sand from 1.37.0, see SNY; in Starlight from 1.38.0, see stars.js), in place of the ordinary midnight: null, or seconds from midnight while it's on, and the
 // year it brings in. Try it with ?newyear, or See New Year now in Settings, which moves the clock to the last minute and back again.
 const nyEve=()=>{const d=new Date();return+new Date(d.getFullYear()+(d.getMonth()?1:0),0,1);};   // the next one; through January, the one just gone
 if(/[?&]newyear\b/.test(location.search))off=nyEve()-65e3-Date.now();
@@ -1032,21 +1034,21 @@ const nyTap=document.getElementById('nyTap'),NYT=makeTune(v=>{nyTap.innerHTML=v?
 addEventListener('touchend',()=>{if(STYLE.nys==='on')NYT.touched();},true);addEventListener('click',()=>{if(STYLE.nys==='on')NYT.touched();},true);
 addEventListener('visibilitychange',()=>{if(document.hidden)NYT.hide();});
 let nyWas=null,nyDip=false,nyLoad=0;                  // nyWas: the clock's own offset, while New Year is being tried
-const nyFade=f=>{nyDip=true;const all=[bg,ck,...(SAND?[SAND.canvas]:[])];for(const c of all){c.style.transition='opacity .5s';c.style.opacity=0;}setTimeout(()=>{f();for(const c of all)c.style.opacity='';setTimeout(()=>{for(const c of all)c.style.transition='';nyDip=false;},550);},550);};
+const nyFade=f=>{nyDip=true;const all=[bg,ck,...(SAND?[SAND.canvas]:[]),...(STARS?[STARS.canvas]:[])];for(const c of all){c.style.transition='opacity .5s';c.style.opacity=0;}setTimeout(()=>{f();for(const c of all)c.style.opacity='';setTimeout(()=>{for(const c of all)c.style.transition='';nyDip=false;},550);},550);};
 function nyStart(){if(nyDip)return;closePanel();if(nyWas!==null){nyStop();return;}
  if(Math.abs(Date.now()+off-nyEve())<180e3)return;   // the real one is about to play, or is playing
  nyFade(()=>{nyWas=off;window.NY_TRYING=true;off=nyEve()-62.8e3-Date.now();if(NYB)NYB.reset();});}
 function nyStop(){if(nyDip)return;nyFade(()=>{off=nyWas;nyWas=null;window.NY_TRYING=false;if(NYB)NYB.reset();});}
 document.getElementById('nyTry').addEventListener('click',nyStart);
-const nyFile=()=>NYT.use(sandOn()?'new-year-sand.mp3':'new-year.mp3');
+const nyFile=()=>NYT.use(sandOn()?'new-year-sand.mp3':starsOn()?'new-year-stars.mp3':'new-year.mp3');
 function nySound(S,ms){nyFile();if(nyWas!==null&&!S.ny&&!nyDip)nyStop();NYT.tick(S.ny&&STYLE.nys==='on'?S.ny.x:null);
- if(ms>nyLoad){nyLoad=ms+60e3;if(!EMBED&&STYLE.nys==='on'&&!starsOn()&&Math.abs(nyEve()-Date.now()-off)<864e5)NYT.load();}}   // fetched the day before, so it's there without a connection
+ if(ms>nyLoad){nyLoad=ms+60e3;if(!EMBED&&STYLE.nys==='on'&&Math.abs(nyEve()-Date.now()-off)<864e5)NYT.load();}}   // fetched the day before, so it's there without a connection
 // Cut-out gives way to the whole liquid for New Year: it fades out as the minute starts and back in at the end
 let cutNow=false;const nyFrom=-61.8,nyBack=59.6;
 const nyCut=S=>STYLE.cut==='on'&&(!S.ny||S.ny.x<nyFrom||S.ny.x>=nyBack);
 const nyVeil=S=>!S.ny||STYLE.cut!=='on'?1:S.ny.x<0?(S.ny.x<nyFrom?1-nySm(NY_FROM,nyFrom,S.ny.x):nySm(nyFrom,nyFrom+1.2,S.ny.x)):S.ny.x<nyBack?1-nySm(nyBack-1.2,nyBack,S.ny.x):nySm(nyBack,NY_TO-.4,S.ny.x);
 let NYB=null;const uNb=gl.getUniformLocation(pr,'nb');
-function newYear(d,x){if(EMBED||!['liquid','sand','stars'].includes(STYLE.mat)||x<NY_FROM||x>=NY_TO)return null;const e=new Date(+d-x*1000+1000);if(e.getMonth()||e.getDate()>1)return null;
+function newYear(d,x){if(EMBED||x<NY_FROM||x>=NY_TO)return null;const e=new Date(+d-x*1000+1000);if(e.getMonth()||e.getDate()>1)return null;
  if(STYLE.mat!=='liquid')return{x,year:e.getFullYear()};
  if(!NYB){NYB=makeBubbles(gl);NYB.onhit((r,p)=>{if(STYLE.nys==='on')NYT.pop(r,p);});}return{x,year:e.getFullYear(),old:dayMix(new Date(+e-5000)),mix:dayMix(e)};}
 function state(){
@@ -1300,7 +1302,7 @@ function pace(ms,it){const g=ms-rafAt;rafAt=ms;if(g>1000)return;slow=Math.max(0,
 function sandFrame(S,dt,sinceTap){if(SAND.lost&&!sandReady()){applyStyle();return;}
  tiltStep(dt);const s=sandState(S,sinceTap);SAND.step(dt,s);SAND.draw(PAL.sand,s);}
 // ---- starlight (1.30.0; stars.js draws the sky and the blades). Each day has its own sky, and each jump goes on to the next. The new day's
-// sky arrives as midnight's black hole lets go, four seconds past twelve
+// sky arrives as midnight's black hole lets go, four seconds past twelve; at New Year, on the stroke
 function starState(S){const d=new Date(Date.now()+off),fig=digital(),q=new Date(+d-(S.ny?0:4050)),N=S.ny;
  return{ny:N?{x:N.x,year:N.year,stacked:STYLE.clock==='stacked'}:null,ha:S.ha,ma:S.ma,sa:S.sa,pu:S.pu,hsp:S.hsp,spw:S.spw,mx:S.mx,day:Math.floor((+q-q.getTimezoneOffset()*6e4)/864e5)%1000,
   s:d.getSeconds()+d.getMilliseconds()/1000,min:d.getHours()*60+d.getMinutes(),other:fig?numLines(new Date(+d+(d.getSeconds()<30?-6e4:6e4))):null,   // other: the time across the nearest turn of the minute
@@ -1373,5 +1375,11 @@ document.addEventListener('visibilitychange',keepAwake);
 awakeSay();
 // work offline once opened (https only)
 if(!EMBED&&'serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))
- addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+ addEventListener('load',()=>navigator.serviceWorker.register('sw.js').then(r=>r.update()).catch(()=>{}));
+// An update can arrive in halves: on a slow connection the worker of the version before fills in for a file that's late, so a new page
+// ran with the old sand.js and its sand ignored New Year (1.37.0). So look for a new version at each opening (a browser may put it off), and when one takes over, start again with all of it: at once if
+// nobody has touched the clock, or else the next time it's out of sight.
+if(!EMBED&&navigator.serviceWorker&&navigator.serviceWorker.controller){let used=false,fresh=false;for(const t of['pointerdown','keydown'])addEventListener(t,()=>{used=true;},true);
+ const renew=()=>{if(fresh&&(document.hidden||!used&&!state().ny)){fresh=false;location.reload();}};
+ navigator.serviceWorker.addEventListener('controllerchange',()=>{fresh=true;renew();});document.addEventListener('visibilitychange',renew);}
 </script><script src="reminders.js"></script></body></html>
