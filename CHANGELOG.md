@@ -2,6 +2,15 @@
 
 One entry per version. The version is `VERSION` in `index.html`; it shows in About and in the feedback email's subject.
 
+## 1.37.0 — 29 December 2026
+New Year in the sand, with gongs (Hugh, on the study: "Gong! Build it.").
+- **The last minute of the year:** the markings crumble one a second, and the plate trembles more and more. From ten, each number is a heap of sand. A blow from under the plate throws it flat, and it gathers into the next.
+- **Midnight:** the hammer falls by itself. Its lava runs out to the edges and back, with the new year standing white-hot in it.
+- **Auld Lang Syne:** each note sounds the plate and shakes the sand into a new pattern, a higher note drawing finer lines, and brings back a marking. After a minute the ordinary clock is back.
+- **Its own sound,** `new-year-sand.mp3`: thumps, a hiss of grains, a rumble for the lava, and the tune on tuned gongs. It uses the same New Year sound switch, and is fetched only with that on and the material Sand.
+- **New Year sound** and **See New Year now** show for Liquid and Sand. Tapping doesn't bring the hammer down during New Year. With reduce motion the sand is thrown much less, and there's no lava.
+- Starlight and the clock on the website keep their ordinary midnight.
+
 ## 1.36.0 — 29 December 2026
 A bubbly New Year in the liquid (Hugh: "Bubbles for the effect, and bubbles for the countdown and auld lang syne tune."; on the sound, "With the Quantum Tree Carol of the Bells sounded so much better.").
 - **The last minute of the year:** the markings float off as bubbles, one a second. From ten, bubbles gather into each number inside a big one, which pops at midnight and lets the new year's colours out.
