@@ -1046,8 +1046,8 @@ let cutNow=false;const nyFrom=-61.8,nyBack=59.6;
 const nyCut=S=>STYLE.cut==='on'&&(!S.ny||S.ny.x<nyFrom||S.ny.x>=nyBack);
 const nyVeil=S=>!S.ny||STYLE.cut!=='on'?1:S.ny.x<0?(S.ny.x<nyFrom?1-nySm(NY_FROM,nyFrom,S.ny.x):nySm(nyFrom,nyFrom+1.2,S.ny.x)):S.ny.x<nyBack?1-nySm(nyBack-1.2,nyBack,S.ny.x):nySm(nyBack,NY_TO-.4,S.ny.x);
 let NYB=null;const uNb=gl.getUniformLocation(pr,'nb');
-function newYear(d,x){if(EMBED||STYLE.mat!=='liquid'&&STYLE.mat!=='sand'||x<NY_FROM||x>=NY_TO)return null;const e=new Date(+d-x*1000+1000);if(e.getMonth()||e.getDate()>1)return null;
- if(STYLE.mat==='sand')return{x,year:e.getFullYear()};
+function newYear(d,x){if(EMBED||!['liquid','sand','stars'].includes(STYLE.mat)||x<NY_FROM||x>=NY_TO)return null;const e=new Date(+d-x*1000+1000);if(e.getMonth()||e.getDate()>1)return null;
+ if(STYLE.mat!=='liquid')return{x,year:e.getFullYear()};
  if(!NYB){NYB=makeBubbles(gl);NYB.onhit((r,p)=>{if(STYLE.nys==='on')NYT.pop(r,p);});}return{x,year:e.getFullYear(),old:dayMix(new Date(+e-5000)),mix:dayMix(e)};}
 function state(){
  const d=new Date(Date.now()+off),sec=d.getSeconds()+d.getMilliseconds()/1000,
@@ -1301,10 +1301,10 @@ function sandFrame(S,dt,sinceTap){if(SAND.lost&&!sandReady()){applyStyle();retur
  tiltStep(dt);const s=sandState(S,sinceTap);SAND.step(dt,s);SAND.draw(PAL.sand,s);}
 // ---- starlight (1.30.0; stars.js draws the sky and the blades). Each day has its own sky, and each jump goes on to the next. The new day's
 // sky arrives as midnight's black hole lets go, four seconds past twelve
-function starState(S){const d=new Date(Date.now()+off),fig=digital(),q=new Date(+d-4050);
- return{ha:S.ha,ma:S.ma,sa:S.sa,pu:S.pu,hsp:S.hsp,spw:S.spw,mx:S.mx,day:Math.floor((+q-q.getTimezoneOffset()*6e4)/864e5)%1000,
+function starState(S){const d=new Date(Date.now()+off),fig=digital(),q=new Date(+d-(S.ny?0:4050)),N=S.ny;
+ return{ny:N?{x:N.x,year:N.year,stacked:STYLE.clock==='stacked'}:null,ha:S.ha,ma:S.ma,sa:S.sa,pu:S.pu,hsp:S.hsp,spw:S.spw,mx:S.mx,day:Math.floor((+q-q.getTimezoneOffset()*6e4)/864e5)%1000,
   s:d.getSeconds()+d.getMilliseconds()/1000,min:d.getHours()*60+d.getMinutes(),other:fig?numLines(new Date(+d+(d.getSeconds()<30?-6e4:6e4))):null,   // other: the time across the nearest turn of the minute
-  lines:fig?numLines(d):null,weight:STYLE.nums==='fine'?500:700,fine:STYLE.hands==='fine',marks:STYLE.face==='marks',run:(fig?STYLE.dot:STYLE.secs)==='on',tilt:STYLE.para==='on'?tilt:[0,0]};}
+  lines:fig?numLines(d):null,weight:STYLE.nums==='fine'?500:700,fine:STYLE.hands==='fine',marks:STYLE.face!=='marks'?0:!N?1:N.x<0?1-nySm(-63,-61,N.x):nySm(57,60,N.x),run:(fig?STYLE.dot:STYLE.secs)==='on',tilt:STYLE.para==='on'?tilt:[0,0]};}
 function starFrame(S,dt){if(STARS.lost&&!starsReady()){applyStyle();return;}
  tiltStep(dt);const s=starState(S);STARS.step(dt,s);STARS.draw(PAL.stars,s);}
 // ---- guest (?embed): stops while the page says so (scrolled away), and its hands sweep round from the still picture's 10:09
