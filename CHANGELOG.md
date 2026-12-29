@@ -2,6 +2,11 @@
 
 One entry per version. The version is `VERSION` in `index.html`; it shows in About and in the feedback email's subject.
 
+## 1.39.1 — 29 December 2026
+A more ominous midnight in Starlight (Hugh: "can that planet look a bit more ominous?").
+- **A dark world in place of the black hole,** at midnight and at New Year: nearly black, lit from behind with a thin bright edge, its rings tilted. Cracks of light, in the colour of the blades, spread over it as twelve comes nearer. They stay faint behind the countdown's numbers.
+- **Fixed: a seam in its rings,** on the left, where their texture didn't meet itself.
+
 ## 1.39.0 — 29 December 2026
 Seconds as dots, for Digits and Stacked (Hugh, on the study: "Glide! Build it.").
 - **Dots:** sixty faint dots stand round the time, a little larger every five, as on the face of the hands. One brightens each second, and they dim again in a quick sweep as the minute turns. In the sand they're small heaps that turn pale; in Starlight, small stars.

@@ -30,11 +30,11 @@ with sync_playwright() as p:
         g = c.new_page(); g.errs = []; g.on("pageerror", lambda e: g.errs.append(str(e))); g.reqs = []; g.on("request", lambda r: g.reqs.append(r.url)); return g
     pg = page(); pg.goto(URL); pg.wait_for_timeout(1500); pg.evaluate(PLAY)
     ok(pg.evaluate("[-70,-62,61,63].map(x=>!!at(x).ny)") == [False, True, True, False], 'it runs from a minute before the year turns to a minute after')
-    ok(pg.evaluate("[31,59].every(d=>{off=nyEve()+d*864e5-20e3-Date.now();const s=starState(state());STARS.step(.03,s);return !s.ny&&STARS.now.suck>0&&STARS.now.vis===1})"), 'other midnights keep the black hole, with the time over it')
+    ok(pg.evaluate("[31,59].every(d=>{off=nyEve()+d*864e5-20e3-Date.now();const s=starState(state());STARS.step(.03,s);return !s.ny&&STARS.now.suck>0&&STARS.now.vis===1})"), 'other midnights keep the dark world, with the time over it')
     y = str(pg.evaluate("new Date(nyEve()).getFullYear()"))
     for x, n in ((-9.05, '10'), (-4.05, '5'), (-.05, '1'), (9, y)):
         r = pg.evaluate("([a,b])=>play(a,b)", [x - (.95 if x < 0 else 9), x]); ok(r['n'] == n and r['off'] < .03, f"the stars have made {n} in time ({r['off']:.3f})")
-        if x == -4.05: ok(pg.evaluate("STARS.now.vis") == 0 and .9 < pg.evaluate("STARS.now.suck") < 1.2, 'the hands are away, and the black hole holds the number')
+        if x == -4.05: ok(pg.evaluate("STARS.now.vis") == 0 and .9 < pg.evaluate("STARS.now.suck") < 1.2, 'the hands are away, and the dark world holds the number')
     a = pg.evaluate("(()=>{play(20,20.1);const v=(q)=>lit(Math.sin(q*Math.PI/30)*.93,Math.cos(q*Math.PI/30)*.93,.012);return[v(NY_DOTS[3]),v(NY_DOTS[20]),v(NY_DOTS[45])]})()"); ok(a[0] > 200 and a[1] > 200 and a[2] < 200, f'the notes light the markings again in turn {a}')
     d = pg.evaluate("[at(-1).day,at(1).day,at(61).day]"); ok(d[1] == d[0] + 1 and d[2] == d[1], f'a new sky on the stroke, and the same one after {d}')
     r = pg.evaluate("(play(41,58),[STARS.ny.n,STARS.now.vis,at(61.9).marks])"); ok(r == ['', 1, 1], f'then the hands and the clock\'s own markings are back {r}')
