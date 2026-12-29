@@ -2,6 +2,12 @@
 
 One entry per version. The version is `VERSION` in `index.html`; it shows in About and in the feedback email's subject.
 
+## 1.35.0 — 29 December 2026
+Lights is taken out (Hugh: it "will feel like Christmas, but won't really be relevant for the rest of the year").
+- **Material** is Liquid, Sand or Starlight again. Lights, its other side and its five palettes (Fairy lights, Candlelight, Holly, Sherbet and Frost) are gone, with `lights.js`. The code is in the history, last at 1.34.0.
+- **A clock left on Lights** opens on the liquid, with the palette and options it had before. One of the five palettes in use with another material gives way to that material's first palette. Palettes of your own stay, including any started from one of the five.
+- Its What's new entry is gone too, and nothing takes its place, so no dot appears for this.
+
 ## 1.34.0 — 29 December 2026
 Material centred, and the Home Screen how-to where people can find it (Hugh: "Materials section should be centered on devices. And it needs 'add to Home Screen' how-to videos like the others.").
 - **Material:** the four choices fill the row under "Made of", so they sit centred on a phone, a tablet and a computer.

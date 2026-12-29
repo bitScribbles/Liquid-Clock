@@ -2,7 +2,7 @@
 
 Run from the repo root after `cd checks && npm install`:
     python3 checks/check.py
-(checks/sand.py covers the sand, checks/wave.py the liquid's tidal wave, checks/stars.py Starlight, checks/lights.py Lights; they can run at the same time.)
+(checks/sand.py covers the sand, checks/wave.py the liquid's tidal wave, checks/stars.py Starlight; they can run at the same time.)
 Needs Python Playwright with Chromium. Screenshots go to checks/out/.
 """
 import http.server, os, socketserver, threading, functools
@@ -77,7 +77,7 @@ with sync_playwright() as p:
       const nm=document.getElementById('cuName');nm.value='Night <b>owl</b>';nm.dispatchEvent(new Event('input',{bubbles:true}));
       const t=document.querySelector('.pc[data-id=mine1]');r.push(t.textContent==='Night <b>owl</b>'&&!t.querySelector('b'));
       r.push(JSON.parse(localStorage.getItem('lc.mine'))[0].name==='Night <b>owl</b>');
-      r.push(document.querySelectorAll('#ps h4').length===5&&[...document.querySelectorAll('#ps .pg')][4].children.length===3);
+      r.push(document.querySelectorAll('#ps h4').length===4&&[...document.querySelectorAll('#ps .pg')][3].children.length===3);
       document.querySelector('.pc[data-id=mine3]').click();r.push(palId==='mine3'&&mine[2].name==='Palette 3'&&!mine[1]);
       const d=document.getElementById('cuDel');d.click();r.push(!!mine[2]);d.click();r.push(!mine[2]&&palId==='marquis'&&!document.getElementById('cu').classList.contains('show'));
       return r})()""")
@@ -387,6 +387,23 @@ with sync_playwright() as p:
     w.context.close()
     w = iphone(init="localStorage.setItem('lc.hinted','1')")
     ok(not shown(w), 'welcome: not shown to people who were already here')
+    w.context.close()
+    # Lights is gone (1.35.0): clocks left on it, or on one of its palettes, open on something of their own
+    def kept_on(pal, style, extra=''):
+        return iphone(init="localStorage.setItem('lc.welcomed','1');if(!sessionStorage.getItem('x')){sessionStorage.setItem('x',1);localStorage.setItem('lc.palette','%s');localStorage.setItem('lc.style','%s');%s}" % (pal, style, extra))
+    SAVED = "(()=>{const s=JSON.parse(localStorage.getItem('lc.style'));return s.mat+' '+localStorage.getItem('lc.palette')+' '+s.secs+' '+!!(s.kept&&s.kept.lights)})()"
+    GONE = [('fairylights', '{"mat":"lights","secs":"on","face":"marks","kept":{"liquid":{"pal":"seine","secs":"off","face":"plain","para":"off","deep":"on"}}}', 'liquid seine off false', 'a clock left on Lights opens on the liquid as it was'),
+            ('fairylights', '{"mat":"lights","secs":"on"}', 'liquid marquis on false', 'and on Marquis if the liquid was never used'),
+            ('holly', '{"mat":"sand","secs":"on"}', 'sand golden on false', "a Lights palette on the sand gives way to the sand's first"),
+            ('frost', '{"mat":"stars","secs":"on"}', 'stars deepblue on false', "and in Starlight to Starlight's"),
+            ('seine', '{"mat":"liquid","secs":"off","kept":{"lights":{"pal":"holly"},"sand":{"pal":"sherbet","secs":"off","face":"plain"}}}', 'liquid seine off false', 'someone who only tried Lights keeps what they have')]
+    for pal, style, want, msg in GONE:
+        w = kept_on(pal, style); got = w.evaluate(SAVED); w.reload(); w.wait_for_timeout(500); again = w.evaluate(SAVED)
+        ok(got == want == again, f'Lights gone: {msg} ({got})')
+        if pal == 'seine': w.evaluate("openPanel()"); w.click('[data-k=mat] [data-v=sand]'); ok(w.evaluate("palId==='golden'&&STYLE.secs==='off'"), 'Lights gone: a palette kept for another material gives way too')
+        w.context.close()
+    w = kept_on('mine1', '{"mat":"lights"}', "localStorage.setItem('lc.mine',JSON.stringify([{name:'Ours',bulbs:['#ff3324'],paper:['#63755a','#2f4a35','#6e3a30'],base:'#0e1711',c1:'#1f6b3a',c2:'#8c1f1f',accent:'#c8302a',highlight:'#ff5a48',hands:'#f4efe0',s1:'#2fcf57',s2:'#f6e6c0',s3:'#ff3324'},null,null]))")
+    ok(w.evaluate("STYLE.mat==='liquid'&&mine[0].name==='Ours'&&!!palOf('mine1')"), 'Lights gone: a palette of your own made from one of its five stays')
     w.context.close()
     w = iphone(init="Object.defineProperty(navigator,'standalone',{value:true})")
     ok(shown(w) and w.inner_text('#obNext') == 'Start the clock' and not w.is_visible('#howWrap'), 'welcome: installed, just screen 1, and no How to install')
