@@ -385,6 +385,7 @@ button.row{width:100%;background:none;border-width:0 0 1px;text-align:left;curso
 <script src="sand.js"></script>
 <script src="stars.js"></script>
 <script src="lights.js"></script>
+<script src="bubbles.js"></script>
 <script>
 // ---- liquid background (WebGL, domain-warped noise) ----
 // Domain warping after Inigo Quilez, https://iquilezles.org/articles/warp/ (credited in About).
@@ -400,6 +401,7 @@ uniform float dg,ct;uniform vec2 bx,dp;   // ct: Cut-out (no shadow under the ha
    // digits: the time's half-size, and where the seconds dot is (both in the shader's units)
 uniform float hsp,spw;          // on the hour: seconds from the hour (-60..60) and how strongly the liquid turns (0 = off; the fluid does it when it can)
 uniform sampler2D fmap;uniform float fon;   // Stir: where the fluid has moved the colours from (offsets, in screen fractions)
+uniform vec2 nb;   // New Year: how round the edge of tid is (the big bubble's own wobble), and its clock
 uniform vec4 tid;uniform vec3 dsn;  // a tidal wave: where, how far it reaches on its way back (0: none), and the mix it leaves
 uniform vec4 gth;uniform vec3 dsd;  // midnight: gather (1/knot radius, spiral, zoom-out); the day's mix (offset, swap)
 uniform vec3 cBase,cW1,cW2,cAcc,cDeep,cHi,cPlum,cPlumD,cS1,cS2,cS3;
@@ -442,7 +444,9 @@ void main(){vec2 u0=(gl_FragCoord.xy-.5*r)/min(r.x,r.y)*1.6;
  float amp=exp(-d*3.2)*(.35+.55*pu)+wake*.1;                         // ripples stay near the hands; spread across the screen they fold into a grid
  uv+=amp*vec2(sin(P+uv.y*5.),cos(P+uv.x*5.));
  uv+=amp*.22*vec2(sin(2.*P+uv.x*9.+1.),cos(2.*P-uv.y*9.));
- vec3 mx=tid.z>0.&&ragged(u0-tid.xy)>tid.z?dsn:dsd;uv+=mx.xy;                                                // each day has its own mix (it turns over at midnight)
+ vec2 np=u0-tid.xy;float na=atan(np.y,np.x+1e-5),nd=ragged(np);
+ if(nb.x>0.)nd=mix(nd,length(np)/(1.+.012*(sin(2.*na+nb.y*2.1)+.6*sin(3.*na-nb.y*1.7)+.4*sin(5.*na+nb.y*3.))),nb.x);
+ vec3 mx=tid.z>0.&&nd>tid.z?dsn:dsd;uv+=mx.xy;                                                // each day has its own mix (it turns over at midnight)
  float s=t*.033;
  vec2 q=vec2(fbm(uv+s),fbm(uv+vec2(5.2,1.3)-s));float wg=3.;
  vec2 w=vec2(fbm(uv+wg*q+vec2(1.7,9.2)+s*1.3),fbm(uv+wg*q+vec2(8.3,2.8)-s));
@@ -1002,14 +1006,14 @@ const FL=(()=>{if(!window.GPUIO)return null;try{
    // one step a frame, carried by the last velocity: held while the finger moves, then flowing back
    const since=performance.now()-api.clockAt,heal=api.d?.9:since<250?.996:.975;advM.setUniform('u_in',0);fixM.setUniform('u_in',0);fixM.setUniform('u_relax',heal);
    for(let i=0;i<n;i++){composer.step({program:api.d?still:advM,input:api.d?cmap:[cmap,vel],output:hat});if(api.d)composer.step({program:ease,input:hat,output:cmap});else composer.step({program:fixM,input:[cmap,hat,vel],output:cmap});}},
-  stir(x0,y0,x1,y1){if(x0===x1&&y0===y1)return;const k=bg.width/innerWidth;api.on=true;api.at=performance.now();if(!api.d)api.clockAt=api.at;
+  stir(x0,y0,x1,y1,own){if(x0===x1&&y0===y1)return;const k=bg.width/innerWidth;api.on=true;api.at=performance.now();if(!api.d&&!own)api.clockAt=api.at;
    touch.setUniform('u_vec',[x1-x0,-(y1-y0)]);
    composer.stepSegment({program:touch,input:vel,output:vel,position1:[x1*k,(innerHeight-y1)*k],position2:[x0*k,(innerHeight-y0)*k],thickness:44*k,endCaps:true});}};
  api.resize();return api;}catch(e){console.warn('Stir unavailable',e);return null;}})();
 window.FL=FL;size();
 // a finger (or a held mouse) dragged anywhere but the settings stirs the liquid
 const drags={};
-function stirBy(x0,y0,x1,y1,s){if(sandOn()&&SAND)SAND.stir(x0,y0,x1,y1,s);else if(starsOn()&&STARS)STARS.look(x1-x0,y1-y0);else if(lightsOn()&&LIGHTS)LIGHTS.stir(x0,y0,x1,y1,s);else if(FL)FL.stir(x0,y0,x1,y1);}
+function stirBy(x0,y0,x1,y1,s){if(sandOn()&&SAND)SAND.stir(x0,y0,x1,y1,s);else if(starsOn()&&STARS)STARS.look(x1-x0,y1-y0);else if(lightsOn()&&LIGHTS)LIGHTS.stir(x0,y0,x1,y1,s);else{if(NYB&&state().ny)NYB.touch(x1,y1,22,x1-x0,y1-y0);if(FL)FL.stir(x0,y0,x1,y1);}}
 addEventListener('pointerdown',e=>{if(!FL&&!SAND&&!STARS&&!LIGHTS||pn.classList.contains('open')||e.target.closest&&e.target.closest('#pn,#ob'))return;drags[e.pointerId]=[e.clientX,e.clientY,e.timeStamp];});
 addEventListener('pointermove',e=>{const d=drags[e.pointerId];if(!d)return;
  stirBy(d[0],d[1],e.clientX,e.clientY,(e.timeStamp-d[2])/1000);
@@ -1021,7 +1025,7 @@ addEventListener('pointermove',e=>{const d=drags[e.pointerId];if(!d)return;
 let blow=null;
 addEventListener('pointerdown',e=>{const busy=blow&&e.timeStamp-blow[2]<400;   // a second finger: a pinch, not a tap
  blow=busy||EMBED||!e.isPrimary||e.button>0||pn.classList.contains('open')||document.getElementById('ob').classList.contains('open')||e.target.closest&&e.target.closest('#pn,#ob,#hub,#say')?null:[e.clientX,e.clientY,e.timeStamp];},true);
-addEventListener('pointerup',e=>{const b=blow;blow=null;if(b&&e.timeStamp-b[2]<400&&Math.hypot(e.clientX-b[0],e.clientY-b[1])<10){if(sandOn()){if(SAND)SAND.strike(b[0],b[1]);}else if(starsOn()){if(STARS)STARS.jump(b[0],b[1]);}else if(lightsOn()){if(LIGHTS)LIGHTS.cross(b[0],b[1]);}else tideAt(b[0],b[1]);}});
+addEventListener('pointerup',e=>{const b=blow;blow=null;if(b&&e.timeStamp-b[2]<400&&Math.hypot(e.clientX-b[0],e.clientY-b[1])<10){if(sandOn()){if(SAND)SAND.strike(b[0],b[1]);}else if(starsOn()){if(STARS)STARS.jump(b[0],b[1]);}else if(lightsOn()){if(LIGHTS)LIGHTS.cross(b[0],b[1]);}else if(NYB&&state().ny)NYB.touch(b[0],b[1],26);else tideAt(b[0],b[1]);}});
 addEventListener('pointercancel',()=>{blow=null;});
 
 // preview a time: add ?t=23:59:30 to the URL, or ?hour for the spin into the next hour
@@ -1029,14 +1033,18 @@ let off=0;{const m=/t=(\d+):(\d+)(?::(\d+))?/.exec(location.search);
  if(m){const d=new Date();d.setHours(+m[1],+m[2],+(m[3]||0),0);off=d-Date.now();}
  if(/[?&]hour\b/.test(location.search)){const d=new Date();d.setHours(d.getHours()+1,0,0,0);if(d.getHours()===0)d.setHours(1);off=d-65e3-Date.now();}}
 
+// New Year (study): null, or seconds from midnight while it's on, and the year it brings in. Liquid only for now
+let NYB=null;const NY_ON=/[?&]newyear\b/.test(location.search)||!!window.NY_STUDY,uNb=gl.getUniformLocation(pr,'nb');
+function newYear(d,x){if(!NY_ON||STYLE.mat!=='liquid'||x<NY_FROM||x>=NY_TO)return null;const e=new Date(+d-x*1000+1000);if(e.getMonth()||e.getDate()>1)return null;
+ if(!NYB){NYB=makeBubbles(gl);NYB.onhit((r,p)=>NYSND.hit(r,p));}return{x,year:e.getFullYear(),old:dayMix(new Date(+e-5000)),mix:dayMix(e)};}
 function state(){
  const d=new Date(Date.now()+off),sec=d.getSeconds()+d.getMilliseconds()/1000,
   m=d.getMinutes()+sec/60,h=(d.getHours()%12)+m/60;
  const pu=Math.max(Math.exp(-sec/5),Math.pow(Math.max(0,(sec-50)/10),2)); // minute surge
  const day=d.getHours()*3600+d.getMinutes()*60+sec,x=day>43200?day-86400:day; // signed secs from midnight
  const k=CALM.matches?.3:1;                                                  // reduce motion: a third of the surge
- const sp=spin(d),gt=gather(x,d);
- return{ha:h*Math.PI/6,ma:m*Math.PI/30,sa:sec*Math.PI/30,pu:pu*k*(sp.w?.35:1),hsp:sp.x,spw:sp.w*(CALM.matches?.5:1),gth:gt.gth,frz:gt.frz,dsd:gt.dsd,mx:x};}
+ const ny=newYear(d,x),sp=spin(d),gt=ny?{gth:[0,0,1],frz:0,dsd:ny.x<0?ny.old:ny.mix}:gather(x,d);
+ return{ha:h*Math.PI/6,ma:m*Math.PI/30,sa:sec*Math.PI/30,pu:pu*k*(sp.w?.35:1),hsp:sp.x,spw:sp.w*(CALM.matches?.5:1),gth:gt.gth,frz:gt.frz,dsd:gt.dsd,mx:x,ny};}
 
 // the tidal wave's timing: out, a pause, and back (five seconds, as the sand's hammer blow)
 const T_OUT=1.4,T_HOLD=.4,T_BACK=3.2;
@@ -1066,7 +1074,7 @@ function gather(x,d){const k=CALM.matches?.5:1,dsd=dayMix(d);   // the new day's
 // the liquid really turns, spirals in and spins back out. Returns what the fluid should do now (or null), and switches
 // the shader's own twist off for whatever the fluid is doing.
 let gReset=false;
-function fluidDrive(S){const R=.42*Math.min(innerWidth,innerHeight)*1.03,big=Math.hypot(innerWidth,innerHeight),k=CALM.matches?.5:1;
+function fluidDrive(S){if(S.ny)return null;const R=.42*Math.min(innerWidth,innerHeight)*1.03,big=Math.hypot(innerWidth,innerHeight),k=CALM.matches?.5:1;
  if(S.spw>0){const h=S.hsp,w=S.spw;S.spw=0;
   if(h<0)return{om:.003*w,rin:0,rout:R*Math.max(.08,(h+60)/60),k:.05,relax:.9995};        // before the hour: counterclockwise, growing out
   return{om:-.004*w,rin:R*Math.max(0,1-h/40),rout:R*1.15,w:R*.5,k:.05*(h>45?1-(h-45)/15:1),relax:h>45?.9995-.0015*(h-45)/15:.9995};}  // after: clockwise from the edge in
@@ -1099,13 +1107,13 @@ function hand(a,len,wd,tail,seed,mo,t){
  for(let i=N;i>=0;i--)cx.lineTo(Rt[i][0],Rt[i][1]);cx.closePath();
  cx.fill();cx.lineJoin='round';cx.lineWidth=wd*.35;cx.stroke();cx.restore();}
 
-function drawFace(R){                               // optional: a dotted minute ring and 12, 3, 6, 9; bolder with Bold hands
- if(STYLE.hands!=='fine')return drawBoldFace(R);
+function drawFace(R,vis=()=>1){                               // optional: a dotted minute ring and 12, 3, 6, 9; bolder with Bold hands
+ if(STYLE.hands!=='fine')return drawBoldFace(R,vis);
  cx.save();cx.fillStyle=PAL.core;cx.globalAlpha=1;cx.filter=`blur(${R*.003}px)`;
- for(let i=0;i<60;i++){const a=i*Math.PI/30,r=i%15===0?R*.024:i%5===0?R*.018:R*.01;
+ for(let i=0;i<60;i++){const k=vis(i);if(k<=0)continue;const a=i*Math.PI/30,r=k*(i%15===0?R*.024:i%5===0?R*.018:R*.01);
   cx.beginPath();cx.arc(Math.sin(a)*R,-Math.cos(a)*R,r,0,7);cx.fill();}
  cx.font=`500 ${R*.17}px "Space Grotesk",-apple-system,system-ui,sans-serif`;cx.textAlign='center';cx.textBaseline='middle';
- [[12,0],[3,1],[6,2],[9,3]].forEach(([n,q])=>{const a=q*Math.PI/2,rr=R*.8;cx.fillText(n,Math.sin(a)*rr,-Math.cos(a)*rr+R*.012);}); // inside the ring
+ [[12,0],[3,1],[6,2],[9,3]].forEach(([n,q])=>{if(vis(q*15)<=0)return;const a=q*Math.PI/2,rr=R*.8;cx.fillText(n,Math.sin(a)*rr,-Math.cos(a)*rr+R*.012);}); // inside the ring
  cx.restore();}
 
 function drawClock(S,t){
@@ -1117,7 +1125,10 @@ function drawClock(S,t){
  const pm=STYLE.para!=='on'?0:Math.min(w,h)*.034/1.6;cx.translate(w/2+tilt[0]*pm,h/2-tilt[1]*pm);
  if(digital()){drawDigits(R,mo,t,cut);cx.filter='none';cx.globalAlpha=1;cx.restore();return;}
  if(cut){cutHands(S,R,mo,t);cx.restore();return;}
- if(STYLE.face==='marks')drawFace(R);
+ if(S.ny){const k=NYB.hands(S.ny.x);cx.fillStyle=cx.strokeStyle=PAL.hands;if(k>0){drawHands(S,R,mo,t,fine);if(k<1){cx.save();cx.setTransform(1,0,0,1,0,0);cx.globalCompositeOperation='destination-in';cx.fillStyle=`rgba(0,0,0,${k})`;cx.fillRect(0,0,w,h);cx.restore();}}
+  drawFace(R,i=>NYB.mark(i,S.ny.x));cx.restore();return;}
+ if(STYLE.face==='marks')drawFace(R);drawHands(S,R,mo,t,fine);cx.restore();}
+function drawHands(S,R,mo,t,fine){
  cx.fillStyle=cx.strokeStyle=PAL.hands;
  // soft outer pass: blurred edges pick up the liquid's colours (multiply blend)
  cx.filter=`blur(${R*(fine?.008:.02)}px)`;cx.globalAlpha=fine?.5:.7;
@@ -1128,15 +1139,15 @@ function drawClock(S,t){
  if(fine){hand(S.ha,R*.59,R*.016,R*.08,0,mo,t);hand(S.ma,R*.93,R*.011,R*.1,3,mo,t);cx.beginPath();cx.arc(0,0,R*.02,0,7);cx.fill();}
  else{hand(S.ha,R*.6,R*.06,R*.08,0,mo,t);hand(S.ma,R*.93,R*.04,R*.1,3,mo,t);cx.beginPath();cx.arc(0,0,R*.05,0,7);cx.fill();}
  if(STYLE.secs==='on')secondHand(S.sa,R,mo,t,fine);
- cx.filter='none';cx.restore();}
+ cx.filter='none';cx.globalAlpha=1;}
 
-function drawBoldFace(R){                           // (1.21.0) Bold hands: dots for the minutes, bars for every five, heavier numerals
+function drawBoldFace(R,vis=()=>1){                           // (1.21.0) Bold hands: dots for the minutes, bars for every five, heavier numerals
  cx.save();cx.fillStyle=cx.strokeStyle=PAL.core;cx.globalAlpha=1;cx.filter=`blur(${R*.004}px)`;cx.lineCap='round';
- for(let i=0;i<60;i++){const a=i*Math.PI/30,s=Math.sin(a),c=-Math.cos(a);
+ for(let i=0;i<60;i++){const k=vis(i);if(k<=0)continue;const a=i*Math.PI/30,s=Math.sin(a),c=-Math.cos(a);
   if(i%5===0){cx.lineWidth=R*(i%15===0?.05:.035);cx.beginPath();cx.moveTo(s*R*.96,c*R*.96);cx.lineTo(s*R*1.04,c*R*1.04);cx.stroke();}
-  else{cx.beginPath();cx.arc(s*R,c*R,R*.016,0,7);cx.fill();}}
+  else{cx.beginPath();cx.arc(s*R,c*R,R*.016*k,0,7);cx.fill();}}
  cx.font=`700 ${R*.2}px "Space Grotesk",-apple-system,system-ui,sans-serif`;cx.textAlign='center';cx.textBaseline='middle';
- [[12,0],[3,1],[6,2],[9,3]].forEach(([n,q])=>{const a=q*Math.PI/2,rr=R*.78;cx.fillText(n,Math.sin(a)*rr,-Math.cos(a)*rr+R*.014);});
+ [[12,0],[3,1],[6,2],[9,3]].forEach(([n,q])=>{if(vis(q*15)<=0)return;const a=q*Math.PI/2,rr=R*.78;cx.fillText(n,Math.sin(a)*rr,-Math.cos(a)*rr+R*.014);});
  cx.restore();}
 
 // ...and the clock is cut out of it, so the liquid shows only through wide hands (and the dotted ring and second hand)
@@ -1229,7 +1240,7 @@ function digitUniforms(){const w=W*D,h=H*D,R=Math.min(w,h)*.42,k=1.6/Math.min(w,
 // Battery: draw at 30 fps while calm; every frame through midnight, right after a touch and while the liquid is stirred.
 let lastDraw=-1e9;
 function frameGap(S,sinceTap){                      // milliseconds to wait between drawn frames
- if(S.gth&&S.gth[0]>0||sinceTap<1500)return 0;     // midnight, or just touched or stirred: every frame
+ if(S.ny||S.gth&&S.gth[0]>0||sinceTap<1500)return 0;     // midnight, or just touched or stirred: every frame
  return 1000/30-3;}                                  // calm: 30 fps
 // ---- sand (1.23.0; sand.js moves and draws the grains): what it shows now. A new pattern each minute, and each day starts
 // from a different one. The hour turns the pattern as it turns the liquid; midnight draws every grain into one heap,
@@ -1285,6 +1296,9 @@ function frame(ms){
  if(sandOn()){sandFrame(S,dt,sinceTap);return;}
  if(starsOn()){starFrame(S,dt);return;}
  if(lightsOn()){lightFrame(S,dt);return;}
+ let nz=0;if(S.ny){const y=S.ny.x,u1=1.6/Math.min(W,H),far=Math.hypot(.5*W,.5*H)*u1*1.2,r0=.42*1.6*.96;   // nz: how far the new year's colours reach
+  NYB.step(y,dt,{W,H,cx:W/2,cy:H/2,R:.42*Math.min(W,H),year:S.ny.year,calm:CALM.matches,push:FL&&((a,b,c,d)=>FL.stir(a,b,c,d,1))});
+  nz=y<0?NYB.bigR(y)*u1:y<1.5?r0+(far-r0)*(1-Math.pow(1-y/1.5,2.4)):0;}
  if(FL){FL.drive(fluidDrive(S));if(!S.frz)FL.step(dt);gl.disable(gl.BLEND);  // gpu-io shares the
   gl.useProgram(pr);gl.bindBuffer(gl.ARRAY_BUFFER,vbuf);gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,2,gl.FLOAT,false,0,0);  // context: put
   gl.activeTexture(gl.TEXTURE4);gl.bindTexture(gl.TEXTURE_2D,FL.on?FL.tex():null);gl.uniform1i(uFmap,4);gl.uniform1f(uFon,FL.on?1:0);gl.activeTexture(gl.TEXTURE0);}  // ours back
@@ -1293,10 +1307,13 @@ function frame(ms){
  gl.uniform2f(uR,lay.w,lay.h);gl.uniform1f(uT,t-tFz);gl.uniform1f(uP,Ph);
  gl.uniform1f(uPu,S.pu);gl.uniform1f(uHa,S.ha);gl.uniform1f(uMa,S.ma);gl.uniform1f(uSa,S.sa);
  gl.uniform4f(uGth,S.gth[0],S.gth[1],S.gth[2],0);gl.uniform1f(uHsp,S.hsp);gl.uniform1f(uSpw,S.spw);
- const w=tideStep(dt),m0=washed(S.dsd,mixN),m1=washed(S.dsd,mixN+1);
- gl.uniform3f(uDsd,...m0);gl.uniform3f(uDsn,...m1);gl.uniform4f(uTid,w?w.x:0,w?w.y:0,w&&w.back>=1?Math.max(w.R-.015,1e-4):0,0);
+ const w=S.ny?null:tideStep(dt),m0=[...washed(S.dsd,mixN)],m1=[...washed(S.dsd,mixN+1)];
+ if(nz>0){m0.splice(0,3,...washed(S.ny.mix,mixN));m1.splice(0,3,...washed(S.ny.old,mixN));}
+ gl.uniform2f(uNb,nz>0?(S.ny.x<0?1:Math.max(0,1-S.ny.x/.25)):0,NYB?NYB.time():0);
+ gl.uniform3f(uDsd,...m0);gl.uniform3f(uDsn,...m1);gl.uniform4f(uTid,w?w.x:0,w?w.y:0,nz||(w&&w.back>=1?Math.max(w.R-.015,1e-4):0),0);
  tiltStep(dt);gl.uniform2f(uTl,tilt[0],tilt[1]);if(digital())digitUniforms();
- gl.drawArrays(gl.TRIANGLES,0,3);drawClock(S,t);lay.end(flow>0,w);}
+ gl.drawArrays(gl.TRIANGLES,0,3);drawClock(S,t);lay.end(flow>0||!!S.ny,w);
+ if(S.ny){NYB.draw(S.ny.x,D,W,H,hex(PAL.core),hex(PAL.base),PAL.dark,STYLE.cut==='on'?2:PAL.dark?1:0);gl.useProgram(pr);gl.bindBuffer(gl.ARRAY_BUFFER,vbuf);gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,2,gl.FLOAT,false,0,0);}}
 requestAnimationFrame(frame);
 
 // Keep the screen awake. iPhone grants this only as part of a real tap, and a finger landing (pointerdown) may not count
