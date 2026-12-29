@@ -126,7 +126,9 @@ button.row{width:100%;background:none;border-width:0 0 1px;text-align:left;curso
 .row[aria-checked=true] .sw::after{left:23px}
 .seg div{display:flex;flex-wrap:wrap;border:1px solid var(--rule);border-radius:23px;padding:3px;gap:2px}
 .seg button{background:none;border:0;border-radius:999px;padding:7px 14px;min-height:44px;cursor:pointer;font:600 calc(13*var(--t)) var(--body);color:var(--mid)}
-@media(max-width:360px){.seg[data-k=mat] button{padding:7px 9px}}
+/* Made of: its four choices fill the row under the label, so they sit centred at every width */
+.seg[data-k=mat]>span,.seg[data-k=mat]>div{flex:1 0 100%;box-sizing:border-box}.seg[data-k=mat]{padding:10px 0 12px}
+.seg[data-k=mat] button{flex:1 1 auto;padding:7px 8px}
 .seg button[aria-pressed=true]{background:var(--teal);color:var(--ink)}
 #st .note{margin:6px 0 0;font:400 calc(12*var(--t))/1.45 var(--body);color:var(--mid)}
 #st .note:empty{display:none}
@@ -156,9 +158,10 @@ button.row{width:100%;background:none;border-width:0 0 1px;text-align:left;curso
 /* Share Liquid Clock (1.33.0): first in Settings and in About */
 .share{margin:0 0 20px;padding:4px 0;border:1px solid var(--rule);border-radius:16px;background:rgba(250,250,249,.05)}
 .share button{display:flex;align-items:center;gap:14px;width:100%;min-height:56px;box-sizing:border-box;padding:10px 14px;background:none;border:0;text-align:left;cursor:pointer;color:var(--text);font:400 calc(12*var(--t))/1.4 var(--body)}
-.share button+p+button{border-top:1px solid var(--rule)}
+.share p~button{border-top:1px solid var(--rule)}
 .share svg{flex:none;width:22px;height:22px;color:var(--teal)}
 .share span{flex:1;min-width:0;color:var(--mid)}
+.share small{font-size:inherit}.share [hidden]{display:none}
 .share b{display:block;font:600 calc(15*var(--t))/1.35 var(--body);color:var(--text)}
 .share i{font-style:normal;font-size:calc(18*var(--t));color:var(--mid)}
 #pn .share p{margin:0;padding:0 14px 10px 50px;font-size:calc(13*var(--t));color:var(--text)}#pn .share p:empty{display:none}
@@ -248,8 +251,8 @@ button.row{width:100%;background:none;border-width:0 0 1px;text-align:left;curso
 #ob .clip{margin:2px 0 12px}
 #ob .clip figure{display:none;margin:10px 0 0}
 #ob .clip.on figure{display:block}
-#ob video{display:block;width:200px;aspect-ratio:9/16;height:auto;border-radius:16px;border:1px solid var(--rule);background:#EDEAF7}
-#ob figcaption{margin:6px 0 0;font:400 calc(12*var(--t)) var(--body);color:var(--mid)}
+#ob video{display:block;margin:0 auto;width:200px;aspect-ratio:9/16;height:auto;border-radius:16px;border:1px solid var(--rule);background:#EDEAF7}
+#ob figcaption{margin:6px 0 0;text-align:center;font:400 calc(12*var(--t)) var(--body);color:var(--mid)}
 #ob .acts{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end;margin-top:16px}
 #ob .acts button{min-height:44px;padding:10px 18px;border-radius:999px;font:600 calc(14*var(--t)) var(--body);cursor:pointer;border:1px solid rgba(110,86,207,.7);background:none;color:var(--paper)}
 #ob .acts .primary{background:var(--teal);border-color:var(--teal);color:var(--ink)}
@@ -272,7 +275,7 @@ button.row{width:100%;background:none;border-width:0 0 1px;text-align:left;curso
 <div class="acts"><button type="button" class="primary" id="obNext">Next</button></div>
 </section>
 <section id="ob2" hidden>
-<div class="top"><span>2 of 2</span><button type="button" class="obskip">Skip</button></div>
+<div class="top"><span id="obStep2">2 of 2</span><button type="button" class="obskip" id="obSkip2">Skip</button></div>
 <h2 id="obT2" tabindex="-1"></h2>
 <p id="obWhy"></p>
 <p class="dev"><span id="obDev"></span> <button type="button" id="obChange" aria-expanded="false">Not right? Change</button></p>
@@ -581,7 +584,7 @@ cu.addEventListener('click',e=>{const b=e.target.closest('#cuDel');if(!b)return;
  if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Tap again to remove '+mineName(i);setTimeout(()=>{delete b.dataset.sure;b.textContent='Remove this palette'},4000);return;}  // two taps, so one slip can't lose it
  delete b.dataset.sure;mine[i]=null;palId='marquis';applyPalette();});
 
-const VERSION='1.33.0';
+const VERSION='1.34.0';
 document.getElementById('ver').textContent=VERSION;
 document.getElementById('mail').href='mailto:support@bitscribbles.com?subject='+encodeURIComponent('Liquid Clock '+VERSION);
 const hub=document.getElementById('hub'),tCol=document.getElementById('tCol'),tAbout=document.getElementById('tAbout');
@@ -596,7 +599,8 @@ function showCode(){codeSaid.textContent='';codeEl.showModal();}
 for(const el of document.querySelectorAll('.share')){
  const ic=p=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+p+'"/></svg>';
  el.innerHTML='<button type="button">'+ic('M12 15V3.5M7.8 7.4 12 3.2l4.2 4.2M8 10.5H6.5A1.5 1.5 0 0 0 5 12v7a1.5 1.5 0 0 0 1.5 1.5h11A1.5 1.5 0 0 0 19 19v-7a1.5 1.5 0 0 0-1.5-1.5H16')+'<span><b>Share Liquid Clock</b>Sends a link to the clock</span></button><p role="status"></p>'
-  +'<button type="button" aria-haspopup="dialog">'+ic('M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 18h2v2h-2zM18 14h2M14 18v2')+'<span><b>Show a code</b>For someone beside you to scan</span><i aria-hidden="true">›</i></button>';
+  +'<button type="button" aria-haspopup="dialog">'+ic('M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 18h2v2h-2zM18 14h2M14 18v2')+'<span><b>Show a code</b>For someone beside you to scan</span><i aria-hidden="true">›</i></button>'
+  +'<button type="button" class="how" aria-haspopup="dialog">'+ic('M7 2.5h10A1.5 1.5 0 0 1 18.5 4v16a1.5 1.5 0 0 1-1.5 1.5H7A1.5 1.5 0 0 1 5.5 20V4A1.5 1.5 0 0 1 7 2.5zM12 8.5v7M8.5 12h7')+'<span><b></b><small></small></span><i aria-hidden="true">›</i></button>';
  const [send,code]=el.querySelectorAll('button'),said=el.querySelector('p');
  send.onclick=async()=>{said.textContent='';
   if(navigator.share)try{await navigator.share({title:'Liquid Clock',text:'Liquid Clock: time, kept in moving colour. Free, no ads.',url:APP_URL});return;}catch(e){if(e.name==='AbortError')return;}
@@ -611,6 +615,7 @@ codeEl.addEventListener('keydown',e=>{if(e.key==='Escape')e.stopPropagation();})
 // go without one (and then show no cue). After an update with a new entry, a teal dot breathes at the centre and on the
 // About tab until About has been opened. New people (the welcome) never see it.
 const WHATS_NEW=[
+ {v:'1.34.0',d:'2026-12-29',items:['How to add the clock to a Home Screen, with a short video for iPhone. It\'s at the top of About and, in a browser, of Settings.']},
  {v:'1.33.0',d:'2026-12-29',items:['Share the clock with someone, by link or by a code to scan. It\'s at the top of Settings and of About.']},
  {v:'1.32.0',d:'2026-12-26',items:['Lights: a fourth material. The hands or digits are fairy lights on old wallpaper. Choose it under Material in Settings.','It has another side. Tap the wall, anywhere but the centre, to cross over, and again to come home. Drag over the lights to put them out for a few seconds.','Five new palettes, in their own Lights group under Colours. They work with the other materials too.']},
  {v:'1.31.0',d:'2026-12-24',items:['In Starlight, the clock lights the sky. The gas glows in its colours and curls behind the hands, and planets catch the light.','Each new minute is redrawn, pixel by pixel.','Things happen between taps: a shooting star, passing ships and, now and then, something less expected.']},
@@ -747,7 +752,7 @@ for(const e of['touchend','click'])addEventListener(e,()=>{if(tilted()&&!tiltAsk
 // ---- welcome: what it is and where the settings are; then, in a browser tab, how to install it ----
 // Device and browser detection follows Clear Tracker's (src/lib/install.ts); install clips per
 // claude/platform/install-clips/README.md: beside the written steps, browser tab only, iPhone only,
-// Safari's for Safari 27+, closed until tapped, fetched whole and played from memory, never cached offline.
+// Safari's for Safari 27+, closed until tapped in the welcome and playing at once from Settings or About, fetched whole and played from memory, never cached offline.
 const OS_N={iphone:'iPhone',ipad:'iPad',android:'Android',mac:'Mac',windows:'Windows',linux:'Linux',other:'another device'},
       BR_N={safari:'Safari',chrome:'Chrome',edge:'Edge',firefox:'Firefox',samsung:'Samsung Internet',other:'another browser'};
 function detectDevice(ua,touchMac){let os='other',br='other';
@@ -803,35 +808,38 @@ function installGuide(d,offer,safari){
  return{head:android?'Add it to your Home Screen':'Install it as an app',why,steps,note:''};}
 
 const ob=document.getElementById('ob'),ob1=document.getElementById('ob1'),ob2=document.getElementById('ob2'),obVid=document.getElementById('obVid');
-let obFrom=null,clipUrl=null,clipKey=null;
+let obFrom=null,obHow=false,clipUrl=null,clipKey=null;
 const $o=id=>document.getElementById(id);
 function obShow(n){ob1.hidden=n!==1;ob2.hidden=n!==2;ob.setAttribute('aria-labelledby','obT'+n);
  if(n===2)fillInstall();setTimeout(()=>$o('obT'+n).focus({preventScroll:true}),30);}
-function openWelcome(screen=1,from=null){obFrom=from;const tab=!installed();
+// how: opened from Settings or About, for the install steps alone, with the video already playing. In the welcome it's a tap away.
+function openWelcome(screen=1,from=null,how=false){obFrom=from;obHow=how;const tab=how||!installed();
+ $o('obStep2').textContent=how?'':'2 of 2';$o('obSkip2').textContent=how?'Close':'Skip';$o('obBack').hidden=how;$o('obDone').textContent=how?'Done':'Start the clock';
  $o('obNext').textContent=tab?'Next':'Start the clock';$o('obStep1').textContent=tab?'1 of 2':'';
- ob.classList.add('open');obShow(tab?screen:1);}
+ ob.classList.add('open');obShow(tab?screen:1);if(how)clipPlay();}
 function closeWelcome(){if(!ob.classList.contains('open'))return;ob.classList.remove('open');clipStop();
  store.set('lc.welcomed','1');store.set('lc.hinted','1');(obFrom||hub).focus({preventScroll:true});obFrom=null;}
 function fillInstall(){const d=device(),g=installGuide(d,!!installEvt,safariMajor(navigator.userAgent));
  $o('obT2').textContent=g.head;$o('obWhy').textContent=g.why;
- $o('obDev').textContent=`Looks like you’re using ${DEV_A[d.os]}, in ${BR_N[d.browser]}.`;
+ $o('obDev').textContent=installed()?`Already installed here. These steps are for ${DEV_A[d.os]}, in ${BR_N[d.browser]}.`:`Looks like you’re using ${DEV_A[d.os]}, in ${BR_N[d.browser]}.`;
  $o('obSteps').innerHTML=g.steps.map(x=>'<li>'+x+'</li>').join('');
  $o('obNote').textContent=g.note;$o('obInstall').hidden=!installEvt;
  $o('obDone').classList.toggle('primary',!installEvt);$o('obInstall').classList.toggle('primary',!!installEvt);
  if(g.clip!==clipKey)clipStop();clipKey=g.clip;const c=CLIPS[g.clip];$o('obClip').hidden=!c;
  if(c){$o('obPlay').textContent=`▶ Show me how · ${c.secs} s video`;$o('obCap').textContent=`${BR_N[d.browser]}, step by step · no sound`;
-  obVid.poster=c.poster;obVid.setAttribute('aria-label',c.label);}}
+  obVid.poster=c.poster;obVid.setAttribute('aria-label',c.label);if(obHow)clipPlay();}}
 function clipStop(){obVid.pause();obVid.removeAttribute('src');obVid.load();$o('obClip').classList.remove('on');
  $o('obPlay').setAttribute('aria-expanded','false');if(clipKey&&CLIPS[clipKey])$o('obPlay').textContent=`▶ Show me how · ${CLIPS[clipKey].secs} s video`;
  if(clipUrl){URL.revokeObjectURL(clipUrl);clipUrl=null;}}
-$o('obPlay').addEventListener('click',()=>{const c=CLIPS[clipKey];if(!c)return;
- if($o('obClip').classList.contains('on')){clipStop();return;}
+function clipPlay(){const c=CLIPS[clipKey];if(!c||$o('obClip').classList.contains('on'))return;
  $o('obClip').classList.add('on');$o('obPlay').setAttribute('aria-expanded','true');$o('obPlay').textContent='Hide the video';
  const still=CALM.matches;obVid.controls=still;obVid.autoplay=!still;
  // fetched whole: iPhone Safari plays streamed video only if the server's byte ranges are just so
- fetch(c.src).then(r=>r.ok?r.blob():Promise.reject(r.status)).then(b=>{if(!$o('obClip').classList.contains('on'))return;
+ const key=clipKey,now=()=>key===clipKey&&!clipUrl&&$o('obClip').classList.contains('on');   // still wanted, and not another browser's by now
+ fetch(c.src).then(r=>r.ok?r.blob():Promise.reject(r.status)).then(b=>{if(!now())return;
    clipUrl=URL.createObjectURL(b);obVid.src=clipUrl;if(!still)obVid.play().catch(()=>{});})
-  .catch(()=>{$o('obCap').textContent='The video needs an internet connection. The steps above say the same.';});});
+  .catch(()=>{$o('obCap').textContent='The video needs an internet connection. The steps above say the same.';});}
+$o('obPlay').addEventListener('click',()=>$o('obClip').classList.contains('on')?clipStop():clipPlay());
 // "Not right? Change"
 const obOs=$o('obOs'),obBr=$o('obBr');
 obOs.innerHTML=Object.keys(OS_N).map(k=>`<option value="${k}">${k==='other'?'Another device':OS_N[k]}</option>`).join('');
@@ -851,9 +859,12 @@ ob.addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation();close
  if(e.key!=='Tab')return;const f=[...ob.querySelectorAll('button,select,video[controls]')].filter(x=>x.offsetParent&&!x.closest('[hidden]'));
  if(!f.length)return;const a=f[0],z=f[f.length-1];
  if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus();}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus();}});
-// About → How to install (browser tabs only)
+// How to install: in the card at the top of Settings, in a browser tab only; in About always, to show someone else or for another device
 $o('howWrap').hidden=installed();
-$o('howTo').addEventListener('click',()=>{closePanel();openWelcome(2,hub);});
+document.querySelectorAll('.how').forEach(b=>{const g=installGuide(device(),false,safariMajor(navigator.userAgent));
+ b.querySelector('b').textContent=g.head.replace('Add it to','Add to').replace(' it ',' the clock ');b.querySelector('small').textContent=g.clip?'A short video and the steps':'How to, step by step';
+ b.hidden=installed()&&!b.closest('#vAbout');});
+document.querySelectorAll('.how,#howTo').forEach(b=>b.addEventListener('click',()=>{closePanel();openWelcome(2,hub,true);}));
 // first visit: the welcome; anyone who has already been here (they've seen the old hint) isn't shown it
 if(!EMBED&&!store.get('lc.welcomed')&&!store.get('lc.hinted')){store.set('lc.seen',WHATS_NEW[0].v);setTimeout(()=>openWelcome(1),600);}
 wnCue();
