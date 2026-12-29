@@ -76,10 +76,14 @@ with sync_playwright() as p:
     v = pg.evaluate("[[10,58,50],[10,59,30],[11,0,0],[11,0,30],[11,1,10]].map(a=>(at(...a),[STARS.now.rot,STARS.now.trail]))")
     ok(v[0][0] == 0 and v[4][0] == 0 and abs(v[2][0]) > 10 and abs(v[1][0] - v[3][0]) < .1 and v[1][1] * v[3][1] < 0, f'the hour: the stars wheel one way, then back {[round(x[0],1) for x in v]}')
     pg.evaluate("STYLE.hours='off'"); ok(pg.evaluate("(at(10,59,30),STARS.now.rot)") == 0, 'not with Spin off'); pg.evaluate("STYLE.hours='spin'")
-    w = pg.evaluate("(at(23,59,58),window.s0=STARS.sky,[STARS.now.suck,glow(.3,-.12),glow(-.2,.2)])"); pg.mouse.click(250, 90)
-    ok(w[0] > .9 and w[2] < 30 and pg.evaluate("STARS.jumping") == -1, f'midnight: a black hole at the centre, and no jumps ({w[2]:.0f})')
+    w = pg.evaluate("(at(23,59,58),window.s0=STARS.sky,[STARS.now.suck,glow(.3,-.12),[.12,.2,.28,.36].flatMap(r=>[1,2,3,4,5].map(a=>on(a,r))).reduce((a,b)=>a+b)/20])"); pg.mouse.click(250, 90)
+    ok(w[0] > .9 and w[2] < 60 and pg.evaluate("STARS.jumping") == -1, f'midnight: a dark world at the centre, and no jumps ({w[2]:.0f})')
     z = pg.evaluate("[new Date(2026,11,23,0,0,2),new Date(2026,11,23,0,0,5),new Date(2026,11,23,0,0,20)].map(t=>{off=t-Date.now();starFrame(state(),.05);return[STARS.sky-s0,STARS.now.suck]})")
     ok(z[0][0] == 0 and z[0][1] > .9 and z[1][0] == 1 and z[2][1] == 0, f"it holds for four seconds, then lets go under the new day's sky {z}")
+
+    # its rings go all the way round: across the line on the left where their texture meets itself, the light hardly changes (1.39.1)
+    g = page(STARS, viewport={"width": 800, "height": 800}); m = g.evaluate("""(STYLE.face='plain',STYLE.secs='off',at(23,59,58),[...Array(30).keys()].map(i=>{const a=(1.5+i*.05)*STARS.now.suck/2,f=v=>glow(-.966*a-.259*v,-.259*a+.966*v);return Math.abs(f(.012)-f(-.012))}).reduce((a,b)=>a+b)/30)"""); g.context.close()
+    ok(m < 4, f"no seam in the rings of midnight's world ({m:.1f})")
 
     # the sky answers the clock (1.31.0)
     q = pg.evaluate("(STYLE.face='plain',STYLE.secs='off',[[3,2],[6,32]].map(([h,m])=>(at(h,m,30),[glow(.45,.24),glow(.55,.28),glow(.35,.26)].reduce((a,b)=>a+b)/3)))"); pg.evaluate("STYLE.face='marks';STYLE.secs='on'")

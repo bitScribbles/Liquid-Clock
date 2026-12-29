@@ -13,7 +13,7 @@ const NOISE=`float h1(vec2 p){p=fract(p*vec2(.1031,.1030));p+=dot(p,p.yx+33.33);
 float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h1(i),h1(i+vec2(1,0)),f.x),mix(h1(i+vec2(0,1)),h1(i+vec2(1,1)),f.x),f.y);}
 float pn(vec2 p,float w){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);float a=mod(i.x,w),b=mod(i.x+1.,w);return mix(mix(h1(vec2(a,i.y)),h1(vec2(b,i.y)),f.x),mix(h1(vec2(a,i.y+1.)),h1(vec2(b,i.y+1.)),f.x),f.y);}
 float fbm(vec2 p){float v=0.,a=.5;for(int i=0;i<5;i++){v+=a*n(p);p=mat2(1.6,1.2,-1.2,1.6)*p+3.1;a*=.5;}return v;}`;
-// the sky, at half size: gas and dust, a world (five kinds, one after another), midnight's black hole, and hyperspace's tunnel
+// the sky, at half size: gas and dust, a world (five kinds, one after another), midnight's dark world, and hyperspace's tunnel
 const SKY=`precision highp float;uniform vec2 r,vp,look,asp;uniform float t,seed,place,zoom,tun,rot,suck,T;uniform vec3 cb,g1,g2;
 uniform float ha,ma,sa,dg,lit,run,ig,og,nr;uniform vec4 rip,boom;uniform float bs;uniform vec2 mv;uniform vec3 ch,cm;uniform sampler2D lt;float mask=0.;vec2 PL;${NOISE}
 vec2 off(vec2 p,vec2 u,float l){return p-u*clamp(dot(p,u),.10,l);}   // from the nearest point of a blade
@@ -27,6 +27,20 @@ float world(vec2 p,vec2 c,float R,vec3 a,vec3 b,vec2 L,inout vec3 col,float band
  float s=band>0.?n(vec2(q.x*1.2+seed,(q.y+q.x*.25)*9.+1.6*n(q*4.+seed)))*.7+.3*fbm(q*5.+seed):fbm(q/(.55+z)*2.6+seed);
  vec3 c2=mix(a,b,smoothstep(.3,.7,s))*l;c2+=a*pow(1.-z,3.)*l*.9;if(lit>0.)c2+=lamp(R,q,z)*(.35+.9*s)*lit*(R>1.?.45:1.);col=mix(col,c2,m);
  col+=a*exp(-max(d-1.,0.)*9.)*(1.-m)*.38*smoothstep(-.5,.9,dot(normalize(q+1e-4),normalize(L)));return m;}
+vec3 dark(vec3 c,vec3 c0,vec2 p,float R){float gone=smoothstep(.1,.45,suck);c=mix(c,c0,gone);mask*=1.-gone;                       // midnight's dark world, with its rings
+ float h=suck*.5,e=3./r.y,m=smoothstep(h+e,h-e,R),on=min(1.,suck*4.);vec2 q=p/max(h,.01);float d=R/max(h,.01),z=sqrt(max(0.,1.-d*d));
+ vec3 hot=mix(vec3(1.,.93,.82),g1*1.4,.45);float to=dot(q/max(d,1e-3),vec2(-.80,.60)),band=n(vec2(q.x*1.2+seed,(q.y-q.x*.2)*7.+1.6*n(q*3.+seed)));
+ vec3 b=hot*(.010+.030*smoothstep(.35,.8,band))*(.3+.7*z);
+ b+=hot*(pow(1.-z,3.5)*smoothstep(-.1,1.,to)*1.5+pow(1.-z,7.)*.35)*(.55+.45*band);                                                  // lit from behind: a thin crescent
+ if(d<1.){float k=smoothstep(.25,1.05,suck);vec2 v=q/(.62+z*.6)*3.+seed*1.7;v+=.9*vec2(fbm(v*1.1),fbm(v*1.1+7.));                  // it cracks as midnight comes nearer
+  float r1=abs(2.*n(v)-1.),r2=abs(2.*n(v*2.7+4.)-1.),dep=smoothstep(.62-.32*k,.80-.18*k,fbm(v*.8+3.)),br=.4+.6*n(v*4.+T*.7);
+  float vein=(exp(-r1*20.)+.5*exp(-r2*14.)*exp(-r1*2.5))*br*dep;b+=(ch*(vein*1.05+exp(-r1*4.)*dep*.16)+vec3(1.,.85,.7)*vein*vein*.3)*smoothstep(0.,.4,z)*mix(1.,mix(.10,1.,smoothstep(.5,.9,d)),nr);}
+ c=mix(c,b,m);
+ c+=hot*on*(1.-m)*(exp(-(d-1.)*22.)*(.30+.85*smoothstep(-.2,1.,to))+exp(-(d-1.)*5.)*.30*smoothstep(-.5,1.,to));
+ vec2 u=mat2(.966,-.259,.259,.966)*p;u.y*=4.2;float a=length(u)/max(h,.01),an=atan(u.y,u.x)/6.2831853+.5;                             // pn: the grain of the rings meets itself all the way round
+ float dk=smoothstep(1.30,1.42,a)*smoothstep(3.5,2.3,a)*(.25+.75*pn(vec2(an*18.,a*11.-T*.5),18.))*(1.-.85*smoothstep(.07,.02,abs(a-2.05)));
+ float front=smoothstep(.02,-.02,u.y);dk*=max(front,1.-m)*(1.-max(nr,.55)*m);float sh=mix(1.,.15,smoothstep(0.,1.6,u.y/max(h,.01))*smoothstep(-.2,.5,-to)*smoothstep(2.6,1.2,d));
+ return c+mix(hot,g1*1.6,.35)*dk*sh*(.30+.45*smoothstep(-1.,1.,to))*min(1.,suck*3.);}
 void main(){vec2 p=(gl_FragCoord.xy-.5*r)/min(r.x,r.y)*2.,p0=p;
  vec2 q=vp+(p-vp)*zoom;float cs=cos(rot),sn=sin(rot);q=mat2(cs,-sn,sn,cs)*q;
  float R=length(p)+1e-4;if(suck>0.){float k=suck/(R+.02),a=k*k*.55;q=mat2(cos(a),-sin(a),sin(a),cos(a))*q*(1.+k*k*.9);}
@@ -64,8 +78,7 @@ if(boom.w>0.){float x=length(p-boom.xy);L+=vec3(1.,.66,.40)*exp(-x*2.6)*boom.w*1
   c+=hotc*fire*(.25+1.5*heat)*boom.w;
   vec2 sq=vec2(a.x*.94+a.y*.34,(a.y*.94-a.x*.34)*2.6);float w=length(sq)-2.2*bs*bt;c+=mix(vec3(1.,.8,.6),g1,.35)*exp(-w*w*900.)*.55*exp(-bt*1.5)*smoothstep(.35,.62,n(sq*5.+seed))*boom.w*smoothstep(.1,.3,bt);   // a broken wave of light, tilted away
   float fl=exp(-max(bt-.10,0.)*3.4)*smoothstep(0.,.08,bt);c+=(vec3(1.,.95,.86)*exp(-x*x*420.)*2.2+vec3(1.,.74,.48)*exp(-x*11.)*.4)*fl*boom.w;}
- if(suck>0.){float gone=smoothstep(.1,.45,suck);c=mix(c,c0,gone);mask*=1.-gone;float h=suck*.5;c*=smoothstep(h*.94,h*1.06,R);float ring=exp(-abs(R-h*1.13)/(.02+h*.05));vec2 e=vec2(p.x,p.y*4.2);float a=length(e),dk=smoothstep(h*1.15,h*1.6,a)*smoothstep(h*3.6,h*1.7,a)*(.55+.45*n(vec2(atan(e.y,e.x)*3.,a*22./max(h,.05)-T*3.)));
-  vec3 hot=mix(vec3(1.,.93,.82),g1*1.4,.35);c+=hot*ring*1.1*min(1.,suck*4.);float front=smoothstep(.01,-.01,p.y)+smoothstep(h*.94,h*1.06,R);c+=hot*dk*min(front,1.)*(1.-nr*smoothstep(h*1.05,h*.95,R))*.9*min(1.,suck*3.);}
+ if(suck>0.)c=dark(c,c0,p,R);
  if(tun>0.){vec2 u=p-vp;float a=length(u)+1e-3,lr=log(a),an=atan(u.y,u.x+1e-5)/6.2831853+.5+.05*lr+.025*T;
   float s1=pn(vec2(an*14.,lr*1.1-T*3.2),14.),s2=pn(vec2(an*46.,lr*.8-T*5.),46.),s3=pn(vec2(an*130.,lr*.35-T*6.5),130.);
   float v=s1*.5+s2*.32+s3*.18;vec3 h=mix(vec3(.01,.05,.20),vec3(.10,.38,.95),smoothstep(.3,.62,v));h=mix(h,vec3(.72,.9,1.),smoothstep(.60,.80,v)*.8);
@@ -204,7 +217,7 @@ const api={canvas:c,at:-1e9,lost:false,
     if(t>=JUMP)ev=null;}}
   if(s.spw>0){const h=Math.max(-60,Math.min(60,s.hsp)),v=SPIN*s.spw*Math.sin(Math.PI*h/60);                    // the hour: the stars wheel one way through the
    o.rot=-SPIN*s.spw*60/Math.PI*(1+Math.cos(Math.PI*h/60));o.trail=v*.75;o.amp+=.3*Math.abs(v)/SPIN;}          // minute before it, and back through the one after
-  if(Y)nyStep(Y,dt,still,s);else if(o.midnight){const x=s.mx,k=still?.15:1,g=x<0?Math.pow(ss(-60,-1,x),1.6):1,t=x+3;                          // midnight: a black hole grows at the centre, draws the
+  if(Y)nyStep(Y,dt,still,s);else if(o.midnight){const x=s.mx,k=still?.15:1,g=x<0?Math.pow(ss(-60,-1,x),1.6):1,t=x+3;                          // midnight: a dark world grows at the centre, draws the
    o.suck=.95*g*(1-(x<4?0:ss(7,8.1,t)));o.trail+=.05*g*(1-ss(7,8.1,t));                                        // stars in, holds for four seconds, then lets them all go
    if(x>=4){const b=Math.exp(-Math.max(0,t-8)*1.1)*ss(7.4,8,t);o.str+=.5*b*k*ss(7.7,8.3,t);o.sp+=.6*b*k;o.zoom=1+.8*k*Math.pow(1-ss(7,10,t),2);}}
   // the minute's turn: for about two seconds before the old figures' pixels go out, and for three after the new ones' are lit; and the light swells a little
@@ -237,7 +250,7 @@ const api={canvas:c,at:-1e9,lost:false,
   gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);u=clk.u;gl.useProgram(clk.P);gl.disableVertexAttribArray(eLoc);gl.bindBuffer(gl.ARRAY_BUFFER,quad);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);gl.bindTexture(gl.TEXTURE_2D,tt);
   gl.uniform2f(u.r,c.width,c.height);{const q=.5*(1-ss(0,2.5,Math.min(s.s,60-s.s)));gl.uniform4fv(u.cut,cut);gl.uniform4f(u.mv2,far[0]*q,far[1]*q,-far[0]*(1-q),-far[1]*(1-q));}gl.uniform1i(u.ty,1);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,ot);gl.activeTexture(gl.TEXTURE0);gl.uniform4f(u.tb,0,0,1.14,s.lines&&s.lines.length>1?1.14:.57);gl.uniform2f(u.mv,s.tilt[0]*.035,s.tilt[1]*.035);
   F(u,{ha:s.ha,ma:s.ma,sa:s.sa,T:calm()?0:T%1000,dg:s.lines?1:0,dim:o.dim,k:k1,k2,rd,two:s.lines&&s.lines.length>1?1:0,fw:s.fine?.55:1,marks:+s.marks,run:s.run?o.vis:0,dots:s.dots?calm()?.6:1:0,flare:.4*s.pu,vis:o.vis});gl.uniform3fv(u.ch,p.h);gl.uniform3fv(u.cm,p.m);gl.drawArrays(gl.TRIANGLES,0,3);}};
-// ---- New Year: the markings are stars that drift off; stars rush in and make each number inside a growing black hole; at midnight it goes
+// ---- New Year: the markings are stars that drift off; stars rush in and make each number on a growing dark world; at midnight it goes
 // up as an exploding star, under a new sky; then the stars draw the year as a constellation, and every note of the tune sets off a starburst
 const FIG=(()=>{const sm=(...P)=>{const o=[];for(let i=0;i<P.length-1;i++){const a=P[Math.max(0,i-1)],b=P[i],c=P[i+1],d=P[Math.min(P.length-1,i+2)];for(let j=0;j<10;j++){const t=j/10,f=k=>.5*(2*b[k]+(c[k]-a[k])*t+(2*a[k]-5*b[k]+4*c[k]-d[k])*t*t+(3*b[k]-a[k]-3*c[k]+d[k])*t*t*t);o.push([f(0),f(1)]);}}o.push(P[P.length-1]);return o;},
   el=(x,y,a,b,s=0)=>[...Array(41).keys()].map(i=>{const q=s+i/40*6.2832;return[x+a*Math.sin(q),y+b*Math.cos(q)];}),turn=L=>L.map(l=>l.map(([x,y])=>[-x,-y]));
