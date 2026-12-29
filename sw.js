@@ -10,7 +10,6 @@ const ASSETS = [
     'lib/gpu-io.min.js',
     'sand.js',
     'stars.js',
-    'lights.js',
     'bubbles.js',
     'reminders.js',
     'favicon.png',

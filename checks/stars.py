@@ -15,11 +15,12 @@ STILL = """window.requestAnimationFrame=()=>0;const gc=HTMLCanvasElement.prototy
 HTMLCanvasElement.prototype.getContext=function(t,o){return gc.call(this,t,t==='webgl'?{...o,preserveDrawingBuffer:true}:o)};try{localStorage.setItem('lc.welcomed','1')}catch(e){}"""
 STARS = """if(!sessionStorage.getItem('x')){sessionStorage.setItem('x',1);localStorage.setItem('lc.palette','deepblue');localStorage.setItem('lc.style','{"mat":"stars","secs":"on","face":"marks","h24":"off"}')}"""
 # at(h, m, s, n): n steps of 1/20 s, ending at that time. glow(x, y): how bright it is round a spot (centre 0, 0; short side -1 to 1).
-# px(), diff(): the whole picture, small, and how far two are apart (0 to 1)
+# px(), diff(): the whole picture, small, and how far two are apart (0 to 1); far(): how much of the picture has clearly changed since A (0 to 1)
 TOOLS = """()=>{window.at=(h,m,s,n=3)=>{const t=new Date(2026,11,22,h,m,0).getTime()+s*1000;let S;for(let i=n-1;i>=0;i--){off=t-i*50-Date.now();S=state();S.pu=0;starFrame(S,.05);}};
 const read=(sx,sy,w,h,W2,H2)=>{const c=document.createElement('canvas');c.width=W2;c.height=H2;const x=c.getContext('2d');x.drawImage(STARS.canvas,sx,sy,w,h,0,0,W2,H2);return x.getImageData(0,0,W2,H2).data;};
 window.px=()=>read(0,0,STARS.canvas.width,STARS.canvas.height,60,100);window.diff=(a,b)=>{let s=0;for(let i=0;i<a.length;i++)s+=Math.abs(a[i]-b[i]);return s/a.length/255*4/3;};
 window.glow=(x,y)=>{const k=Math.min(W,H)*D/2,X=W*D/2+x*k,Y=H*D/2-y*k,d=read(X-3,Y-3,6,6,6,6);let m=0;for(let i=0;i<d.length;i+=4)m+=(d[i]+d[i+1]+d[i+2])/3;return m/(d.length/4);};
+window.far=A=>{const d=px();let n=0;for(let i=0;i<d.length;i+=4)n+=Math.abs(A[i]-d[i])+Math.abs(A[i+1]-d[i+1])+Math.abs(A[i+2]-d[i+2])>45;return n/(d.length/4);};
 window.on=(a,r,o=0)=>glow(Math.sin(a+o)*r,Math.cos(a+o)*r);window.mean=()=>{const d=px();let m=0;for(let i=0;i<d.length;i+=4)m+=(d[i]+d[i+1]+d[i+2])/3;return m/(d.length/4);};}"""
 fails = []
 def ok(cond, msg):
@@ -62,11 +63,11 @@ with sync_playwright() as p:
     # a tap: the jump
     pg.mouse.move(250, 90); pg.mouse.down(); pg.mouse.move(180, 120, steps=4); pg.mouse.up(); ok(pg.evaluate("STARS.jumping===-1"), "a drag isn't a jump")
     k = pg.evaluate("(at(10,9,20,2),window.A=px(),stirBy(60,200,200,260,.1),at(10,9,20,10),diff(A,px()))"); ok(k > .004, f'a drag looks around ({k:.3f})')
-    pg.evaluate("STARS.at=-1e9;at(10,9,30,120);window.n0=STARS.sky;window.A=px();window.M=mean()")
+    pg.evaluate("STARS.at=-1e9;at(10,9,30,120);window.n0=STARS.sky;window.A=px()")
     pg.mouse.click(250, 90); pg.evaluate("at(10,9,31,8)"); a = pg.evaluate("STARS.jumping"); pg.mouse.click(60, 480); c2 = pg.evaluate("STARS.jumping")
     ok(a > .3 and c2 == a, 'a tap away from the centre jumps, and a second one waits for the first')
-    t = pg.evaluate("[(at(10,9,33,30),STARS.now.tun),Math.max(...[1,2,3,4,5,6,7,8].map(i=>(at(10,9,33+i/10,2),mean()))),glow(...[Math.sin(state().ma)*.5,Math.cos(state().ma)*.5]),(at(10,9,37,80),STARS.jumping),STARS.sky-n0,diff(A,px())]")
-    ok(t[0] == 1 and t[1] > pg.evaluate("M") + 15 and t[2] > 200, f'hyperspace fills the screen, and the hands stay bright ({t[1]:.0f}, {t[2]:.0f})')
+    t = pg.evaluate("[(at(10,9,33,30),STARS.now.tun),Math.min(...[1,2,3,4,5,6,7,8].map(i=>(at(10,9,33+i/10,2),far(A)))),glow(...[Math.sin(state().ma)*.5,Math.cos(state().ma)*.5]),(at(10,9,37,80),STARS.jumping),STARS.sky-n0,diff(A,px())]")
+    ok(t[0] == 1 and t[1] > .6 and t[2] > 200, f'hyperspace fills the screen, and the hands stay bright ({t[1]:.2f}, {t[2]:.0f})')   # by how much changes, not how bright it is: the tunnel's brightness comes and goes, and drifting alone changes about .04
     ok(t[3] == -1 and t[4] == 1 and t[5] > .02, f'five seconds later it is another sky ({t[5]:.2f})')
     pg.mouse.click(160, 284); pg.wait_for_timeout(500); o = pg.evaluate("[pn.classList.contains('open'),STARS.jumping]"); pg.mouse.click(4, 4); pg.wait_for_timeout(100)
     ok(o == [True, -1] and pg.evaluate("[pn.classList.contains('open'),STARS.jumping]") == [False, -1], "the centre still opens Settings, and the tap that closes them isn't a jump")
