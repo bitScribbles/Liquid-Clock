@@ -88,7 +88,7 @@ void main(){float z=fract(a.z-trav);vec2 h=at(z,-rot),t=at(z+str,-rot+trail);
  gl_Position=vec4(P*px/asp,0.,1.);}`;
 const STARF=`precision highp float;varying vec4 v;varying vec3 col;varying float br;void main(){float d=length(vec2(v.x-clamp(v.x,0.,v.z),v.y))/v.w;gl_FragColor=vec4(col*br*(exp(-d*d*1.6)+.10*exp(-d*1.1)),0.);}`;
 // the clock: blades of light, drawn over everything. Its alpha darkens what's behind a little, so the time is always clear
-const CLK=`precision highp float;uniform vec2 r;uniform float ha,ma,sa,T,dg,dim,fw,marks,run,flare,vis;uniform vec2 mv;uniform vec3 ch,cm;uniform sampler2D tx;uniform sampler2D ty;uniform vec4 tb,cut,mv2;uniform float two,k,k2,rd;${NOISE}
+const CLK=`precision highp float;uniform vec2 r;uniform float ha,ma,sa,T,dg,dim,fw,marks,run,flare,vis,dots;uniform vec2 mv;uniform vec3 ch,cm;uniform sampler2D tx;uniform sampler2D ty;uniform vec4 tb,cut,mv2;uniform float two,k,k2,rd;${NOISE}
 float seg(vec2 p,vec2 a,vec2 b){vec2 q=p-a,s=b-a;return length(q-s*clamp(dot(q,s)/dot(s,s),0.,1.));}
 void add(inout vec3 c,inout float al,float d,float w,vec3 k,float g){float e=1.5/(min(r.x,r.y)*.5);
  float x=max(d-w*.55,0.);float core=smoothstep(w*.55+e,w*.55-e,d),in2=smoothstep(w+e*1.5,w*.6,d);
@@ -124,6 +124,10 @@ void main(){vec2 p=(gl_FragCoord.xy-.5*r)/min(r.x,r.y)*2.-mv;vec3 c=vec3(0.);flo
    al=max(al,max(max(smoothstep(.02,.4,s.r)*f1,smoothstep(.02,.4,r2)*f2),min(1.,s.b*1.1)*.5));}}
  float back=mod(sa-an,6.2831853),rr=dg>.5?.90:.93;vec2 sp=vec2(sin(sa),cos(sa))*rr;   // the seconds: a comet running round
  float tl=exp(-back*3.4)*exp(-pow(abs(R-rr)/(.0045+.004*exp(-back*6.)),2.));vec3 sc=mix(cm,vec3(1.),.6)*run;c+=sc*tl*.75;float ds=length(p-sp);c+=vec3(run)*smoothstep(.017,.010,ds)+sc*exp(-ds*38.)*.7;
+ if(dots>.5){float k=.10471976,i=mod(floor(an/k+.5)+60.,60.),s=sa/k,x=s-i,g=x>=0.?exp(-x*3.5)*smoothstep(0.,.1,x):0.,was=x<0.?1.-smoothstep(0.,.7,s-i*.018):0.,v=max(x>=0.?smoothstep(0.,.18,x):0.,was);   // sixty small stars, one for each second (secDot in index.html), and each brightens in turn
+  v=.2+.8*v;g*=step(.8,dots);   // no flash with reduce motion
+  float w=mod(i,15.)<.5?.0125:mod(i,5.)<.5?.0100:.0068,d=length(p-vec2(sin(i*k),cos(i*k))*rr),e=1.5/min(r.x,r.y)*2.;w*=.7+.3*v+.5*g;
+  vec3 ik=mix(cm,vec3(1.),.72);float m=smoothstep(w+e,w-e*.5,d);c+=ik*(m+exp(-max(d-w,0.)*58.)*(.32+.7*g))*v;al=max(al,m*.9*v);}
  gl_FragColor=vec4(c,clamp(al*dim,0.,1.))*vis;}`;
 // one glowing line (a shooting star, or part of a ship): from A to B, w wide, fading to its tail by f
 const LINV=`precision highp float;attribute vec3 e;uniform vec2 A,B,px,asp;uniform float w;varying vec4 v;void main(){vec2 a=A/px,b=B/px;float len=length(b-a);vec2 d=len>.01?(b-a)/len:vec2(1,0),s=vec2(-d.y,d.x);float W=w*3.;
@@ -232,7 +236,7 @@ const api={canvas:c,at:-1e9,lost:false,
   if(hap)small(p,D);if(s.ny)nyDraw(p,s,s.ny);
   gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);u=clk.u;gl.useProgram(clk.P);gl.disableVertexAttribArray(eLoc);gl.bindBuffer(gl.ARRAY_BUFFER,quad);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);gl.bindTexture(gl.TEXTURE_2D,tt);
   gl.uniform2f(u.r,c.width,c.height);{const q=.5*(1-ss(0,2.5,Math.min(s.s,60-s.s)));gl.uniform4fv(u.cut,cut);gl.uniform4f(u.mv2,far[0]*q,far[1]*q,-far[0]*(1-q),-far[1]*(1-q));}gl.uniform1i(u.ty,1);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,ot);gl.activeTexture(gl.TEXTURE0);gl.uniform4f(u.tb,0,0,1.14,s.lines&&s.lines.length>1?1.14:.57);gl.uniform2f(u.mv,s.tilt[0]*.035,s.tilt[1]*.035);
-  F(u,{ha:s.ha,ma:s.ma,sa:s.sa,T:calm()?0:T%1000,dg:s.lines?1:0,dim:o.dim,k:k1,k2,rd,two:s.lines&&s.lines.length>1?1:0,fw:s.fine?.55:1,marks:+s.marks,run:s.run?o.vis:0,flare:.4*s.pu,vis:o.vis});gl.uniform3fv(u.ch,p.h);gl.uniform3fv(u.cm,p.m);gl.drawArrays(gl.TRIANGLES,0,3);}};
+  F(u,{ha:s.ha,ma:s.ma,sa:s.sa,T:calm()?0:T%1000,dg:s.lines?1:0,dim:o.dim,k:k1,k2,rd,two:s.lines&&s.lines.length>1?1:0,fw:s.fine?.55:1,marks:+s.marks,run:s.run?o.vis:0,dots:s.dots?calm()?.6:1:0,flare:.4*s.pu,vis:o.vis});gl.uniform3fv(u.ch,p.h);gl.uniform3fv(u.cm,p.m);gl.drawArrays(gl.TRIANGLES,0,3);}};
 // ---- New Year: the markings are stars that drift off; stars rush in and make each number inside a growing black hole; at midnight it goes
 // up as an exploding star, under a new sky; then the stars draw the year as a constellation, and every note of the tune sets off a starburst
 const FIG=(()=>{const sm=(...P)=>{const o=[];for(let i=0;i<P.length-1;i++){const a=P[Math.max(0,i-1)],b=P[i],c=P[i+1],d=P[Math.min(P.length-1,i+2)];for(let j=0;j<10;j++){const t=j/10,f=k=>.5*(2*b[k]+(c[k]-a[k])*t+(2*a[k]-5*b[k]+4*c[k]-d[k])*t*t+(3*b[k]-a[k]-3*c[k]+d[k])*t*t*t);o.push([f(0),f(1)]);}}o.push(P[P.length-1]);return o;},
