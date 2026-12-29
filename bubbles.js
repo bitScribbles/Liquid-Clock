@@ -187,5 +187,5 @@ const NYSND=(()=>{let ctx=null,out=null,timer=0,at=0,xNow=null,noise=null,wet=nu
   start(f){xNow=f;at=f()-.02;idx=0;clearInterval(timer);timer=setInterval(tick,60);tick();},
   stop(){clearInterval(timer);xNow=null;if(ctx){const t=ctx.currentTime;hiss.gain.cancelScheduledValues(t);hiss.gain.setTargetAtTime(0,t,.1);}},
   mute(on){if(out)out.gain.setTargetAtTime(on?0:.82,ctx.currentTime,.03);},
-  hit(r,p){if(ctx&&ctx.state==='running')V.bloop(ctx,out,ctx.currentTime+.002,{f:[523.3,587.3,659.3,784,880,1046.5,1318.5,1568][Math.max(0,Math.min(7,7-Math.floor(r/2.2)))],d:.14,g:.12,p});},
+  hit(r,p){if(ctx&&ctx.state==='running'){const g=to(ctx,out,p),t=ctx.currentTime+.002,k=1.3-Math.min(.7,r/22);tone(ctx,g,t,920*k,.05,.34,{from:.33,slide:.022,at:.001});tone(ctx,g,t,95,.06,.2,{from:1,at:.002});}},   // a finger's pop: soft and low
   async render(a,b,sr=44100){const c=new OfflineAudioContext(2,(b-a)*sr,sr),o=rig(c);for(const e of list)if(e.x>=a&&e.x<b)V[e.v](c,o,e.x-a,e);return c.startRendering();}};})();
