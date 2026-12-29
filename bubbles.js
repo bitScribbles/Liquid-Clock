@@ -1,4 +1,4 @@
-// ---- New Year (study): bubbles in the liquid ----
+// ---- New Year (1.36.0): bubbles in the liquid ----
 // The last minute: the markings let go of the ring one a second, each as a bubble. The last ten seconds: small bubbles gather
 // into the numbers, inside one big bubble that swells until midnight; inside it are already the new year's colours. At 12:00
 // it pops and they flood out. Then Auld Lang Syne: the verse and chorus have 56 notes, and each one's bubble rises and leaves
@@ -10,12 +10,8 @@ const NY_SONG=(()=>{const G=392,A=440,C=523.25,D=587.33,E=659.26,g=783.99,a=880,
   c1=[[a,1],[g,1.5],[E,.5],[E,1],[C,1],[D,1.5],[C,.5],[D,1],[a,1],[g,1.5],[E,.5],[E,1],[g,1],[a,3]],        // For auld lang syne
   end=l2.slice(0,-1).concat([[C,4]]);
  let b=0;const notes=[[G,1],...l1,...l2,...c1,...end].map(([f,n],i)=>{const o={f,n:n*B,x:T0+b*B,i};b+=n;return o;});
- // the chords, by half bar, from the first full bar
- const CH={C:[130.81,329.63,392],G:[98,293.66,392],F:[87.31,349.23,440],Am:[110,329.63,440],C7:[130.81,329.63,466.16]};
- const bars='C C|G G|C C7|F F|C Am|G G|F G|C C|C Am|G G|C C7|F F|C Am|G G|F G|C C'.split('|').map(s=>s.split(' '));
- const chords=bars.flatMap((p,i)=>p.map((c,j)=>({c:CH[c],x:T0+B+(i*4+j*2)*B})));
  const last=notes[notes.length-1].x;
- return{notes,chords,B,nums:[1,1.5,2,2.5].map((n,q)=>({x:last+n*B,q,f:[1046.5,1318.5,1568,2093][q]})),end:last+3.4*B};})();
+ return{notes,B,nums:[1,1.5,2,2.5].map((n,q)=>({x:last+n*B,q})),end:last+3.4*B};})();
 const NY_DOTS=[...Array(60).keys()].filter(i=>i%15);          // the 56 markings, clockwise from one minute past
 const nyRnd=(()=>{let s=20270101;return()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296;};})();
 const nyMix=(a,b,t)=>a+(b-a)*t,nyC=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),nySm=(a,b,x)=>{const t=nyC((x-a)/(b-a));return t*t*(3-2*t);};
@@ -152,53 +148,33 @@ function makeBubbles(gl,FONT='"Space Grotesk",system-ui,sans-serif'){
   mark:(i,x)=>x<0?(x<(E.ring?Math.min(i?i-60:0,-12.3):i?i-60:0)?1:0):E.ring&&x>NY_SONG.end+4.2+i*.045?0:grow(x-back[i]),
   hands:x=>E.ring?(x<0?1-nySm(-12.3,-11.4,x):nySm(NY_SONG.end+1.3,NY_SONG.end+3,x)):x<0?1-nySm(-13.5,-10.8,x):nySm(NY_SONG.end+.6,NY_SONG.end+3.4,x)};}
 
-// ---- its sounds: all made here, all bubbles. A bubble's note starts low and slides up as it closes, then rings briefly ----
-const NYSND=(()=>{let ctx=null,out=null,timer=0,at=0,xNow=null,noise=null,wet=null,hiss=null;
- const rig=c=>{const comp=c.createDynamicsCompressor();comp.threshold.value=-14;comp.ratio.value=4;comp.release.value=.2;const m=c.createGain();m.gain.value=.82;m.connect(comp);comp.connect(c.destination);
-  noise=c.createBuffer(1,c.sampleRate*2,c.sampleRate);const d=noise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
-  const ir=c.createBuffer(2,c.sampleRate*.45,c.sampleRate);for(let ch=0;ch<2;ch++){const q=ir.getChannelData(ch);let y=0;for(let i=0;i<q.length;i++){y+=((Math.random()*2-1)-y)*.35;q[i]=y*Math.pow(1-i/q.length,3);}}   // a small, warm room
-  const cv=c.createConvolver();cv.buffer=ir;const w=c.createGain();w.gain.value=.16;wet=c.createGain();wet.connect(cv);cv.connect(w);w.connect(m);
-  hiss=c.createGain();hiss.gain.value=0;const n=c.createBufferSource();n.buffer=noise;n.loop=true;const hp=c.createBiquadFilter();hp.type='bandpass';hp.frequency.value=6200;hp.Q.value=.6;n.connect(hp);hp.connect(hiss);hiss.connect(m);n.start();return m;};
- const to=(c,o,p)=>{const g=c.createGain();if(c.createStereoPanner){const s=c.createStereoPanner();s.pan.value=nyC(p||0,-.8,.8);g.connect(s);s.connect(o);s.connect(wet);}else{g.connect(o);g.connect(wet);}return g;};
- const tone=(c,o,t,f,d,g,{from=.55,slide=.045,type='sine',at=.005}={})=>{const s=c.createOscillator(),a=c.createGain();s.type=type;s.frequency.setValueAtTime(f*from,t);s.frequency.exponentialRampToValueAtTime(f,t+slide);
-  a.gain.setValueAtTime(0,t);a.gain.linearRampToValueAtTime(g,t+at);a.gain.setTargetAtTime(0,t+at+d*.12,d*.3);s.connect(a);a.connect(o);s.start(t);s.stop(t+d*2.2+.1);};
- const puff=(c,o,t,f,d,g,q=1)=>{const s=c.createBufferSource(),b=c.createBiquadFilter(),a=c.createGain();s.buffer=noise;b.type='bandpass';b.frequency.value=f;b.Q.value=q;a.gain.setValueAtTime(g,t);a.gain.exponentialRampToValueAtTime(.0005,t+d);s.connect(b);b.connect(a);a.connect(o);s.start(t,(f*7.3+t*3)%1.5);s.stop(t+d+.02);};
- const V={
-  bloop(c,o,t,e){const g=to(c,o,e.p);tone(c,g,t,e.f,e.d,e.g);tone(c,g,t,e.f*2,e.d*.45,e.g*.22,{from:.7});tone(c,g,t+.004,e.f*3.01,e.d*.16,e.g*.10,{from:.8});puff(c,g,t,2600,.012,e.g*.5);},
-  blub(c,o,t,e){const g=to(c,o,e.p);tone(c,g,t,e.f,e.d,e.g,{from:.5,slide:.08,at:.012});tone(c,g,t,e.f*2,e.d*.8,e.g*.45,{from:.5,slide:.08,at:.012});},
-  tiny(c,o,t,e){tone(c,to(c,o,e.p),t,e.f*1.7,.03,e.g,{from:.6,slide:.035,at:.002});},
-  pad(c,o,t,e){const l=c.createBiquadFilter(),a=c.createGain();l.type='lowpass';l.frequency.value=900;a.gain.setValueAtTime(0,t);a.gain.linearRampToValueAtTime(e.g,t+.25);a.gain.setValueAtTime(e.g,t+e.d-.1);a.gain.linearRampToValueAtTime(0,t+e.d+.35);l.connect(a);a.connect(o);
-   for(const f of e.f)for(const k of[.997,1.003]){const s=c.createOscillator();s.type='triangle';s.frequency.value=f*k;s.connect(l);s.start(t);s.stop(t+e.d+.4);}},
-  hiss(c,o,t,e){hiss.gain.setTargetAtTime(e.g,t,e.d);},
-  swell(c,o,t,e){const s=c.createOscillator(),a=c.createGain();s.type='sine';s.frequency.setValueAtTime(110,t);s.frequency.exponentialRampToValueAtTime(392,t+e.d);a.gain.setValueAtTime(0,t);a.gain.linearRampToValueAtTime(e.g,t+e.d*.96);a.gain.linearRampToValueAtTime(0,t+e.d);
-   const v=c.createOscillator(),vg=c.createGain();v.frequency.setValueAtTime(3,t);v.frequency.linearRampToValueAtTime(9,t+e.d);vg.gain.value=9;v.connect(vg);vg.connect(s.frequency);v.start(t);v.stop(t+e.d);s.connect(a);a.connect(o);s.start(t);s.stop(t+e.d+.02);},
-  cork(c,o,t,e){const g=to(c,o,0);tone(c,g,t,170,.16,.85,{from:5,slide:.035,at:.001});tone(c,g,t,520,.07,.5,{from:.4,slide:.03,at:.001});puff(c,g,t,1500,.05,1.1,.7);puff(c,g,t+.02,4200,1.3,.30,.4);puff(c,g,t+.05,8000,2.6,.16,.5);}};
- // the whole evening's list, in seconds from midnight
- const list=(()=>{const L=[],add=(x,v,o)=>L.push(Object.assign({x,v},o)),pen=[2093,1760,1568,1318.5,1174.7,1046.5,880,784,659.3,587.3,523.3];
-  for(let i=1;i<50;i++){const a=i*Math.PI/30;if(i%15)add(-60+i,'bloop',{f:pen[Math.floor(i/50*pen.length)],d:.16,g:i%5?.10:.15,p:Math.sin(a)*.6});
-   else[1046.5,784,587.3][i/15-1]&&[1,1.5].forEach((m,j)=>add(-60+i+j*.09,'bloop',{f:[1046.5,784,587.3][i/15-1]*m,d:.4,g:.2,p:Math.sin(a)*.6}));}
-  [784,698.5,659.3,587.3,523.3,493.9,440,392,349.2,329.6].forEach((f,i)=>{const x=-10+i,g=.30+.016*i;add(x,'bloop',{f,d:.5,g,p:0});add(x,'blub',{f:f/4,d:.35,g:g*.8,p:0});for(let j=0;j<4+i;j++)add(x+.03+nyRnd()*.4,'tiny',{f:900+nyRnd()*2200,g:.05,p:nyRnd()*1.6-.8});});
-  add(-4,'swell',{d:3.98,g:.10});add(0,'cork',{});
-  [261.6,392,523.3,659.3,784,1046.5,1318.5,1568].forEach((f,i)=>add(.10+i*.075,'bloop',{f,d:.9,g:.20,p:i/8-.4}));add(.1,'pad',{f:[130.8,261.6,329.6,392],d:3.6,g:.05});
-  const S=NY_SONG,half=S.notes.findIndex(n=>n.i===28);
-  for(const n of S.notes){const p=Math.sin(NY_DOTS[n.i]*Math.PI/30)*.45;add(n.x,'bloop',{f:n.f,d:Math.max(.34,Math.min(1.5,n.n*.85)),g:.40,p});if(n.i>=half)add(n.x+.012,'bloop',{f:n.f*2,d:.3,g:.10,p:-p});}   // the chorus an octave brighter
-  S.chords.forEach((c,i)=>{const lst=i===S.chords.length-1;if(lst)return;add(c.x,'blub',{f:c.c[0],d:.5,g:.24,p:-.1});add(c.x+S.B,'bloop',{f:c.c[1],d:.26,g:.085,p:.35});add(c.x+S.B*1.02,'bloop',{f:c.c[2],d:.26,g:.075,p:-.35});add(c.x,'pad',{f:c.c.map((f,j)=>j?f/1:f*2),d:S.B*2,g:.030});});
-  S.nums.forEach(n=>{add(n.x,'bloop',{f:n.f,d:1.1,g:.22,p:[0,.5,0,-.5][n.q]});});
-  // the fizz: a hiss, and hundreds of tiny ones
-  const lv=x=>x<-60?0:x<0?Math.pow((x+60)/60,2):x<5?1.6-.9*x/5:x<S.end?.5:.5*Math.max(0,1-(x-S.end)/14);
-  for(let x=-60;x<60;x+=.5)if(x<-.5||x>.4)add(x,'hiss',{g:.011*lv(x),d:.4});add(60,'hiss',{g:0,d:.5});
-  for(let x=-58;x<59;x+=.03/Math.max(.05,lv(x))*(.5+nyRnd()*1.6))add(x,'tiny',{f:1100+Math.pow(nyRnd(),1.5)*3600,g:(x>0&&x<5?.05:.028)*(.4+nyRnd()),p:nyRnd()*1.6-.8});
-  return L.sort((a,b)=>a.x-b.x);})();
- function tick(){if(!ctx||xNow===null||ctx.state!=='running')return;const x=xNow(),lat=ctx.outputLatency||0;if(x<at-1||x>at+4){at=x;}   // jumped
-  while(iAt(x+.25)){}
- }
- let idx=0;function iAt(lim){while(idx<list.length&&list[idx].x<at)idx++;const e=list[idx];if(!e||e.x>lim)return false;const x=xNow(),late=e.x-x;at=e.x;idx++;
-  if(late>-.08)V[e.v](ctx,out,Math.max(ctx.currentTime+.002,ctx.currentTime+late-(ctx.outputLatency||0)),e);return true;}
- return{list,get state(){return ctx?ctx.state:'none';},
-  // from inside a tap: iPhone only lets sound start there. 'playback' plays even with the ring switch on silent
-  unlock(){try{if(navigator.audioSession)navigator.audioSession.type='playback';}catch(e){}if(!ctx){const A=window.AudioContext||window.webkitAudioContext;if(!A)return;ctx=new A();out=rig(ctx);}return ctx.resume();},
-  start(f){xNow=f;at=f()-.02;idx=0;clearInterval(timer);timer=setInterval(tick,60);tick();},
-  stop(){clearInterval(timer);xNow=null;if(ctx){const t=ctx.currentTime;hiss.gain.cancelScheduledValues(t);hiss.gain.setTargetAtTime(0,t,.1);}},
-  mute(on){if(out)out.gain.setTargetAtTime(on?0:.82,ctx.currentTime,.03);},
-  hit(r,p){if(ctx&&ctx.state==='running'){const g=to(ctx,out,p),t=ctx.currentTime+.002,k=1.3-Math.min(.7,r/22);tone(ctx,g,t,920*k,.05,.34,{from:.33,slide:.022,at:.001});tone(ctx,g,t,95,.06,.2,{from:1,at:.002});}},   // a finger's pop: soft and low
-  async render(a,b,sr=44100){const c=new OfflineAudioContext(2,(b-a)*sr,sr),o=rig(c);for(const e of list)if(e.x>=a&&e.x<b)V[e.v](c,o,e.x-a,e);return c.startRendering();}};})();
+// ---- its sound: new-year.mp3, made for the clock by design/new-year-sound.py: soft pops for the markings and the countdown, then
+// Auld Lang Syne on bells. It runs from 62 seconds before midnight to 62 after, and is timed to the notes above. It's a recording
+// played as ordinary media because an iPhone stayed silent when the sounds were made in the page. The clock keeps the time and the
+// recording follows it. A browser starts sound only after a touch: one touch after opening will do, and if it's still refused when
+// the moment comes, ask(true) shows a button, and any touch starts it from where it should be by then.
+function makeTune(file,ask=()=>{}){
+ const A0=-62;let el=null,src='',busy=false,again=0,starting=false,refused=false,next=0,comp=.05,asked=false,ctx=null;
+ const say=v=>{if(v!==asked){asked=v;ask(v);}};
+ const make=()=>{if(!el){el=new Audio();el.preload='auto';}return el;};
+ async function load(){if(src||busy||Date.now()<again)return;busy=true;
+  try{const r=await fetch(file);if(!r.ok)throw 0;src=URL.createObjectURL(new Blob([await r.arrayBuffer()],{type:'audio/mpeg'}));make().src=src;el.load();}
+  catch(e){again=Date.now()+15e3;}busy=false;}
+ function begin(at){if(starting)return;starting=true;el.currentTime=at+comp;next=performance.now()+600;
+  el.play().then(()=>{starting=false;refused=false;say(false);},e=>{starting=false;if(e.name==='NotAllowedError'){refused=true;say(true);}else next=performance.now()+1000;});}
+ let x0=null;
+ return{load,get el(){return el;},get asked(){return asked;},
+  // every frame: x is seconds from midnight, or null when there should be no sound
+  tick(x){x0=x;const now=performance.now();if(x===null||x>=-A0-.3){if(el&&!el.paused)el.pause();refused=false;say(false);return;}
+   if(!src){load();return;}const at=x-A0;if(at<0)return;
+   if(el.paused){if(!refused&&!starting&&now>next)begin(at);return;}
+   if(el.seeking||el.readyState<3||now<next)return;
+   const e=at-el.currentTime;if(Math.abs(e)>(x<-11?.07:.25)){comp=nyC(comp+(Math.abs(e)<.6?e:0),-.1,.5);el.currentTime=at+comp;next=now+1500;}},
+  // from inside a touch: asks for the right to play later, or starts it if it was refused
+  touched(){if(!el&&!busy)make();if(!el)return;if(x0!==null&&x0>A0){if(refused&&src){refused=false;begin(x0-A0);}}else if(el.paused)el.load();},
+  hide(){if(el&&!el.paused)el.pause();next=performance.now()+300;},
+  // a finger's own pop, soft and low, made here as it happens
+  pop(r,p){try{if(!ctx){const A=window.AudioContext||window.webkitAudioContext;if(!A)return;ctx=new A();}if(ctx.state!=='running'){ctx.resume().catch(()=>{});return;}
+   const t=ctx.currentTime+.002,k=1.3-Math.min(.7,r/22),o=ctx.createGain();if(ctx.createStereoPanner){const s=ctx.createStereoPanner();s.pan.value=nyC(p||0,-.8,.8);o.connect(s);s.connect(ctx.destination);}else o.connect(ctx.destination);
+   for(const[f,from,d,g]of[[920*k,.33,.05,.3],[95,1,.06,.18]]){const s=ctx.createOscillator(),a=ctx.createGain();s.frequency.setValueAtTime(f*from,t);s.frequency.exponentialRampToValueAtTime(f,t+.022);
+    a.gain.setValueAtTime(0,t);a.gain.linearRampToValueAtTime(g,t+.002);a.gain.setTargetAtTime(0,t+.002+d*.12,d*.3);s.connect(a);a.connect(o);s.start(t);s.stop(t+d*2.2+.1);}}catch(e){}}};}

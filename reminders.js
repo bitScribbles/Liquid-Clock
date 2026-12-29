@@ -159,6 +159,7 @@ function edit(r){
 // ---- on the clock ----
 let last=Date.now()+off-30*MIN;const up=new Map();    // opened from the notification, say: the last half hour still counts
 function tick(){
+ if(window.NY_TRYING)return;                          // New Year is being tried: the clock isn't showing the real time
  const now=Date.now()+off,cleared=+store.get('lc.remCleared')||0;last=Math.max(last,now-720*MIN);   // asleep a long time: not days of them
  for(const r of R.list){if(!r.on)continue;
   for(const back of [1,0]){const d=new Date(now);d.setDate(d.getDate()-back);

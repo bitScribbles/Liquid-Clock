@@ -2,6 +2,15 @@
 
 One entry per version. The version is `VERSION` in `index.html`; it shows in About and in the feedback email's subject.
 
+## 1.36.0 — 29 December 2026
+A bubbly New Year in the liquid (Hugh: "Bubbles for the effect, and bubbles for the countdown and auld lang syne tune."; on the sound, "With the Quantum Tree Carol of the Bells sounded so much better.").
+- **The last minute of the year:** the markings float off as bubbles, one a second. From ten, bubbles gather into each number inside a big one, which pops at midnight and lets the new year's colours out.
+- **Auld Lang Syne:** its verse and chorus have 56 notes, and each one's bubble puts back a marking. The last chord brings 12, 3, 6 and 9. The year stands in bubbles meanwhile. After a minute the ordinary clock is back.
+- **Hands, Digits and Stacked** all have it. In digits the time comes apart into the bubbles and forms again from them, and the 60 markings stand round it. Cut-out opens to the whole liquid for the two minutes, then closes again. With reduce motion there are fewer, slower bubbles.
+- **New Year sound** (Settings → Moments, off to start): soft pops, and bells after the Quantum Tree's. It's a recording, `new-year.mp3`, fetched only by a clock with the switch on, and then kept for offline. The clock needs one touch after opening before it may play; if it had none, "Tap for the sound" shows, and the tune joins in at the right place.
+- **See New Year now**, beside it, plays the two minutes at any time, then goes back to the real time. Nudges wait meanwhile.
+- Liquid only. Sand, Starlight and the clock on the website keep their ordinary midnight.
+
 ## 1.34.0 — 29 December 2026
 Material centred, and the Home Screen how-to where people can find it (Hugh: "Materials section should be centered on devices. And it needs 'add to Home Screen' how-to videos like the others.").
 - **Material:** the four choices fill the row under "Made of", so they sit centred on a phone, a tablet and a computer.

@@ -119,7 +119,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:
 .opts>:last-child,section>.row:last-of-type{border-bottom:0}
 .row small{display:block;margin-top:2px;font-size:calc(12*var(--t));line-height:1.4;color:var(--mid)}
 button.row{width:100%;background:none;border-width:0 0 1px;text-align:left;cursor:pointer}
-.row .l{flex:1 1 12em;min-width:0}
+.row .l{flex:1 1 12em;min-width:0}.row .go{padding:0 6px;font:600 calc(15*var(--t))/1.4 var(--body);color:var(--teal)}
 .sw{flex:none;position:relative;width:51px;height:31px;border-radius:999px;background:rgba(250,250,249,.22);transition:background .2s}
 .sw::after{content:"";position:absolute;top:3px;left:3px;width:25px;height:25px;border-radius:50%;background:var(--paper);box-shadow:0 1px 3px rgba(0,0,0,.3);transition:left .2s}
 .row[aria-checked=true] .sw{background:var(--teal)}
@@ -177,12 +177,12 @@ button.row{width:100%;background:none;border-width:0 0 1px;text-align:left;curso
 #code button{flex:1 1 8em;min-height:46px;border-radius:999px;border:1px solid rgba(168,152,245,.7);background:none;color:var(--paper);cursor:pointer;font:600 calc(14*var(--t)) var(--body)}
 #code #codeDone{background:var(--teal);border-color:var(--teal);color:var(--ink)}
 /* on the clock: a nudge's words, until touched */
-#say:empty{display:none}
-#say{position:fixed;left:0;right:0;padding:24px 16px 40px;bottom:calc(max(20px,4vh) - 40px + env(safe-area-inset-bottom,0px));z-index:2;max-height:44vh;overflow-y:auto;display:flex;flex-direction:column;align-items:center;gap:10px;pointer-events:none}
-#say button{pointer-events:auto;flex:none;max-width:min(520px,100%);box-sizing:border-box;padding:14px 24px;border:0;border-radius:22px;cursor:pointer;background:#FAFAF9;color:#14171C;box-shadow:0 8px 28px rgba(0,0,0,.3);
+#say:empty,#nyTap:empty{display:none}
+#say,#nyTap{position:fixed;left:0;right:0;padding:24px 16px 40px;bottom:calc(max(20px,4vh) - 40px + env(safe-area-inset-bottom,0px));z-index:2;max-height:44vh;overflow-y:auto;display:flex;flex-direction:column;align-items:center;gap:10px;pointer-events:none}
+#say button,#nyTap button{pointer-events:auto;flex:none;max-width:min(520px,100%);box-sizing:border-box;padding:14px 24px;border:0;border-radius:22px;cursor:pointer;background:#FAFAF9;color:#14171C;box-shadow:0 8px 28px rgba(0,0,0,.3);
  font:500 calc(24*var(--t))/1.25 'Space Grotesk',-apple-system,system-ui,sans-serif;overflow-wrap:anywhere;animation:sayIn .6s cubic-bezier(.2,.8,.2,1)}
 #say small{display:block;margin-top:4px;font:400 calc(13*var(--t))/1.4 'Inter',-apple-system,system-ui,sans-serif;color:#565B63}
-#say button:focus-visible{outline:3px solid #14171C;outline-offset:-6px}
+#say button:focus-visible,#nyTap button:focus-visible{outline:3px solid #14171C;outline-offset:-6px}
 @keyframes sayIn{from{opacity:0;transform:translateY(16px)}}
 #vAbout{display:none}
 #pn.about #vAbout{display:block}
@@ -258,10 +258,10 @@ button.row{width:100%;background:none;border-width:0 0 1px;text-align:left;curso
 #ob .acts .primary{background:var(--teal);border-color:var(--teal);color:var(--ink)}
 #ob button:focus-visible,#ob select:focus-visible,#ob a:focus-visible{outline:2px solid var(--teal);outline-offset:3px}
 #ob [hidden]{display:none!important}
-@media (prefers-reduced-motion:reduce){#say button{animation:none}#hub.new::after{animation:none}#pn,#pn.open,.sw,.sw::after{transition:none}#ob .dot::after{animation:none;opacity:0}}
+@media (prefers-reduced-motion:reduce){#say button,#nyTap button{animation:none}#hub.new::after{animation:none}#pn,#pn.open,.sw,.sw::after{transition:none}#ob .dot::after{animation:none;opacity:0}}
 </style></head>
 <body><canvas id="bg"></canvas><canvas id="clk"></canvas><div id="sandBox"></div>
-<div id="say" role="status"></div>
+<div id="say" role="status"></div><div id="nyTap" role="status"></div>
 <button id="hub" aria-label="Settings and About"></button>
 <div id="ob" role="dialog" aria-modal="true" aria-labelledby="obT1"><div class="card">
 <section id="ob1">
@@ -311,6 +311,8 @@ button.row{width:100%;background:none;border-width:0 0 1px;text-align:left;curso
 <section aria-labelledby="hCol"><h3 id="hCol">Colours</h3><div id="ps" role="group" aria-labelledby="hCol"></div><div id="cu"></div></section>
 <section aria-labelledby="hMoments"><h3 id="hMoments">Moments</h3>
 <button class="row" role="switch" data-k="hours" data-on="spin" data-off="off"><span class="l">Spin on the hour<small>The liquid, sand or stars turn, or the wall cracks open, in the minutes around each hour</small></span><span class="sw" aria-hidden="true"></span></button>
+<button class="row" role="switch" id="nySw" data-k="nys" data-on="on" data-off="off"><span class="l">New Year sound<small>Pops for the last minute of the year, then Auld Lang Syne on bells. Touch the clock once after opening it, so it may play.</small></span><span class="sw" aria-hidden="true"></span></button>
+<button class="row" id="nyTry"><span class="l">See New Year now<small>The last minute, midnight and the tune, in two minutes</small></span><span class="go" aria-hidden="true">Play</span></button>
 </section>
 </div></div>
 <div id="vAbout">
@@ -330,6 +332,7 @@ button.row{width:100%;background:none;border-width:0 0 1px;text-align:left;curso
 <li>In the last ten seconds of every minute it builds, peaks as the minute turns, then settles.</li>
 <li>Through the minute before each hour, the liquid starts turning counterclockwise around the hands, small at the centre at first, then growing out to the minute ring. Through the minute after, it unwinds clockwise from the edge back to the centre. You can turn it off with On the hour, under Moments in Settings.</li>
 <li>Midnight is different. Through the last minute, all the colour is drawn, spiralling counterclockwise, into a small knot at the centre, leaving the clock bare. At 12:00 everything stops dead for a few seconds. Then the knot lets go and the colours spin slowly back out across the screen, in a new mix for the new day.</li>
+<li>New Year is different again, with the liquid. Through the last minute of the year the clock's markings float off as bubbles, one a second. For the last ten seconds bubbles gather into each number, inside a big one that swells until it pops at 12:00 and lets the new year's colours out. Then come the 56 notes of Auld Lang Syne, and a bubble brings back a marking for each. Its last chord brings 12, 3, 6 and 9, which makes 60. New Year sound, under Moments in Settings, plays pops and bells to go with it. A clock can make a sound only after it's been touched, so touch it once after opening it that evening. See New Year now shows it all early.</li>
 <li>Sand, under Material in Settings, swaps the liquid for thousands of loose grains. They settle where the plate beneath them is still, as sand does on a plate that's humming. As each minute ends the plate trembles, and the grains jump into a new pattern. The hands, or the digits, are heaps of paler sand. On the hour the pattern winds round the clock; at midnight every grain is drawn into one heap, then spreads out again. Drag a finger through it, and the time finds its way back. Tap it, away from the centre, and it's a hammer on an anvil: lava runs out to the edges, then draws back and leaves a new pattern.</li>
 <li>Starlight, under Material in Settings, takes the clock into deep space. The stars drift by, and the hands, or the digits, are blades of light. Each day has a sky of its own. Tap it, away from the centre, and you jump to hyperspace, to arrive under another sky. Drag a finger to look around. The clock lights the gas and planets near it, and each new minute is redrawn pixel by pixel. Every couple of minutes something passes: a shooting star, a few ships or, rarely, one of the stars exploding. On the hour the stars wheel round the clock; at midnight a black hole draws them in, then lets them all go. With reduce motion on, a tap fades to the next sky instead, the minute simply changes, and nothing passes by.</li>
 <li>Lights, under Material in Settings, makes the clock of coloured bulbs on old wallpaper. It has another side. Tap the wall, away from the centre, and the bulbs flicker out while the wall burns away from under your finger. There, the same clock is made of vines, with ash in the air and red lightning in the clouds. Tap again to come home. Drag a finger over the bulbs to put them out; a few seconds later they flicker back on. On the other side the vines draw back from it, and the dead bulbs glimmer. In the minute before the hour the wall slowly cracks open, and it heals in the minute after. At midnight the clock crosses over by itself, then comes home to the new day. With reduce motion on, the two sides fade into each other and the lightning is a slow glow.</li>
@@ -374,6 +377,7 @@ button.row{width:100%;background:none;border-width:0 0 1px;text-align:left;curso
 <p>Fonts: Space Grotesk, Inter, JetBrains Mono and Caveat, under the SIL Open Font License (<a href="fonts/OFL.txt" target="_blank" rel="noopener">the licence</a>).</p>
 <p>The liquid is domain-warped noise, after <a href="https://iquilezles.org/articles/warp/" target="_blank" rel="noopener">Inigo Quilez's article</a> on the technique.</p>
 <p>The fluid that stirs it, turns it on the hour and gathers it at midnight runs on <a href="https://github.com/amandaghassaei/gpu-io" target="_blank" rel="noopener">gpu-io</a>, Amanda Ghassaei's library for simulations on the GPU, under the MIT licence (<a href="lib/gpu-io-LICENSE.txt" target="_blank" rel="noopener">the licence</a>). The fluid itself follows Jos Stam's Stable Fluids. The sand, the starlight, the lights and everything else is written for Liquid Clock.</p>
+<p>Auld Lang Syne is a traditional Scots tune. The bells and pops that play it were made for the clock.</p>
 <p>© 2026 bitScribbles Studio Ltd.</p>
 </div></div>
 <dialog id="code" aria-labelledby="hCode"><h2 id="hCode">Liquid Clock</h2><p>Point a phone's camera at this</p>
@@ -588,7 +592,7 @@ cu.addEventListener('click',e=>{const b=e.target.closest('#cuDel');if(!b)return;
  if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Tap again to remove '+mineName(i);setTimeout(()=>{delete b.dataset.sure;b.textContent='Remove this palette'},4000);return;}  // two taps, so one slip can't lose it
  delete b.dataset.sure;mine[i]=null;palId='marquis';applyPalette();});
 
-const VERSION='1.34.0';
+const VERSION='1.36.0';
 document.getElementById('ver').textContent=VERSION;
 document.getElementById('mail').href='mailto:support@bitscribbles.com?subject='+encodeURIComponent('Liquid Clock '+VERSION);
 const hub=document.getElementById('hub'),tCol=document.getElementById('tCol'),tAbout=document.getElementById('tAbout');
@@ -619,6 +623,7 @@ codeEl.addEventListener('keydown',e=>{if(e.key==='Escape')e.stopPropagation();})
 // go without one (and then show no cue). After an update with a new entry, a teal dot breathes at the centre and on the
 // About tab until About has been opened. New people (the welcome) never see it.
 const WHATS_NEW=[
+ {v:'1.36.0',d:'2026-12-29',items:['New Year, in the liquid. Through the last minute of the year the clock floats away in bubbles. They count down from ten, and at midnight the colours burst out.','Then a bubble puts each marking back, one for every note of Auld Lang Syne. For the sound, turn on New Year sound under Moments in Settings, then touch the clock once after opening it.','You don\'t have to wait: See New Year now is in the same place.']},
  {v:'1.34.0',d:'2026-12-29',items:['How to add the clock to a Home Screen, with a short video for iPhone. It\'s at the top of About and, in a browser, of Settings.']},
  {v:'1.33.0',d:'2026-12-29',items:['Share the clock with someone, by link or by a code to scan. It\'s at the top of Settings and of About.']},
  {v:'1.32.0',d:'2026-12-26',items:['Lights: a fourth material. The hands or digits are fairy lights on old wallpaper. Choose it under Material in Settings.','It has another side. Tap the wall, anywhere but the centre, to cross over, and again to come home. Drag over the lights to put them out for a few seconds.','Five new palettes, in their own Lights group under Colours. They work with the other materials too.']},
@@ -660,7 +665,7 @@ applyPalette();
 // ---- style: the clock (hands, digits or stacked) and its options, parallax, deep, on the hour ----
 // 12 or 24 hours starts from the region (phones don't share their own 24-hour switch with web pages), then it's a setting
 const REGION24=(()=>{try{const c=new Intl.DateTimeFormat(undefined,{hour:'numeric'}).resolvedOptions().hourCycle;return c==='h23'||c==='h24'}catch(e){return false}})();
-STYLE={mat:'liquid',clock:'hands',hands:'bold',face:'plain',secs:'off',nums:'bold',dot:'on',cut:'off',hours:'spin',para:'off',deep:'off',h24:REGION24?'on':'off'};try{Object.assign(STYLE,JSON.parse(store.get('lc.style')||'{}'))}catch(e){}
+STYLE={mat:'liquid',clock:'hands',hands:'bold',face:'plain',secs:'off',nums:'bold',dot:'on',cut:'off',hours:'spin',nys:'off',para:'off',deep:'off',h24:REGION24?'on':'off'};try{Object.assign(STYLE,JSON.parse(store.get('lc.style')||'{}'))}catch(e){}
 if(STYLE.hours!=='off')STYLE.hours='spin';     // 1.12's On and 1.13's Drop (the drops are gone in 1.15) become Spin
 if(STYLE.depth){STYLE.para=STYLE.depth==='off'?'off':'on';STYLE.deep=STYLE.depth==='deep'?'on':'off';}   // 1.14 and before: one Depth setting
 delete STYLE.depth;delete STYLE.ink;            // and Edges (Ink) is gone
@@ -704,6 +709,7 @@ function applyStyle(){
  const sand=sandOn(),stars=starsOn(),lights=lightsOn(),own=sand||stars||lights,say=(id,...t)=>document.getElementById(id).textContent=t[sand?1:stars?2:lights?3:0];
  bg.hidden=document.getElementById('clk').hidden=own;if(SAND)SAND.canvas.hidden=!sand;if(STARS)STARS.canvas.hidden=!stars;if(LIGHTS)LIGHTS.canvas.hidden=!lights;
  const dp=document.getElementById('oDeep');document.getElementById('oLiquid').hidden=own;dp.hidden=stars||lights;dp.classList.toggle('last',sand);dp.previousElementSibling.classList.toggle('last',stars||lights);
+ for(const id of['nySw','nyTry'])document.getElementById(id).hidden=own;document.getElementById('nySw').previousElementSibling.classList.toggle('last',own);   // New Year's bubbles are the liquid's
  say('paraHint','The clock floats over the liquid as you tilt','The heaps lean and the light swings as you tilt','You look around the sky as you tilt','The lights stand off the wall as you tilt');
  say('deepHint','The liquid becomes glossy paint that catches the light','Taller heaps, longer shadows and more glints','','');
  say('secHint','','A trail of sand that runs round the clock','A comet that runs round the clock','Small bulbs that light one after another round the clock');
@@ -719,7 +725,8 @@ stEl.addEventListener('click',e=>{let k,v;const b=e.target.closest('.seg[data-k]
  else if(b.matches('[role=switch]')){k=b.dataset.k;v=STYLE[k]===b.dataset.on?b.dataset.off:b.dataset.on;}
  else{k=b.closest('.seg').dataset.k;v=b.dataset.v;}
  if(k==='mat'){document.getElementById('snote').textContent='';setMat(v);if(tilted())askTilt();applyPalette();applyStyle();return;}
- STYLE[k]=v;if((k==='para'||k==='deep')&&v==='on')askTilt();applyStyle();});
+
+ STYLE[k]=v;if(k==='nys'&&v==='on')NYT.load();if((k==='para'||k==='deep')&&v==='on')askTilt();applyStyle();});
 
 // ---- depth: tilt the phone (or move the mouse) and the hands, their shadow, the liquid and its light shift ----
 let tilt=[0,0],tiltAim=[0,0],tiltAt=-1e9,mouseAt=-1e9,tiltBase=null,tiltOn=false,tiltDenied=false;
@@ -930,7 +937,7 @@ const lay=(()=>{const p=gl.createProgram();gl.attachShader(p,sh(gl.VERTEX_SHADER
    if(on){gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,1);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,1);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,ck);
     gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,0);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,0);gl.activeTexture(gl.TEXTURE7);gl.bindTexture(gl.TEXTURE_2D,FL?FL.clockTex():null);}
    gl.uniform2f(q.r,bg.width,bg.height);gl.uniform1i(q.liq,5);gl.uniform1i(q.clk,6);gl.uniform1i(q.cmap,7);if(w){gl.uniform4f(q.wv,w.x,w.y,w.R,w.t);gl.uniform1f(q.back,w.back);}else gl.uniform1f(q.on,on?1:0);
-   gl.uniform1f(q.mode,STYLE.cut==='on'?2:PAL.dark?1:0);gl.drawArrays(gl.TRIANGLES,0,3);gl.activeTexture(gl.TEXTURE0);gl.useProgram(pr);
+   gl.uniform1f(q.mode,cutNow?2:PAL.dark?1:0);gl.drawArrays(gl.TRIANGLES,0,3);gl.activeTexture(gl.TEXTURE0);gl.useProgram(pr);
    const v=on?'hidden':'';if(ck.style.visibility!==v)ck.style.visibility=v;}};})();
 function size(){D=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;
  bg.width=ck.width=W*D;bg.height=ck.height=H*D;lay.resize();if(window.FL)FL.resize();if(SAND)SAND.resize(W,H,D);if(STARS)STARS.resize(W,H,D);if(LIGHTS)LIGHTS.resize(W,H,D);}
@@ -1024,7 +1031,7 @@ addEventListener('pointermove',e=>{const d=drags[e.pointerId];if(!d)return;
 // tap that only puts Settings or a nudge away, nor on bitscribbles.com's card
 let blow=null;
 addEventListener('pointerdown',e=>{const busy=blow&&e.timeStamp-blow[2]<400;   // a second finger: a pinch, not a tap
- blow=busy||EMBED||!e.isPrimary||e.button>0||pn.classList.contains('open')||document.getElementById('ob').classList.contains('open')||e.target.closest&&e.target.closest('#pn,#ob,#hub,#say')?null:[e.clientX,e.clientY,e.timeStamp];},true);
+ blow=busy||EMBED||!e.isPrimary||e.button>0||pn.classList.contains('open')||document.getElementById('ob').classList.contains('open')||e.target.closest&&e.target.closest('#pn,#ob,#hub,#say,#nyTap')?null:[e.clientX,e.clientY,e.timeStamp];},true);
 addEventListener('pointerup',e=>{const b=blow;blow=null;if(b&&e.timeStamp-b[2]<400&&Math.hypot(e.clientX-b[0],e.clientY-b[1])<10){if(sandOn()){if(SAND)SAND.strike(b[0],b[1]);}else if(starsOn()){if(STARS)STARS.jump(b[0],b[1]);}else if(lightsOn()){if(LIGHTS)LIGHTS.cross(b[0],b[1]);}else if(NYB&&state().ny)NYB.touch(b[0],b[1],26);else tideAt(b[0],b[1]);}});
 addEventListener('pointercancel',()=>{blow=null;});
 
@@ -1033,10 +1040,29 @@ let off=0;{const m=/t=(\d+):(\d+)(?::(\d+))?/.exec(location.search);
  if(m){const d=new Date();d.setHours(+m[1],+m[2],+(m[3]||0),0);off=d-Date.now();}
  if(/[?&]hour\b/.test(location.search)){const d=new Date();d.setHours(d.getHours()+1,0,0,0);if(d.getHours()===0)d.setHours(1);off=d-65e3-Date.now();}}
 
-// New Year (study): null, or seconds from midnight while it's on, and the year it brings in. Liquid only for now
-let NYB=null;const NY_ON=/[?&]newyear\b/.test(location.search)||!!window.NY_STUDY,uNb=gl.getUniformLocation(pr,'nb');
-function newYear(d,x){if(!NY_ON||STYLE.mat!=='liquid'||x<NY_FROM||x>=NY_TO)return null;const e=new Date(+d-x*1000+1000);if(e.getMonth()||e.getDate()>1)return null;
- if(!NYB){NYB=makeBubbles(gl);NYB.onhit((r,p)=>NYSND.hit(r,p));}return{x,year:e.getFullYear(),old:dayMix(new Date(+e-5000)),mix:dayMix(e)};}
+// New Year (1.36.0; bubbles.js), in place of the liquid's ordinary midnight: null, or seconds from midnight while it's on, and the
+// year it brings in. Try it with ?newyear, or See New Year now in Settings, which moves the clock to the last minute and back again.
+const nyEve=()=>{const d=new Date();return+new Date(d.getFullYear()+(d.getMonth()?1:0),0,1);};   // the next one; through January, the one just gone
+if(/[?&]newyear\b/.test(location.search))off=nyEve()-65e3-Date.now();
+const nyTap=document.getElementById('nyTap'),NYT=makeTune('new-year.mp3',v=>{nyTap.innerHTML=v?'<button type="button">Tap for the sound</button>':'';});
+addEventListener('touchend',()=>{if(STYLE.nys==='on')NYT.touched();},true);addEventListener('click',()=>{if(STYLE.nys==='on')NYT.touched();},true);
+addEventListener('visibilitychange',()=>{if(document.hidden)NYT.hide();});
+let nyWas=null,nyDip=false,nyLoad=0;                  // nyWas: the clock's own offset, while New Year is being tried
+const nyFade=f=>{nyDip=true;for(const c of[bg,ck]){c.style.transition='opacity .5s';c.style.opacity=0;}setTimeout(()=>{f();for(const c of[bg,ck])c.style.opacity='';setTimeout(()=>{for(const c of[bg,ck])c.style.transition='';nyDip=false;},550);},550);};
+function nyStart(){if(nyDip)return;closePanel();if(nyWas!==null){nyStop();return;}
+ if(Math.abs(Date.now()+off-nyEve())<180e3)return;   // the real one is about to play, or is playing
+ nyFade(()=>{nyWas=off;window.NY_TRYING=true;off=nyEve()-62.8e3-Date.now();if(NYB)NYB.reset();});}
+function nyStop(){if(nyDip)return;nyFade(()=>{off=nyWas;nyWas=null;window.NY_TRYING=false;if(NYB)NYB.reset();});}
+document.getElementById('nyTry').addEventListener('click',nyStart);
+function nySound(S,ms){if(nyWas!==null&&!S.ny&&!nyDip)nyStop();NYT.tick(S.ny&&STYLE.nys==='on'?S.ny.x:null);
+ if(ms>nyLoad){nyLoad=ms+60e3;if(!EMBED&&STYLE.nys==='on'&&STYLE.mat==='liquid'&&Math.abs(nyEve()-Date.now()-off)<864e5)NYT.load();}}   // fetched the day before, so it's there without a connection
+// Cut-out gives way to the whole liquid for New Year: it fades out as the minute starts and back in at the end
+let cutNow=false;const nyFrom=-61.8,nyBack=59.6;
+const nyCut=S=>STYLE.cut==='on'&&(!S.ny||S.ny.x<nyFrom||S.ny.x>=nyBack);
+const nyVeil=S=>!S.ny||STYLE.cut!=='on'?1:S.ny.x<0?(S.ny.x<nyFrom?1-nySm(NY_FROM,nyFrom,S.ny.x):nySm(nyFrom,nyFrom+1.2,S.ny.x)):S.ny.x<nyBack?1-nySm(nyBack-1.2,nyBack,S.ny.x):nySm(nyBack,NY_TO-.4,S.ny.x);
+let NYB=null;const uNb=gl.getUniformLocation(pr,'nb');
+function newYear(d,x){if(EMBED||STYLE.mat!=='liquid'||x<NY_FROM||x>=NY_TO)return null;const e=new Date(+d-x*1000+1000);if(e.getMonth()||e.getDate()>1)return null;
+ if(!NYB){NYB=makeBubbles(gl);NYB.onhit((r,p)=>{if(STYLE.nys==='on')NYT.pop(r,p);});}return{x,year:e.getFullYear(),old:dayMix(new Date(+e-5000)),mix:dayMix(e)};}
 function state(){
  const d=new Date(Date.now()+off),sec=d.getSeconds()+d.getMilliseconds()/1000,
   m=d.getMinutes()+sec/60,h=(d.getHours()%12)+m/60;
@@ -1107,30 +1133,32 @@ function hand(a,len,wd,tail,seed,mo,t){
  for(let i=N;i>=0;i--)cx.lineTo(Rt[i][0],Rt[i][1]);cx.closePath();
  cx.fill();cx.lineJoin='round';cx.lineWidth=wd*.35;cx.stroke();cx.restore();}
 
-function drawFace(R,vis=()=>1){                               // optional: a dotted minute ring and 12, 3, 6, 9; bolder with Bold hands
- if(STYLE.hands!=='fine')return drawBoldFace(R,vis);
- cx.save();cx.fillStyle=PAL.core;cx.globalAlpha=1;cx.filter=`blur(${R*.003}px)`;
+function drawFace(R,vis=()=>1,al=1){                               // optional: a dotted minute ring and 12, 3, 6, 9; bolder with Bold hands
+ if(STYLE.hands!=='fine')return drawBoldFace(R,vis,al);
+ cx.save();cx.fillStyle=PAL.core;cx.globalAlpha=al;cx.filter=`blur(${R*.003}px)`;
  for(let i=0;i<60;i++){const k=vis(i);if(k<=0)continue;const a=i*Math.PI/30,r=k*(i%15===0?R*.024:i%5===0?R*.018:R*.01);
   cx.beginPath();cx.arc(Math.sin(a)*R,-Math.cos(a)*R,r,0,7);cx.fill();}
  cx.font=`500 ${R*.17}px "Space Grotesk",-apple-system,system-ui,sans-serif`;cx.textAlign='center';cx.textBaseline='middle';
  [[12,0],[3,1],[6,2],[9,3]].forEach(([n,q])=>{if(vis(q*15)<=0)return;const a=q*Math.PI/2,rr=R*.8;cx.fillText(n,Math.sin(a)*rr,-Math.cos(a)*rr+R*.012);}); // inside the ring
  cx.restore();}
 
-function drawClock(S,t){
+function drawClock(S,t){paintClock(S,t);veil(nyVeil(S));}
+function veil(k){if(k>=1)return;cx.save();cx.setTransform(1,0,0,1,0,0);cx.filter='none';cx.globalAlpha=1;cx.globalCompositeOperation='destination-in';cx.fillStyle=`rgba(0,0,0,${k})`;cx.fillRect(0,0,ck.width,ck.height);cx.restore();}   // fades all that's drawn so far
+function paintClock(S,t){
  const w=W*D,h=H*D,R=Math.min(w,h)*.42,mo=.11+.1*S.pu,fine=STYLE.hands==='fine';
- const cut=STYLE.cut==='on',blend=cut?'normal':PAL.dark?'screen':'multiply';if(ck.style.mixBlendMode!==blend)ck.style.mixBlendMode=blend;
+ const cut=cutNow,blend=cut?'normal':PAL.dark?'screen':'multiply';if(ck.style.mixBlendMode!==blend)ck.style.mixBlendMode=blend;
  cx.clearRect(0,0,w,h);
  if(cut){cx.fillStyle=PAL.base;cx.fillRect(0,0,w,h);}       // Cut-out: the palette's background covers the liquid...
  cx.save();
  const pm=STYLE.para!=='on'?0:Math.min(w,h)*.034/1.6;cx.translate(w/2+tilt[0]*pm,h/2-tilt[1]*pm);
- if(digital()&&S.ny){const k=NYB.hands(S.ny.x),y=S.ny.x,q=nySm(NY_FROM,NY_FROM+2,y);NUM.dk=y<0?1-q:nySm(NY_TO-6,NY_TO-2,y);
-  if(k>0){drawDigits(R,mo,t,cut);cx.filter='none';cx.globalAlpha=1;if(k<1){cx.save();cx.setTransform(1,0,0,1,0,0);cx.globalCompositeOperation='destination-in';cx.fillStyle=`rgba(0,0,0,${k})`;cx.fillRect(0,0,w,h);cx.restore();}}NUM.dk=1;
+ if(digital()&&S.ny&&!cut){const k=NYB.hands(S.ny.x),y=S.ny.x,q=nySm(NY_FROM,NY_FROM+2,y);NUM.dk=y<0?1-q:nySm(NY_TO-6,NY_TO-2,y);
+  if(k>0){drawDigits(R,mo,t,cut);cx.filter='none';cx.globalAlpha=1;veil(k);}NUM.dk=1;
   cx.fillStyle=PAL.core;for(let i=0;i<60;i++){const v=NYB.mark(i,y);if(v<=0)continue;const p=ringAt(i,R);cx.globalAlpha=y<0?q:1;cx.beginPath();cx.arc(p[0],p[1],R*v*(i%15===0?.036:i%5===0?.028:.017),0,7);cx.fill();}
   cx.globalAlpha=1;cx.restore();return;}
  if(digital()){drawDigits(R,mo,t,cut);cx.filter='none';cx.globalAlpha=1;cx.restore();return;}
  if(cut){cutHands(S,R,mo,t);cx.restore();return;}
- if(S.ny){const k=NYB.hands(S.ny.x);cx.fillStyle=cx.strokeStyle=PAL.hands;if(k>0){drawHands(S,R,mo,t,fine);if(k<1){cx.save();cx.setTransform(1,0,0,1,0,0);cx.globalCompositeOperation='destination-in';cx.fillStyle=`rgba(0,0,0,${k})`;cx.fillRect(0,0,w,h);cx.restore();}}
-  drawFace(R,i=>NYB.mark(i,S.ny.x));cx.restore();return;}
+ if(S.ny){const k=NYB.hands(S.ny.x);cx.fillStyle=cx.strokeStyle=PAL.hands;if(k>0){drawHands(S,R,mo,t,fine);veil(k);}
+  const y=S.ny.x;drawFace(R,i=>NYB.mark(i,y),STYLE.face==='marks'?1:y<0?nySm(NY_FROM,NY_FROM+2,y):1-nySm(56,58.4,y));cx.restore();return;}
  if(STYLE.face==='marks')drawFace(R);drawHands(S,R,mo,t,fine);cx.restore();}
 function drawHands(S,R,mo,t,fine){
  cx.fillStyle=cx.strokeStyle=PAL.hands;
@@ -1145,8 +1173,8 @@ function drawHands(S,R,mo,t,fine){
  if(STYLE.secs==='on')secondHand(S.sa,R,mo,t,fine);
  cx.filter='none';cx.globalAlpha=1;}
 
-function drawBoldFace(R,vis=()=>1){                           // (1.21.0) Bold hands: dots for the minutes, bars for every five, heavier numerals
- cx.save();cx.fillStyle=cx.strokeStyle=PAL.core;cx.globalAlpha=1;cx.filter=`blur(${R*.004}px)`;cx.lineCap='round';
+function drawBoldFace(R,vis=()=>1,al=1){                           // (1.21.0) Bold hands: dots for the minutes, bars for every five, heavier numerals
+ cx.save();cx.fillStyle=cx.strokeStyle=PAL.core;cx.globalAlpha=al;cx.filter=`blur(${R*.004}px)`;cx.lineCap='round';
  for(let i=0;i<60;i++){const k=vis(i);if(k<=0)continue;const a=i*Math.PI/30,s=Math.sin(a),c=-Math.cos(a);
   if(i%5===0){cx.lineWidth=R*(i%15===0?.05:.035);cx.beginPath();cx.moveTo(s*R*.96,c*R*.96);cx.lineTo(s*R*1.04,c*R*1.04);cx.stroke();}
   else{cx.beginPath();cx.arc(s*R,c*R,R*.016*k,0,7);cx.fill();}}
@@ -1296,7 +1324,7 @@ if(EMBED){addEventListener('touchmove',e=>{if(e.cancelable)e.preventDefault();},
  parent.postMessage({lc:'loaded'},'*');}
 function frame(ms){
  requestAnimationFrame(frame);if(!guest(ms))return;
- const S=state(),now=performance.now(),sinceTap=now-tapAt;S.pu=Math.max(S.pu,Math.exp(-sinceTap/700));sweep(S,ms);
+ const S=state(),now=performance.now(),sinceTap=now-tapAt;cutNow=nyCut(S);nySound(S,ms);S.pu=Math.max(S.pu,Math.exp(-sinceTap/700));sweep(S,ms);
  if(sandOn())pace(ms,SAND);else if(starsOn())pace(ms,STARS);else if(lightsOn())pace(ms,LIGHTS);
  if(ms-lastDraw<frameGap(S,Math.min(sinceTap,sandOn()?now-SAND.at:starsOn()?now-STARS.at:lightsOn()?now-LIGHTS.at:tide?0:FL?now-FL.at:1e9)))return;
  lastDraw=ms;
@@ -1311,7 +1339,7 @@ function frame(ms){
  if(FL){FL.drive(fluidDrive(S));if(!S.frz)FL.step(dt);gl.disable(gl.BLEND);  // gpu-io shares the
   gl.useProgram(pr);gl.bindBuffer(gl.ARRAY_BUFFER,vbuf);gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,2,gl.FLOAT,false,0,0);  // context: put
   gl.activeTexture(gl.TEXTURE4);gl.bindTexture(gl.TEXTURE_2D,FL.on?FL.tex():null);gl.uniform1i(uFmap,4);gl.uniform1f(uFon,FL.on?1:0);gl.activeTexture(gl.TEXTURE0);}  // ours back
- const flow=FL?FL.clockOn():0;lay.begin();gl.uniform1f(uCt,STYLE.cut==='on'?1:Math.min(1,flow*3));   // no shadow under hands that are flowing
+ const flow=FL?FL.clockOn():0;lay.begin();gl.uniform1f(uCt,cutNow?1:Math.min(1,flow*3));   // no shadow under hands that are flowing
  if(S.frz)tFz+=dt;else Ph=(Ph+dt*(.9+3.3*S.pu))%(Math.PI*2);   // midnight's hold: the liquid stops dead
  gl.uniform2f(uR,lay.w,lay.h);gl.uniform1f(uT,t-tFz);gl.uniform1f(uP,Ph);
  gl.uniform1f(uPu,S.pu);gl.uniform1f(uHa,S.ha);gl.uniform1f(uMa,S.ma);gl.uniform1f(uSa,S.sa);
@@ -1322,7 +1350,7 @@ function frame(ms){
  gl.uniform3f(uDsd,...m0);gl.uniform3f(uDsn,...m1);gl.uniform4f(uTid,w?w.x:0,w?w.y:0,nz||(w&&w.back>=1?Math.max(w.R-.015,1e-4):0),0);
  tiltStep(dt);gl.uniform2f(uTl,tilt[0],tilt[1]);if(digital())digitUniforms();
  gl.drawArrays(gl.TRIANGLES,0,3);drawClock(S,t);lay.end(flow>0||!!S.ny,w);
- if(S.ny){NYB.draw(S.ny.x,D,W,H,hex(PAL.core),hex(PAL.base),PAL.dark,STYLE.cut==='on'?2:PAL.dark?1:0);gl.useProgram(pr);gl.bindBuffer(gl.ARRAY_BUFFER,vbuf);gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,2,gl.FLOAT,false,0,0);}}
+ if(S.ny){NYB.draw(S.ny.x,D,W,H,hex(PAL.core),hex(PAL.base),PAL.dark,cutNow?2:PAL.dark?1:0);gl.useProgram(pr);gl.bindBuffer(gl.ARRAY_BUFFER,vbuf);gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,2,gl.FLOAT,false,0,0);}}
 requestAnimationFrame(frame);
 
 // Keep the screen awake. iPhone grants this only as part of a real tap, and a finger landing (pointerdown) may not count
