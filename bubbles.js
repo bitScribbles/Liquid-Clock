@@ -148,22 +148,25 @@ function makeBubbles(gl,FONT='"Space Grotesk",system-ui,sans-serif'){
   mark:(i,x)=>x<0?(x<(E.ring?Math.min(i?i-60:0,-12.3):i?i-60:0)?1:0):E.ring&&x>NY_SONG.end+4.2+i*.045?0:grow(x-back[i]),
   hands:x=>E.ring?(x<0?1-nySm(-12.3,-11.4,x):nySm(NY_SONG.end+1.3,NY_SONG.end+3,x)):x<0?1-nySm(-13.5,-10.8,x):nySm(NY_SONG.end+.6,NY_SONG.end+3.4,x)};}
 
-// ---- its sound: new-year.mp3, made for the clock by design/new-year-sound.py: soft pops for the markings and the countdown, then
+// ---- its sound: new-year.mp3 (the sand's is new-year-sand.mp3, by design/new-year-sand-sound.py), made for the clock by design/new-year-sound.py: soft pops for the markings and the countdown, then
 // Auld Lang Syne on bells. It runs from 62 seconds before midnight to 62 after, and is timed to the notes above. It's a recording
 // played as ordinary media because an iPhone stayed silent when the sounds were made in the page. The clock keeps the time and the
 // recording follows it. A browser starts sound only after a touch: one touch after opening will do, and if it's still refused when
 // the moment comes, ask(true) shows a button, and any touch starts it from where it should be by then.
-function makeTune(file,ask=()=>{}){
- const A0=-62;let el=null,src='',busy=false,again=0,starting=false,refused=false,next=0,comp=.05,asked=false,ctx=null;
+function makeTune(ask=()=>{}){
+ const A0=-62;let file='',el=null,src='',busy=false,again=0,starting=false,refused=false,next=0,comp=.05,asked=false,ctx=null;
  const say=v=>{if(v!==asked){asked=v;ask(v);}};
  const make=()=>{if(!el){el=new Audio();el.preload='auto';}return el;};
- async function load(){if(src||busy||Date.now()<again)return;busy=true;
-  try{const r=await fetch(file);if(!r.ok)throw 0;src=URL.createObjectURL(new Blob([await r.arrayBuffer()],{type:'audio/mpeg'}));make().src=src;el.load();}
+ async function load(){if(!file||src||busy||Date.now()<again)return;busy=true;const f=file;
+  try{const r=await fetch(f);if(!r.ok)throw 0;const b=await r.arrayBuffer();if(f===file){src=URL.createObjectURL(new Blob([b],{type:'audio/mpeg'}));make().src=src;el.load();}}
   catch(e){again=Date.now()+15e3;}busy=false;}
  function begin(at){if(starting)return;starting=true;el.currentTime=at+comp;next=performance.now()+600;
   el.play().then(()=>{starting=false;refused=false;say(false);},e=>{starting=false;if(e.name==='NotAllowedError'){refused=true;say(true);}else next=performance.now()+1000;});}
  let x0=null;
- return{load,get el(){return el;},get asked(){return asked;},
+ return{load,
+  // which recording: each material has its own
+  use(f){if(f===file)return;file=f;again=0;if(el&&!el.paused)el.pause();if(src){URL.revokeObjectURL(src);src='';}},
+  get el(){return el;},get asked(){return asked;},
   // every frame: x is seconds from midnight, or null when there should be no sound
   tick(x){x0=x;const now=performance.now();if(x===null||x>=-A0-.3){if(el&&!el.paused)el.pause();refused=false;say(false);return;}
    if(!src){load();return;}const at=x-A0;if(at<0)return;
