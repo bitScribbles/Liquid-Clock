@@ -15,7 +15,7 @@ float pn(vec2 p,float w){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);float a=mod(
 float fbm(vec2 p){float v=0.,a=.5;for(int i=0;i<5;i++){v+=a*n(p);p=mat2(1.6,1.2,-1.2,1.6)*p+3.1;a*=.5;}return v;}`;
 // the sky, at half size: gas and dust, a world (five kinds, one after another), midnight's black hole, and hyperspace's tunnel
 const SKY=`precision highp float;uniform vec2 r,vp,look,asp;uniform float t,seed,place,zoom,tun,rot,suck,T;uniform vec3 cb,g1,g2;
-uniform float ha,ma,sa,dg,lit,run,ig,og;uniform vec4 rip,boom;uniform float bs;uniform vec2 mv;uniform vec3 ch,cm;uniform sampler2D lt;float mask=0.;vec2 PL;${NOISE}
+uniform float ha,ma,sa,dg,lit,run,ig,og,nr;uniform vec4 rip,boom;uniform float bs;uniform vec2 mv;uniform vec3 ch,cm;uniform sampler2D lt;float mask=0.;vec2 PL;${NOISE}
 vec2 off(vec2 p,vec2 u,float l){return p-u*clamp(dot(p,u),.10,l);}   // from the nearest point of a blade
 float figs(vec2 p){vec2 u=p/3.6+.5;vec4 g=texture2D(lt,u);vec2 b=smoothstep(0.,.12,u)*smoothstep(1.,.88,u);return (g.r+g.g*ig+g.b*og)*b.x*b.y;}   // the figures' glow: those that stay, those that are changing, and what they change from or to
 vec3 lamp(float R,vec2 q,float z){                                   // the clock's light on a world, the comet's as it passes, and an explosion's
@@ -65,7 +65,7 @@ if(boom.w>0.){float x=length(p-boom.xy);L+=vec3(1.,.66,.40)*exp(-x*2.6)*boom.w*1
   vec2 sq=vec2(a.x*.94+a.y*.34,(a.y*.94-a.x*.34)*2.6);float w=length(sq)-2.2*bs*bt;c+=mix(vec3(1.,.8,.6),g1,.35)*exp(-w*w*900.)*.55*exp(-bt*1.5)*smoothstep(.35,.62,n(sq*5.+seed))*boom.w*smoothstep(.1,.3,bt);   // a broken wave of light, tilted away
   float fl=exp(-max(bt-.10,0.)*3.4)*smoothstep(0.,.08,bt);c+=(vec3(1.,.95,.86)*exp(-x*x*420.)*2.2+vec3(1.,.74,.48)*exp(-x*11.)*.4)*fl*boom.w;}
  if(suck>0.){float gone=smoothstep(.1,.45,suck);c=mix(c,c0,gone);mask*=1.-gone;float h=suck*.5;c*=smoothstep(h*.94,h*1.06,R);float ring=exp(-abs(R-h*1.13)/(.02+h*.05));vec2 e=vec2(p.x,p.y*4.2);float a=length(e),dk=smoothstep(h*1.15,h*1.6,a)*smoothstep(h*3.6,h*1.7,a)*(.55+.45*n(vec2(atan(e.y,e.x)*3.,a*22./max(h,.05)-T*3.)));
-  vec3 hot=mix(vec3(1.,.93,.82),g1*1.4,.35);c+=hot*ring*1.1*min(1.,suck*4.);float front=smoothstep(.01,-.01,p.y)+smoothstep(h*.94,h*1.06,R);c+=hot*dk*min(front,1.)*.9*min(1.,suck*3.);}
+  vec3 hot=mix(vec3(1.,.93,.82),g1*1.4,.35);c+=hot*ring*1.1*min(1.,suck*4.);float front=smoothstep(.01,-.01,p.y)+smoothstep(h*.94,h*1.06,R);c+=hot*dk*min(front,1.)*(1.-nr*smoothstep(h*1.05,h*.95,R))*.9*min(1.,suck*3.);}
  if(tun>0.){vec2 u=p-vp;float a=length(u)+1e-3,lr=log(a),an=atan(u.y,u.x+1e-5)/6.2831853+.5+.05*lr+.025*T;
   float s1=pn(vec2(an*14.,lr*1.1-T*3.2),14.),s2=pn(vec2(an*46.,lr*.8-T*5.),46.),s3=pn(vec2(an*130.,lr*.35-T*6.5),130.);
   float v=s1*.5+s2*.32+s3*.18;vec3 h=mix(vec3(.01,.05,.20),vec3(.10,.38,.95),smoothstep(.3,.62,v));h=mix(h,vec3(.72,.9,1.),smoothstep(.60,.80,v)*.8);
@@ -88,7 +88,7 @@ void main(){float z=fract(a.z-trav);vec2 h=at(z,-rot),t=at(z+str,-rot+trail);
  gl_Position=vec4(P*px/asp,0.,1.);}`;
 const STARF=`precision highp float;varying vec4 v;varying vec3 col;varying float br;void main(){float d=length(vec2(v.x-clamp(v.x,0.,v.z),v.y))/v.w;gl_FragColor=vec4(col*br*(exp(-d*d*1.6)+.10*exp(-d*1.1)),0.);}`;
 // the clock: blades of light, drawn over everything. Its alpha darkens what's behind a little, so the time is always clear
-const CLK=`precision highp float;uniform vec2 r;uniform float ha,ma,sa,T,dg,dim,fw,marks,run,flare;uniform vec2 mv;uniform vec3 ch,cm;uniform sampler2D tx;uniform sampler2D ty;uniform vec4 tb,cut,mv2;uniform float two,k,k2,rd;${NOISE}
+const CLK=`precision highp float;uniform vec2 r;uniform float ha,ma,sa,T,dg,dim,fw,marks,run,flare,vis;uniform vec2 mv;uniform vec3 ch,cm;uniform sampler2D tx;uniform sampler2D ty;uniform vec4 tb,cut,mv2;uniform float two,k,k2,rd;${NOISE}
 float seg(vec2 p,vec2 a,vec2 b){vec2 q=p-a,s=b-a;return length(q-s*clamp(dot(q,s)/dot(s,s),0.,1.));}
 void add(inout vec3 c,inout float al,float d,float w,vec3 k,float g){float e=1.5/(min(r.x,r.y)*.5);
  float x=max(d-w*.55,0.);float core=smoothstep(w*.55+e,w*.55-e,d),in2=smoothstep(w+e*1.5,w*.6,d);
@@ -124,16 +124,20 @@ void main(){vec2 p=(gl_FragCoord.xy-.5*r)/min(r.x,r.y)*2.-mv;vec3 c=vec3(0.);flo
    al=max(al,max(max(smoothstep(.02,.4,s.r)*f1,smoothstep(.02,.4,r2)*f2),min(1.,s.b*1.1)*.5));}}
  float back=mod(sa-an,6.2831853),rr=dg>.5?.90:.93;vec2 sp=vec2(sin(sa),cos(sa))*rr;   // the seconds: a comet running round
  float tl=exp(-back*3.4)*exp(-pow(abs(R-rr)/(.0045+.004*exp(-back*6.)),2.));vec3 sc=mix(cm,vec3(1.),.6)*run;c+=sc*tl*.75;float ds=length(p-sp);c+=vec3(run)*smoothstep(.017,.010,ds)+sc*exp(-ds*38.)*.7;
- gl_FragColor=vec4(c,clamp(al*dim,0.,1.));}`;
+ gl_FragColor=vec4(c,clamp(al*dim,0.,1.))*vis;}`;
 // one glowing line (a shooting star, or part of a ship): from A to B, w wide, fading to its tail by f
 const LINV=`precision highp float;attribute vec3 e;uniform vec2 A,B,px,asp;uniform float w;varying vec4 v;void main(){vec2 a=A/px,b=B/px;float len=length(b-a);vec2 d=len>.01?(b-a)/len:vec2(1,0),s=vec2(-d.y,d.x);float W=w*3.;
  vec2 P=a+d*(e.x*len+(e.x*2.-1.)*W)+s*e.y*W;v=vec4(e.x*len+(e.x*2.-1.)*W,e.y*W,len,w);gl_Position=vec4(P*px/asp,0.,1.);}`;
 const LINF=`precision highp float;varying vec4 v;uniform vec3 k;uniform float f;void main(){float x=clamp(v.x,0.,v.z),d=length(vec2(v.x-x,v.y))/v.w;gl_FragColor=vec4(k*(exp(-d*d*1.8)+.12*exp(-d*1.2))*mix(1.,1.-x/max(v.z,1e-3),f),0.);}`;
+// New Year's own stars, all in one go: each a glowing point or line, a: from and to, k: its colour and width
+const NYV=`precision highp float;attribute vec4 a;attribute vec2 e;attribute vec4 k;uniform vec2 px,asp;varying vec4 v;varying vec3 col;void main(){vec2 A=a.xy/px,B=a.zw/px;float len=length(B-A);vec2 d=len>.01?(B-A)/len:vec2(1,0),s=vec2(-d.y,d.x);float W=k.w*3.;
+ vec2 P=A+d*(e.x*len+(e.x*2.-1.)*W)+s*e.y*W;v=vec4(e.x*len+(e.x*2.-1.)*W,e.y*W,len,k.w);col=k.rgb;gl_Position=vec4(P*px/asp,0.,1.);}`;
+const NYF=`precision highp float;varying vec4 v;varying vec3 col;void main(){float x=clamp(v.x,0.,v.z),d=length(vec2(v.x-x,v.y))/v.w;gl_FragColor=vec4(col*(exp(-d*d*1.8)+.12*exp(-d*1.2))*(1.-step(1.,v.z)*x/max(v.z,1.)),0.);}`;
 const VS='attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}',COPY='precision mediump float;uniform vec2 r;uniform sampler2D s;void main(){gl_FragColor=texture2D(s,gl_FragCoord.xy/r);}';
 function prog(v,f){const P=gl.createProgram();[[gl.VERTEX_SHADER,v],[gl.FRAGMENT_SHADER,f]].forEach(([k,s])=>{const o=gl.createShader(k);gl.shaderSource(o,s);gl.compileShader(o);
   if(!gl.getShaderParameter(o,gl.COMPILE_STATUS)&&!gl.isContextLost())throw new Error(gl.getShaderInfoLog(o));gl.attachShader(P,o);});
  gl.bindAttribLocation(P,0,v===VS?'p':v===LINV?'none':'a');gl.bindAttribLocation(P,1,'e');gl.linkProgram(P);const u={};for(let i=0,n=gl.getProgramParameter(P,gl.ACTIVE_UNIFORMS)||0;i<n;i++){const k=gl.getActiveUniform(P,i).name;u[k]=gl.getUniformLocation(P,k);}return{P,u};}
-const sky=prog(VS,SKY),star=prog(STARV,STARF),clk=prog(VS,CLK),copy=prog(VS,COPY),lin=prog(LINV,LINF);
+const sky=prog(VS,SKY),star=prog(STARV,STARF),clk=prog(VS,CLK),copy=prog(VS,COPY),lin=prog(LINV,LINF),nys=prog(NYV,NYF);
 const quad=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,quad);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
 let N=2600;const SD=new Float32Array(N*4),sb=gl.createBuffer(),eLoc=gl.getAttribLocation(star.P,'e');
 {const sd=new Float32Array(N*42);let s=7;const rnd=()=>(s=(s*16807)%2147483647)/2147483647;
@@ -178,7 +182,7 @@ function begin(kind,sd){hap={kind,t:0,sd,who:kind==='boom'?last=choose(sd):-1};a
 function band(u,v){const tall=asp[1]>=asp[0],L=tall?asp[1]:asp[0],lo=Math.min(1.02,L*.8);return tall?[u,lo+(L-lo)*v]:[lo+(L-lo)*v,u];}   // a place clear of the clock: above it, or beside it
 let ev=null,jumps=0,trav=0,T=0,lk=[0,0],aim=[0,0],o={},n=0,tick=0;
 const api={canvas:c,at:-1e9,lost:false,
- get jumping(){return ev?ev.t:-1;},get sky(){return n;},get now(){return o;},get happening(){return hap?hap.kind:'';},get boomAt(){return last>=0?where(last).slice(0,2):null;},event(kind){if(!ev&&!o.midnight)begin(kind,Math.random());},
+ get jumping(){return ev?ev.t:-1;},get sky(){return n;},get now(){return o;},get ny(){return{n:nf,on:nb,off:nf?NS.reduce((m,v,i)=>i%4<2?m+Math.abs(v-lay(nf).spots[(i>>2)*2+i%4]*lay(nf).h)/M:m,0):-1};},get happening(){return hap?hap.kind:'';},get boomAt(){return last>=0?where(last).slice(0,2):null;},event(kind){if(!ev&&!o.midnight)begin(kind,Math.random());},
  resize(w,h,d){W=w;H=h;D=d;c.width=W*D;c.height=H*D;const m=Math.min(W,H);asp=[W/m,H/m];skySize();},
  ease(){if(q>.3)q*=.75;else if(N>1300)N=1300;else return false;skySize();return true;},   // a device that can't keep up: a softer sky, then fewer stars
  look(dx,dy){const m=Math.min(W,H)/2,k=v=>Math.max(-1.2,Math.min(1.2,v));aim=[k(aim[0]+dx/m),k(aim[1]-dy/m)];api.at=performance.now();},
@@ -186,7 +190,7 @@ const api={canvas:c,at:-1e9,lost:false,
  // s: ha, ma, sa (the hands' angles), pu (the minute's surge), hsp and spw (seconds from the hour, and whether it turns),
  // mx (seconds from midnight), day (which sky), tilt; and for draw: lines, weight, fine, marks, run
  step(dt,s){T+=dt;const still=calm();
-  o={str:.0004,sp:still?.0015:.0042,tun:0,zoom:1,vp:[0,0],rot:0,trail:0,suck:0,amp:1,wide:1,fade:1,dim:1,midnight:s.mx>=-60&&s.mx<60};
+  const Y=s.ny;o={vis:1,str:.0004,sp:still?.0015:.0042,tun:0,zoom:1,vp:[0,0],rot:0,trail:0,suck:0,amp:1,wide:1,fade:1,dim:1,midnight:!!Y||s.mx>=-60&&s.mx<60};
   if(ev){ev.t+=dt;api.at=performance.now();const t=ev.t;
    if(still){o.fade=1-ss(0,.7,t)+ss(.8,1.5,t);if(t>=.75&&!ev.there){ev.there=true;jumps++;}if(t>=1.5)ev=null;}   // reduce motion: a fade to the next sky
    else{const pull=Math.pow(Math.min(1,t/1.25),3),on=t<3.75?pull:1-Math.min(1,Math.pow((t-3.75)/.8,.45));      // the stars stretch, the tunnel, and out
@@ -196,12 +200,12 @@ const api={canvas:c,at:-1e9,lost:false,
     if(t>=JUMP)ev=null;}}
   if(s.spw>0){const h=Math.max(-60,Math.min(60,s.hsp)),v=SPIN*s.spw*Math.sin(Math.PI*h/60);                    // the hour: the stars wheel one way through the
    o.rot=-SPIN*s.spw*60/Math.PI*(1+Math.cos(Math.PI*h/60));o.trail=v*.75;o.amp+=.3*Math.abs(v)/SPIN;}          // minute before it, and back through the one after
-  if(o.midnight){const x=s.mx,k=still?.15:1,g=x<0?Math.pow(ss(-60,-1,x),1.6):1,t=x+3;                          // midnight: a black hole grows at the centre, draws the
+  if(Y)nyStep(Y,dt,still,s);else if(o.midnight){const x=s.mx,k=still?.15:1,g=x<0?Math.pow(ss(-60,-1,x),1.6):1,t=x+3;                          // midnight: a black hole grows at the centre, draws the
    o.suck=.95*g*(1-(x<4?0:ss(7,8.1,t)));o.trail+=.05*g*(1-ss(7,8.1,t));                                        // stars in, holds for four seconds, then lets them all go
    if(x>=4){const b=Math.exp(-Math.max(0,t-8)*1.1)*ss(7.4,8,t);o.str+=.5*b*k*ss(7.7,8.3,t);o.sp+=.6*b*k;o.zoom=1+.8*k*Math.pow(1-ss(7,10,t),2);}}
   // the minute's turn: for about two seconds before the old figures' pixels go out, and for three after the new ones' are lit; and the light swells a little
   const u=s.s,x=u<30?u:u-60,gone=1-Math.min(1,Math.max(0,(x+2.2)/3.2)),come=Math.min(1,Math.max(0,(x+1.3)/4));k1=1;k2=0;rd=0;rp=[0,0,0,0];
-  if(!still){if(s.lines){k1=x<0?gone:come;k2=x<0?come:gone;}else rd=Math.min(1,Math.max(0,(x+1)/4));}
+  if(!still&&!(Y&&o.vis<1)){if(s.lines){k1=x<0?gone:come;k2=x<0?come:gone;}else rd=Math.min(1,Math.max(0,(x+1)/4));}
   if(!still&&u<9&&!ev&&!o.midnight){const c=s.lines?mid:[Math.sin(s.ma)*.4,Math.cos(s.ma)*.4];rp=[c[0],c[1],.05+.17*u,ss(0,2.2,u)*(1-ss(3.5,9,u))];}
   const turning=!still&&(u<9||u>57.7);
   // small events: about one every two minutes, at a time the clock itself decides, unlike the day before; none in the big moments, or with reduce motion
@@ -210,7 +214,7 @@ const api={canvas:c,at:-1e9,lost:false,
   if(hap){hap.t+=dt;if(hap.who>=0&&hap.t>SWELL)dead=[...SD.subarray(hap.who*4,hap.who*4+3)];if(ev||o.midnight||hap.t>LAST[hap.kind])hap=null;else api.at=performance.now();}
   n=s.day+jumps;trav=(trav+o.sp*dt)%1;
   const to=[aim[0]+s.tilt[0]*.45,aim[1]+s.tilt[1]*.45],was=lk;lk=lk.map((v,i)=>v+(to[i]-v)*Math.min(1,dt*5));if(performance.now()-api.at>400)aim=aim.map(v=>v*Math.exp(-dt*.7));
-  o.busy=!!ev||turning||hap&&hap.kind==='boom'||o.suck>0||o.rot!==0||Math.hypot(lk[0]-was[0],lk[1]-was[1])>.002;},
+  o.busy=!!Y||!!ev||turning||hap&&hap.kind==='boom'||o.suck>0||o.rot!==0||Math.hypot(lk[0]-was[0],lk[1]-was[1])>.002;},
  draw(p,s){const F=(u,m)=>{for(const k in m)gl.uniform1f(u[k],m[k]);},px=2/(Math.min(W,H)*D),f=v=>v.map(x=>x*o.fade);
   gl.disable(gl.BLEND);gl.bindBuffer(gl.ARRAY_BUFFER,quad);gl.enableVertexAttribArray(0);gl.disableVertexAttribArray(eLoc);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
   if(s.lines)figures(s.lines,s.weight,s.other);
@@ -219,16 +223,74 @@ const api={canvas:c,at:-1e9,lost:false,
    gl.useProgram(sky.P);gl.bindFramebuffer(gl.FRAMEBUFFER,fb);gl.viewport(0,0,sw,sh);gl.uniform2f(u.r,sw,sh);gl.uniform2fv(u.vp,o.vp);gl.uniform2fv(u.look,lk);gl.uniform2fv(u.asp,asp);
    const k=SKIES[n%SKIES.length];
    F(u,{t:T,T:T%1000,seed:1.7+(k*3.37)%50,place:k%5,zoom:o.zoom,tun:o.tun,rot:o.rot,suck:o.suck,
-    ha:s.ha,ma:s.ma,sa:s.sa,dg:s.lines?1:0,lit:o.fade*(1-o.tun)*(1-.8*Math.min(1,o.suck))*(1+.25*s.pu),run:s.run?1:0,ig:k1,og:k2});gl.uniform3fv(u.ch,p.h);gl.uniform3fv(u.cm,p.m);gl.uniform2f(u.mv,s.tilt[0]*.035,s.tilt[1]*.035);gl.uniform4fv(u.rip,rp);{const b=hap&&hap.kind==='boom'&&hap.t>SWELL?where(hap.who):null,t=b?hap.t-SWELL:0;gl.uniform4f(u.boom,b?b[0]:0,b?b[1]:0,t,b?1-ss(6.5,10.6,t):0);gl.uniform1f(u.bs,b?.13+.10*hash(hap.sd):1);}
+    ha:s.ha,ma:s.ma,sa:s.sa,dg:s.lines?1:0,lit:o.vis*o.fade*(1-o.tun)*(1-.8*Math.min(1,o.suck))*(1+.25*s.pu),run:s.run?1:0,ig:k1,og:k2,nr:s.ny?.85:0});gl.uniform3fv(u.ch,p.h);gl.uniform3fv(u.cm,p.m);gl.uniform2f(u.mv,s.tilt[0]*.035,s.tilt[1]*.035);gl.uniform4fv(u.rip,rp);{const b=hap&&hap.kind==='boom'&&hap.t>SWELL?where(hap.who):null,t=b?hap.t-SWELL:0;gl.uniform4f(u.boom,b?b[0]:0,b?b[1]:0,t,b?1-ss(6.5,10.6,t):0);gl.uniform1f(u.bs,b?.13+.10*hash(hap.sd):1);if(s.ny&&o.boom){gl.uniform4f(u.boom,0,0,o.boom[0],o.boom[1]);gl.uniform1f(u.bs,.52);}}
    gl.bindTexture(gl.TEXTURE_2D,gt);gl.uniform3fv(u.cb,f(p.b));gl.uniform3fv(u.g1,f(p.g1));gl.uniform3fv(u.g2,f(p.g2));gl.drawArrays(gl.TRIANGLES,0,3);}
   gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,c.width,c.height);gl.useProgram(copy.P);gl.uniform2f(copy.u.r,c.width,c.height);gl.bindTexture(gl.TEXTURE_2D,st);gl.drawArrays(gl.TRIANGLES,0,3);
   gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);u=star.u;gl.useProgram(star.P);gl.bindBuffer(gl.ARRAY_BUFFER,sb);gl.vertexAttribPointer(0,4,gl.FLOAT,false,28,0);gl.enableVertexAttribArray(eLoc);gl.vertexAttribPointer(eLoc,3,gl.FLOAT,false,28,16);
   gl.uniform2fv(u.vp,o.vp);gl.uniform2fv(u.asp,asp);gl.uniform2fv(u.look,lk);gl.uniform2f(u.px,px,px);gl.uniform3fv(u.dead,dead);
   F(u,{trav,str:o.str,rot:o.rot,trail:o.trail,suck:o.suck,amp:o.amp*o.fade,T:T%1000,wide:o.wide*D*.62});gl.drawArrays(gl.TRIANGLES,0,N*6);
-  if(hap)small(p,D);
+  if(hap)small(p,D);if(s.ny)nyDraw(p,s,s.ny);
   gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);u=clk.u;gl.useProgram(clk.P);gl.disableVertexAttribArray(eLoc);gl.bindBuffer(gl.ARRAY_BUFFER,quad);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);gl.bindTexture(gl.TEXTURE_2D,tt);
   gl.uniform2f(u.r,c.width,c.height);{const q=.5*(1-ss(0,2.5,Math.min(s.s,60-s.s)));gl.uniform4fv(u.cut,cut);gl.uniform4f(u.mv2,far[0]*q,far[1]*q,-far[0]*(1-q),-far[1]*(1-q));}gl.uniform1i(u.ty,1);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,ot);gl.activeTexture(gl.TEXTURE0);gl.uniform4f(u.tb,0,0,1.14,s.lines&&s.lines.length>1?1.14:.57);gl.uniform2f(u.mv,s.tilt[0]*.035,s.tilt[1]*.035);
-  F(u,{ha:s.ha,ma:s.ma,sa:s.sa,T:calm()?0:T%1000,dg:s.lines?1:0,dim:o.dim,k:k1,k2,rd,two:s.lines&&s.lines.length>1?1:0,fw:s.fine?.55:1,marks:s.marks?1:0,run:s.run?1:0,flare:.4*s.pu});gl.uniform3fv(u.ch,p.h);gl.uniform3fv(u.cm,p.m);gl.drawArrays(gl.TRIANGLES,0,3);}};
+  F(u,{ha:s.ha,ma:s.ma,sa:s.sa,T:calm()?0:T%1000,dg:s.lines?1:0,dim:o.dim,k:k1,k2,rd,two:s.lines&&s.lines.length>1?1:0,fw:s.fine?.55:1,marks:+s.marks,run:s.run?o.vis:0,flare:.4*s.pu,vis:o.vis});gl.uniform3fv(u.ch,p.h);gl.uniform3fv(u.cm,p.m);gl.drawArrays(gl.TRIANGLES,0,3);}};
+// ---- New Year: the markings are stars that drift off; stars rush in and make each number inside a growing black hole; at midnight it goes
+// up as an exploding star, under a new sky; then the stars draw the year as a constellation, and every note of the tune sets off a starburst
+const FIG=(()=>{const sm=(...P)=>{const o=[];for(let i=0;i<P.length-1;i++){const a=P[Math.max(0,i-1)],b=P[i],c=P[i+1],d=P[Math.min(P.length-1,i+2)];for(let j=0;j<10;j++){const t=j/10,f=k=>.5*(2*b[k]+(c[k]-a[k])*t+(2*a[k]-5*b[k]+4*c[k]-d[k])*t*t+(3*b[k]-a[k]-3*c[k]+d[k])*t*t*t);o.push([f(0),f(1)]);}}o.push(P[P.length-1]);return o;},
+  el=(x,y,a,b,s=0)=>[...Array(41).keys()].map(i=>{const q=s+i/40*6.2832;return[x+a*Math.sin(q),y+b*Math.cos(q)];}),turn=L=>L.map(l=>l.map(([x,y])=>[-x,-y]));
+ const six=[sm([.17,.5],[-.06,.28],[-.24,-.02],[-.28,-.2]),el(0,-.2,.28,.3,-1.57)];
+ return[[el(0,0,.29,.5)],[[[-.17,.31],[.05,.5],[.05,-.5]]],[sm([-.27,.25],[-.2,.42],[0,.5],[.2,.42],[.27,.23],[.2,.04],[.02,-.16],[-.28,-.5]),[[-.28,-.5],[.3,-.5]]],
+  [sm([-.25,.39],[-.07,.5],[.13,.47],[.23,.3],[.17,.12],[-.02,.04]),sm([-.02,.04],[.2,-.03],[.28,-.22],[.18,-.43],[-.03,-.5],[-.28,-.37])],[[[.12,-.5],[.12,.5],[-.3,-.2],[.32,-.2]]],
+  [[[.24,.5],[-.19,.5],[-.24,.05]],sm([-.24,.05],[-.02,.14],[.2,.06],[.28,-.16],[.2,-.4],[-.03,-.5],[-.28,-.38])],six,[[[-.28,.5],[.29,.5],[-.06,-.5]]],[el(0,.26,.21,.24,3.14),el(0,-.24,.27,.26)],turn(six)];})();
+const M=520,NS=new Float32Array(M*4),NR=[...Array(M*3).keys()].map(i=>hash(i*1.37+5)),perm=[...Array(M).keys()].sort((a,b)=>hash(a+.21)-hash(b+.21)),laid={};
+function lay(txt){if(laid[txt])return laid[txt];const L=[];txt.split('/').forEach((l,r,R)=>{const w=[...l].map(c=>c==='1'?.52:.76),W=w.reduce((a,b)=>a+b,0);let x=-W/2;[...l].forEach((c,i)=>{const cx=x+w[i]/2,cy=R.length>1?(r?-.6:.6):0;x+=w[i];for(const q of FIG[+c])L.push(q.map(([a,b])=>[a+cx,b+cy]));});});
+ const seg=[];let T=0;for(const l of L)for(let i=1;i<l.length;i++){const d=Math.hypot(l[i][0]-l[i-1][0],l[i][1]-l[i-1][1]);seg.push([l[i-1],l[i],T,d]);T+=d;}
+ const at=u=>{let s=seg.find(s=>u<=s[2]+s[3])||seg[seg.length-1];const t=(u-s[2])/s[3];return[s[0][0]+(s[1][0]-s[0][0])*t,s[0][1]+(s[1][1]-s[0][1])*t];};
+ const spots=new Float32Array(M*2);for(let i=0;i<M;i++){const q=at((perm[i]+.5)/M*T),a=NR[i]*6.283,r=.024*Math.sqrt(-2*Math.log(1-.98*NR[i+M]))*.6;spots[i*2]=q[0]+Math.cos(a)*r;spots[i*2+1]=q[1]+Math.sin(a)*r;}
+ const nodes=[],links=[];for(const l of L){let run=0,prev=nodes.push(l[0])-1;const len=l.reduce((s,q,i)=>i?s+Math.hypot(q[0]-l[i-1][0],q[1]-l[i-1][1]):0,0),step=len/Math.max(1,Math.round(len/.27));   // the constellation: a brighter star every so often, joined up
+  for(let i=1;i<l.length;i++){run+=Math.hypot(l[i][0]-l[i-1][0],l[i][1]-l[i-1][1]);if(l.length<5||run>=step-1e-3||i===l.length-1&&run>step*.4){const k=nodes.push(l[i])-1;links.push([prev,k]);prev=k;run=0;}}}
+ return laid[txt]={spots,nodes,links,h:txt.includes('/')?.62:txt.length>2?.57:txt.length>1?.66:.74};}
+let nf='',nb=0,nx=-1e9,quads=[];const NB=gl.createBuffer(),ND=new Float32Array(2600*60),RING=.93;
+const nyYear=Y=>Y.stacked?String(Y.year).replace(/^(..)/,'$1/'):String(Y.year);
+function nyStep(Y,dt,still,s){const x=Y.x,S=NY_SONG,last=S.notes[55].x,kick=still?.12:1;if(x<nx-.5||x>nx+3){nf='';nb=0;}const born=nx<0&&x>=0&&x-nx<3;nx=x;
+ o.vis=x<0?1-ss(-13.5,-10.9,x):ss(S.end+.6,S.end+3.4,x);
+ const g=x<0?Math.pow(ss(-60,-.5,x),1.5):0;o.suck=x<0?.22*g+.86*Math.pow(ss(-46,-9.8,x),1.4):1.08*(1-ss(0,.22,x));o.trail+=.05*o.suck;o.amp*=x<0?1-.35*ss(-40,-8,x):1;o.boom=x>=0&&x<6.4?[x*.85+.02,(still?.45:1)*(1-ss(3.4,6.2,x))]:null;
+ if(x>=0){const b=Math.exp(-x*1.3)*kick;o.str+=.35*b;o.sp+=.55*b;o.zoom=1+.7*kick*Math.pow(1-ss(0,3,x),2);}
+ const want=x>=-10.35&&x<0?String(Math.max(1,Math.min(10,Math.ceil(-x-.02)))):x>=1.15&&x<last+3.5?nyYear(Y):'';
+ if(want!==nf){if(!nf&&want&&x<0||want&&nb<.02)for(let i=0;i<M;i++){const a=NR[i]*6.283,r=1.1+1.3*NR[i+M];NS.set([Math.cos(a)*r,Math.sin(a)*r,0,0],i*4);}   // from all round the sky
+  else if(x<0)for(let i=0;i<M;i++){const a=Math.atan2(NS[i*4+1],NS[i*4])+(NR[i+M]-.5)*1.6,v=(1.1+2.6*NR[i+2*M])*kick;NS[i*4+2]+=Math.cos(a)*v;NS[i*4+3]+=Math.sin(a)*v;}
+  nf=want;}
+ if(born)for(let i=0;i<M;i++){const a=Math.atan2(NS[i*4+1],NS[i*4])+(NR[i+M]-.5)*.8,v=(1.2+4.5*NR[i+2*M])*kick;NS[i*4+2]=Math.cos(a)*v;NS[i*4+3]=Math.sin(a)*v;}
+ nb+=((nf?1:0)-nb)*Math.min(1,dt*(nf?(x<0?7:1.6):x<2?.6:1.1));
+ const F=nf?lay(nf):null,m=Math.max(1,Math.ceil(dt/.012)),h=dt/m;
+ for(let i=0;i<M;i++){const j=i*4;for(let q=0;q<m;q++){if(F){const K=(x<0?190:14)*(.55+.9*NR[i]),c=1.8*Math.sqrt(K);NS[j+2]+=((F.spots[i*2]*F.h-NS[j])*K-NS[j+2]*c)*h;NS[j+3]+=((F.spots[i*2+1]*F.h-NS[j+1])*K-NS[j+3]*c)*h;}
+   else{const c=Math.exp(-h*(x<3?1.5:.4));NS[j+2]=NS[j+2]*c+(x>5?(NR[i+M]-.5)*.10*h:0);NS[j+3]=NS[j+3]*c+(x>5?(NR[i+2*M]-.5)*.10*h:0);}
+   NS[j]+=NS[j+2]*h;NS[j+1]+=NS[j+3]*h;}}}
+const nq=(ax,ay,bx,by,w,r,g,b)=>{if(quads.length<2600)quads.push([ax,ay,bx,by,r,g,b,w]);};
+function burst(c,t,z,n,sd,k,D){if(t<0||t>3.4)return;const f=Math.exp(-t*7);if(f>.02)nq(c[0],c[1],c[0],c[1],(1.5+7*z*f)*D,f,f*.95,f*.88);   // a firework, far off
+ const g=Math.exp(-t*.8)*ss(0,.05,t)*(1-ss(2.1,3.3,t)),w=Math.exp(-t*2.2);for(let i=0;i<n;i++){const a=hash(sd*31+i)*6.283,v=z*Math.sqrt(1-Math.pow(hash(sd*17+i+.3)*.96,2))*(.8+.35*hash(sd*5+i+.6)),q=T=>v*(1-Math.exp(-Math.max(0,T)*2.3)),A=q(t),B=q(t-.10-.10*t),tw=t>1?.6+.4*Math.sin(t*(19+9*hash(i+sd))+i):1,e=g*tw,C=Math.cos(a),S=Math.sin(a);
+  nq(c[0]+C*A,c[1]+S*A,c[0]+C*B,c[1]+S*B,(.65+.6*z)*D,e*(k[0]+(1-k[0])*w),e*(k[1]+(1-k[1])*w),e*(k[2]+(1-k[2])*w));}}
+const spot=[];function away(i){const key=asp.join();if(spot.key!==key){spot.length=0;spot.key=key;}if(spot[i])return spot[i];let b=null,bd=-1;for(let j=0;j<40;j++){const q=[(hash(i*7.7+j)*2-1)*asp[0]*.88,(hash(i*3.1+j+.5)*2-1)*asp[1]*.90],d=Math.min(1.12,Math.hypot(...q))+.35*Math.min(...[1,2,3].map(k=>spot[i-k]?Math.hypot(q[0]-spot[i-k][0],q[1]-spot[i-k][1]):1));if(d>bd){bd=d;b=q;}}return spot[i]=b;}   // clear of the clock, and of the last few
+function nyDraw(p,s,Y){const x=Y.x,S=NY_SONG,last=S.notes[55].x,W2=(c,k)=>c.map(v=>v+(1-v)*k),hw=W2(p.h,.62),mw=W2(p.m,.62);quads=[];
+ // the stars that make the figures
+ if(nb>.01)for(let i=0;i<M;i++){const j=i*4,z=NR[i+M],k=i%3?hw:mw,b=nb*(x<0?1.35:1)*(.42+.75*z*z)*(.86+.14*Math.sin(T*(2+5*NR[i])+i))*(nf&&x>0?.62:1),l=.022;nq(NS[j],NS[j+1],NS[j]-NS[j+2]*l,NS[j+1]-NS[j+3]*l,(x<0?1.25:1)*(.62+1.0*Math.pow(z,4))*D,k[0]*b,k[1]*b,k[2]*b);}
+ if(x>1.15&&x<last+6){const F=lay(nyYear(Y)),out=1-ss(last+3.3,last+5.2,x),n=F.links.length;
+  F.links.forEach(([a,b],i)=>{const u=ss(2.1+i/n*2.4,2.7+i/n*2.4,x);if(u<=0)return;const A=F.nodes[a],B=F.nodes[b],q=[A[0]+(B[0]-A[0])*u,A[1]+(B[1]-A[1])*u],e=.42*out;for(const[P,Q]of[[A,q],[q,A]])nq(P[0]*F.h,P[1]*F.h,Q[0]*F.h,Q[1]*F.h,.55*D,p.h[0]*e+.08*out,p.h[1]*e+.08*out,p.h[2]*e+.08*out);});
+  F.nodes.forEach((q,i)=>{const u=ss(1.9+i/F.nodes.length*2.4,2.3+i/F.nodes.length*2.4,x)*out*(.88+.12*Math.sin(T*2.3+i*1.9));if(u>0)nq(q[0]*F.h,q[1]*F.h,q[0]*F.h,q[1]*F.h,(2.1+.8*hash(i+2))*D,u,u*.98,u*.95);});}
+ // the markings
+ for(let i=0;i<60;i++){const a=i*Math.PI/30,C=Math.sin(a),c=Math.cos(a),big=i%15===0?2.6:i%5===0?2.0:1.15,g=i?i-60:0;
+  if(x<0||x<6&&!i){const t=x-g,f=ss(-63,-61,x);if(t<0)nq(C*RING,c*RING,C*RING,c*RING,big*D,mw[0]*f,mw[1]*f,mw[2]*f);else if(t<7){const r=RING+.05*t+.018*t*t,q=a+.03*t*(hash(i)-.5)*2,e=(1-ss(3,7,t))*(1+1.2*Math.exp(-t*5)),v=.02+.012*t;nq(Math.sin(q)*r,Math.cos(q)*r,Math.sin(q)*(r-v),Math.cos(q)*(r-v),big*.9*D,mw[0]*e,mw[1]*e,mw[2]*e);}}
+  if(x>0&&x>=nyBack()[i]){const t=x-nyB[i],f=1-ss(56,59.5,x),w=1+1.9*Math.exp(-t*3.5),e=f*Math.min(1.6,.9+1.2*Math.exp(-t*4));nq(C*RING,c*RING,C*RING,c*RING,big*w*D,mw[0]*e,mw[1]*e,mw[2]*e);}}
+ // midnight's sparks and rays, then a starburst for each note
+ if(x>=0&&x<5){const f=Math.min(1,x/.06)*Math.exp(-Math.max(0,x-.12)*2.4)*(calm()?.25:1);for(const[a,b,w]of[[1.5,.05,1.6],[.05,1.1,1.3]])for(const m of[1,-1])nq(0,0,a*m*(.4+.6*f),b*m*(.4+.6*f),w*D,f,f*.88,f*.72);nq(0,0,0,0,26*f*D+1,f,f*.95,f*.86);
+  const n=calm()?40:150;for(let i=0;i<n;i++){const a=hash(i+.9)*6.283,v=.5+2.3*Math.pow(hash(i+.4),1.6),k=.9+hash(i+.7),e=1.1*Math.exp(-x*(.5+.5*hash(i+.2)))*ss(.02,.12,x)*(1-ss(3.4,4.9,x)),q=T=>v*(1-Math.exp(-Math.max(0,T)*k)),A=q(x),B=q(x-.12-.08*x),h=Math.exp(-x*.8);nq(Math.cos(a)*A,Math.sin(a)*A,Math.cos(a)*B,Math.sin(a)*B,(.8+.9*hash(i+.1))*D,e,e*(.5+.45*h),e*(.22+.6*h));}}
+ const cols=[p.h,p.m,[1,.72,.42],W2(p.g1,.25),W2(p.g2,.25)];
+ for(const n of S.notes){const g=n.i<14?.72:n.i<28?.95:n.i<42?1.2:1.35;burst(away(n.i),x-n.x,g*(n.n>1?.60:n.n>.4?.44:.32),Math.round(g*(n.n>1?64:44)),n.i+1,cols[n.i%5],D);}   // small for the lone horn, larger with the strings, and largest with everyone
+ S.nums.forEach((n,i)=>{const t=x-n.x;if(t>=0&&t<3.4)burst(away(60+i),t,.78,80,70+i,cols[i],D);});
+ let v=0;for(const q of quads)for(const e of EDGE){ND[v++]=q[0];ND[v++]=q[1];ND[v++]=q[2];ND[v++]=q[3];ND[v++]=e[0];ND[v++]=e[1];ND[v++]=q[4];ND[v++]=q[5];ND[v++]=q[6];ND[v++]=q[7];}
+ if(!v)return;const u=nys.u,kl=gl.getAttribLocation(nys.P,'k');gl.useProgram(nys.P);gl.bindBuffer(gl.ARRAY_BUFFER,NB);gl.bufferData(gl.ARRAY_BUFFER,ND.subarray(0,v),gl.DYNAMIC_DRAW);gl.uniform2fv(u.asp,asp);gl.uniform2f(u.px,2/(Math.min(W,H)*D),2/(Math.min(W,H)*D));
+ for(const[l,n,at]of[[0,4,0],[1,2,16],[kl,4,24]]){gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,n,gl.FLOAT,false,40,at);}gl.drawArrays(gl.TRIANGLES,0,v/10);if(kl!==eLoc)gl.disableVertexAttribArray(kl);}
+const EDGE=[[0,-1],[1,-1],[0,1],[0,1],[1,-1],[1,1]];let nyB=null;   // when each marking returns (bubbles.js has the tune)
+function nyBack(){if(!nyB){nyB={};NY_SONG.notes.forEach(n=>nyB[NY_DOTS[n.i]]=n.x);NY_SONG.nums.forEach(n=>nyB[n.q*15]=n.x);}return nyB;}
 // the star that explodes: any that can be seen, wherever it is, and followed as it drifts
 function where(i){const z=((SD[i*4+2]-trav)%1+1)%1,k=Math.max(asp[0],asp[1])*1.0976/(.06+z),l=.42/(.2+z);return[SD[i*4]*k+lk[0]*l,SD[i*4+1]*k+lk[1]*l,z];}
 function covered(x,y){const pl=SKIES[n%SKIES.length]%5,q=(cx,cy,R)=>Math.hypot(x+lk[0]*.16-cx,y+lk[1]*.16-cy)<R;                  // behind a world or a sun

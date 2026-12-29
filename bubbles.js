@@ -148,7 +148,7 @@ function makeBubbles(gl,FONT='"Space Grotesk",system-ui,sans-serif'){
   mark:(i,x)=>x<0?(x<(E.ring?Math.min(i?i-60:0,-12.3):i?i-60:0)?1:0):E.ring&&x>NY_SONG.end+4.2+i*.045?0:grow(x-back[i]),
   hands:x=>E.ring?(x<0?1-nySm(-12.3,-11.4,x):nySm(NY_SONG.end+1.3,NY_SONG.end+3,x)):x<0?1-nySm(-13.5,-10.8,x):nySm(NY_SONG.end+.6,NY_SONG.end+3.4,x)};}
 
-// ---- its sound: new-year.mp3 (the sand's is new-year-sand.mp3, by design/new-year-sand-sound.py), made for the clock by design/new-year-sound.py: soft pops for the markings and the countdown, then
+// ---- its sound: new-year.mp3 (the sand's is new-year-sand.mp3, by design/new-year-sand-sound.py, and Starlight's new-year-stars.mp3, by design/new-year-stars-sound.py), made for the clock by design/new-year-sound.py: soft pops for the markings and the countdown, then
 // Auld Lang Syne on bells. It runs from 62 seconds before midnight to 62 after, and is timed to the notes above. It's a recording
 // played as ordinary media because an iPhone stayed silent when the sounds were made in the page. The clock keeps the time and the
 // recording follows it. A browser starts sound only after a touch: one touch after opening will do, and if it's still refused when
