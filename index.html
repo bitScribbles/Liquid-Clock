@@ -1123,6 +1123,10 @@ function drawClock(S,t){
  if(cut){cx.fillStyle=PAL.base;cx.fillRect(0,0,w,h);}       // Cut-out: the palette's background covers the liquid...
  cx.save();
  const pm=STYLE.para!=='on'?0:Math.min(w,h)*.034/1.6;cx.translate(w/2+tilt[0]*pm,h/2-tilt[1]*pm);
+ if(digital()&&S.ny){const k=NYB.hands(S.ny.x),y=S.ny.x,q=nySm(NY_FROM,NY_FROM+2,y);NUM.dk=y<0?1-q:nySm(NY_TO-6,NY_TO-2,y);
+  if(k>0){drawDigits(R,mo,t,cut);cx.filter='none';cx.globalAlpha=1;if(k<1){cx.save();cx.setTransform(1,0,0,1,0,0);cx.globalCompositeOperation='destination-in';cx.fillStyle=`rgba(0,0,0,${k})`;cx.fillRect(0,0,w,h);cx.restore();}}NUM.dk=1;
+  cx.fillStyle=PAL.core;for(let i=0;i<60;i++){const v=NYB.mark(i,y);if(v<=0)continue;const p=ringAt(i,R);cx.globalAlpha=y<0?q:1;cx.beginPath();cx.arc(p[0],p[1],R*v*(i%15===0?.036:i%5===0?.028:.017),0,7);cx.fill();}
+  cx.globalAlpha=1;cx.restore();return;}
  if(digital()){drawDigits(R,mo,t,cut);cx.filter='none';cx.globalAlpha=1;cx.restore();return;}
  if(cut){cutHands(S,R,mo,t);cx.restore();return;}
  if(S.ny){const k=NYB.hands(S.ny.x);cx.fillStyle=cx.strokeStyle=PAL.hands;if(k>0){drawHands(S,R,mo,t,fine);if(k<1){cx.save();cx.setTransform(1,0,0,1,0,0);cx.globalCompositeOperation='destination-in';cx.fillStyle=`rgba(0,0,0,${k})`;cx.fillRect(0,0,w,h);cx.restore();}}
@@ -1212,6 +1216,10 @@ function roundPt(x0,y0,x1,y1,r,u){const a=u*2*Math.PI,dx=Math.sin(a),dy=-Math.co
  return[dx*lo,cy+dy*lo];}
 function dotPath(R){const b=NUM.box,p=R*.16,x0=b[0]-p,y0=b[1]-p,x1=b[2]+p,y1=b[3]+p;return[x0,y0,x1,y1,Math.min((y1-y0)/2,R*.3)];}
 function dotAt(d,R){return roundPt(...dotPath(R),(d.getSeconds()+d.getMilliseconds()/1000)/60);}
+// the 60 markings of New Year, evenly round the time on the seconds dot's own path, clockwise from the top
+const RING={key:'',p:[]};
+function ringAt(i,R){const k=NUM.box.join()+R;if(k!==RING.key){RING.key=k;const P=dotPath(R),q=[...Array(1201).keys()].map(j=>roundPt(...P,j/1200)),l=[0];for(let j=1;j<=1200;j++)l.push(l[j-1]+Math.hypot(q[j][0]-q[j-1][0],q[j][1]-q[j-1][1]));
+  let j=0;RING.p=[...Array(60).keys()].map(n=>{while(j<1200&&l[j]<l[1200]*n/60)j++;return q[j];});}return RING.p[i];}
 function drawDigits(R,mo,t,cut){const d=new Date(Date.now()+off);numMask(d,R);
  const m=NUM.mask,rp=NUM.rip,tn=NUM.tint,amp=R*.1*mo;
  // ripple: shift thin rows of the numerals sideways, in two waves, as the hands' edges ripple
@@ -1225,13 +1233,13 @@ function drawDigits(R,mo,t,cut){const d=new Date(Date.now()+off);numMask(d,R);
  if(cut){cx.globalCompositeOperation='destination-out';cx.filter=`blur(${R*.004}px)`;cx.drawImage(rp,x0,y0);cx.globalCompositeOperation='source-over';}  // Cut-out: windows onto the liquid
  else{pass(PAL.hands,R*(fine?.012:.02),fine?.55:.7);   // soft outer pass: picks up the liquid's colours
   pass(PAL.core,R*.003,.9);}                        // crisper core
- if(STYLE.dot==='on'){                              // the seconds: a dot gliding round the time, with a faint wake (back in 1.22.0)
+ const dk=NUM.dk??1;if(STYLE.dot==='on'&&dk>0){      // the seconds: a dot gliding round the time, with a faint wake (back in 1.22.0)
   const P=dotPath(R),u=(d.getSeconds()+d.getMilliseconds()/1000)/60;cx.fillStyle=cut?'#000':PAL.core;cx.filter='none';
   if(cut)cx.globalCompositeOperation='destination-out';   // Cut-out: the dot is a window onto the liquid too
-  cx.filter=`none`;for(let k=28;k>=1;k--){const q=roundPt(...P,u-k*.0025);cx.globalAlpha=.22*(1-k/29);cx.beginPath();cx.arc(q[0],q[1],R*.03*(1-k/45),0,7);cx.fill();}
+  cx.filter=`none`;for(let k=28;k>=1;k--){const q=roundPt(...P,u-k*.0025);cx.globalAlpha=dk*.22*(1-k/29);cx.beginPath();cx.arc(q[0],q[1],R*.03*(1-k/45),0,7);cx.fill();}
   const q=roundPt(...P,u);
-  cx.filter=`blur(${R*.01}px)`;cx.globalAlpha=.6;cx.beginPath();cx.arc(q[0],q[1],R*.065,0,7);cx.fill();
-  cx.filter=`blur(${R*.002}px)`;cx.globalAlpha=1;cx.beginPath();cx.arc(q[0],q[1],R*.042,0,7);cx.fill();cx.globalCompositeOperation='source-over';}}
+  cx.filter=`blur(${R*.01}px)`;cx.globalAlpha=dk*.6;cx.beginPath();cx.arc(q[0],q[1],R*.065,0,7);cx.fill();
+  cx.filter=`blur(${R*.002}px)`;cx.globalAlpha=dk;cx.beginPath();cx.arc(q[0],q[1],R*.042,0,7);cx.fill();cx.globalCompositeOperation='source-over';}}
 // the time's extent and the dot, in the liquid shader's units (it churns round the time and lights up at the dot)
 function digitUniforms(){const w=W*D,h=H*D,R=Math.min(w,h)*.42,k=1.6/Math.min(w,h),d=new Date(Date.now()+off);numMask(d,R);
  const b=NUM.box;gl.uniform2f(uBx,(b[2]-b[0])/2*k,(b[3]-b[1])/2*k);
@@ -1297,7 +1305,8 @@ function frame(ms){
  if(starsOn()){starFrame(S,dt);return;}
  if(lightsOn()){lightFrame(S,dt);return;}
  let nz=0;if(S.ny){const y=S.ny.x,u1=1.6/Math.min(W,H),far=Math.hypot(.5*W,.5*H)*u1*1.2,r0=.42*1.6*.96;   // nz: how far the new year's colours reach
-  NYB.step(y,dt,{W,H,cx:W/2,cy:H/2,R:.42*Math.min(W,H),year:S.ny.year,calm:CALM.matches,push:FL&&((a,b,c,d)=>FL.stir(a,b,c,d,1))});
+  const fg=digital(),RD=.42*Math.min(W*D,H*D);if(fg)numMask(new Date(Date.now()+off),RD);
+  NYB.step(y,dt,{ring:fg&&(i=>ringAt(i,RD).map(v=>v/D)),stacked:STYLE.clock==='stacked',num:{key:NUM.key,mask:NUM.mask,cy:NUM.cy,D},W,H,cx:W/2,cy:H/2,R:.42*Math.min(W,H),year:S.ny.year,calm:CALM.matches,push:FL&&((a,b,c,d)=>FL.stir(a,b,c,d,1))});
   nz=y<0?NYB.bigR(y)*u1:y<1.5?r0+(far-r0)*(1-Math.pow(1-y/1.5,2.4)):0;}
  if(FL){FL.drive(fluidDrive(S));if(!S.frz)FL.step(dt);gl.disable(gl.BLEND);  // gpu-io shares the
   gl.useProgram(pr);gl.bindBuffer(gl.ARRAY_BUFFER,vbuf);gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,2,gl.FLOAT,false,0,0);  // context: put
