@@ -13,6 +13,7 @@ Plain files, no build step, served as they are from `main` by a Cloudflare Worke
 - `reminders.js` — Nudges: the list in Settings, the words on the clock, and telling [Float](https://bitscribbles.com/upnext.html#float) (bitScribbles' server) when to send each. The words never leave the browser.
 - `sw.js` — the service worker that lets the clock open offline, and writes a nudge's notification when Float's push arrives. Bump `CACHE` with each release.
 - `manifest.json` and the icons (`icon-192.png`, `icon-512.png`, `maskable-512.png`, `apple-touch-icon.png`, `favicon.png`), made by `design/make-icons.py` from `design/liquid-icon.svg`.
+- `share.png` — the picture a link to the clock shows when it's sent to someone (the `og:` lines in `index.html`).
 - `fonts/` — the brand fonts, self-hosted (SIL Open Font License, see `fonts/OFL.txt`).
 - `lib/gpu-io.min.js` — Amanda Ghassaei's [gpu-io](https://github.com/amandaghassaei/gpu-io) (MIT, `lib/gpu-io-LICENSE.txt`), the published build, unchanged. It runs the fluid (Stir) in the clock's own WebGL context.
 

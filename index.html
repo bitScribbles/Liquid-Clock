@@ -6,6 +6,17 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Liquid Clock</title>
 <meta name="description" content="A liquid analog clock by bitScribbles.">
+<!-- How a link to the app looks when it's sent to someone; the picture is share.png -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="bitScribbles">
+<meta property="og:title" content="Liquid Clock">
+<meta property="og:description" content="Time, kept in moving colour. Free, no ads.">
+<meta property="og:url" content="https://liquidclock.bitscribbles.com/">
+<meta property="og:image" content="https://liquidclock.bitscribbles.com/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Liquid Clock: two dark hands over moving orange, violet and blue liquid.">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="apple-mobile-web-app-title" content="Liquid Clock">
 <meta name="theme-color" content="#f6f4f0">
 <link rel="manifest" href="manifest.json">
@@ -142,6 +153,26 @@ button.row{width:100%;background:none;border-width:0 0 1px;text-align:left;curso
 .rmErr{margin:0 0 8px;font:600 calc(13*var(--t))/1.4 var(--body);color:var(--amber)}.rmErr:empty{display:none}
 .rmActs{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end;margin-top:14px}
 .rmDel{margin-right:auto;min-height:44px;padding:0;background:none;border:0;cursor:pointer;color:var(--mid);font:400 calc(14*var(--t)) var(--body);text-decoration:underline;text-underline-offset:3px}
+/* Share Liquid Clock (1.33.0): first in Settings and in About */
+.share{margin:0 0 20px;padding:4px 0;border:1px solid var(--rule);border-radius:16px;background:rgba(250,250,249,.05)}
+.share button{display:flex;align-items:center;gap:14px;width:100%;min-height:56px;box-sizing:border-box;padding:10px 14px;background:none;border:0;text-align:left;cursor:pointer;color:var(--text);font:400 calc(12*var(--t))/1.4 var(--body)}
+.share button+p+button{border-top:1px solid var(--rule)}
+.share svg{flex:none;width:22px;height:22px;color:var(--teal)}
+.share span{flex:1;min-width:0;color:var(--mid)}
+.share b{display:block;font:600 calc(15*var(--t))/1.35 var(--body);color:var(--text)}
+.share i{font-style:normal;font-size:calc(18*var(--t));color:var(--mid)}
+#pn .share p{margin:0;padding:0 14px 10px 50px;font-size:calc(13*var(--t));color:var(--text)}#pn .share p:empty{display:none}
+#code{border:1px solid var(--rule);box-sizing:border-box;width:min(350px,calc(100% - 32px));max-height:calc(100dvh - 32px);overflow-y:auto;padding:22px;border-radius:20px;text-align:center;color:var(--text);background:linear-gradient(135deg,#14171C,#1C1535 55%,#33296a)}
+#code::backdrop{background:rgba(10,12,16,.62)}
+#pn #code h2{display:block;margin:0;padding:0;border:0;font:700 calc(20*var(--t))/1.2 var(--ui);color:var(--paper)}
+#code p{margin:6px 0 16px;font-size:calc(14*var(--t));color:var(--mid)}
+#code .qr{box-sizing:border-box;width:min(240px,100%);margin:0 auto;padding:24px;border-radius:16px;background:#fff}   /* always dark on white, so any camera can read it */
+#code .qr svg{display:block;width:100%}
+#code #codeAt{margin:14px 0 0;font:500 calc(12*var(--t))/1.4 var(--mono);overflow-wrap:anywhere;-webkit-user-select:all;user-select:all}
+#code #codeSaid{margin:8px 0 0;color:var(--text)}#code #codeSaid:empty{display:none}
+#code div:last-child{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+#code button{flex:1 1 8em;min-height:46px;border-radius:999px;border:1px solid rgba(168,152,245,.7);background:none;color:var(--paper);cursor:pointer;font:600 calc(14*var(--t)) var(--body)}
+#code #codeDone{background:var(--teal);border-color:var(--teal);color:var(--ink)}
 /* on the clock: a nudge's words, until touched */
 #say:empty{display:none}
 #say{position:fixed;left:0;right:0;padding:24px 16px 40px;bottom:calc(max(20px,4vh) - 40px + env(safe-area-inset-bottom,0px));z-index:2;max-height:44vh;overflow-y:auto;display:flex;flex-direction:column;align-items:center;gap:10px;pointer-events:none}
@@ -257,7 +288,7 @@ button.row{width:100%;background:none;border-width:0 0 1px;text-align:left;curso
 <button class="tab" role="tab" id="tCol" aria-selected="true">Settings</button>
 <button class="tab" role="tab" id="tAbout" aria-selected="false">About</button></span>
 <button id="pd">Done</button></h2>
-<div id="pbody"><div id="vCol"><div id="st">
+<div id="pbody"><div id="vCol"><div class="share"></div><div id="st">
 <section aria-labelledby="hClock"><h3 id="hClock">Clock</h3>
 <div class="tiles" role="group" aria-labelledby="hClock"><button class="tile" data-v="hands"><i aria-hidden="true"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-linecap="round"><circle cx="20" cy="20" r="17" stroke-width="1.6" stroke-dasharray=".1 3.45"/><path d="M20 20 13 13M20 20 27 9" stroke-width="2.6"/></svg></i>Hands</button><button class="tile" data-v="digits"><i aria-hidden="true"><span class="tn">10:24</span><span class="td" style="right:12%;top:22%"></span></i>Digits</button><button class="tile" data-v="stacked"><i aria-hidden="true"><span class="tn st">10<br>24</span><span class="td" style="right:20%;top:14%"></span></i>Stacked</button></div>
 <div class="opts" id="oHands"><div class="seg" data-k="hands"><span>Hands</span><div><button data-v="bold">Bold</button><button data-v="fine">Fine</button></div></div><button class="row" role="switch" data-k="secs" data-on="on" data-off="off"><span class="l">Second hand<small id="secHint"></small></span><span class="sw" aria-hidden="true"></span></button><button class="row" role="switch" data-k="face" data-on="marks" data-off="plain"><span class="l">Face markings</span><span class="sw" aria-hidden="true"></span></button></div>
@@ -280,6 +311,7 @@ button.row{width:100%;background:none;border-width:0 0 1px;text-align:left;curso
 </section>
 </div></div>
 <div id="vAbout">
+<div class="share"></div>
 <p class="title">Liquid Clock</p>
 <p class="by"><span class="b">by</span><span class="bit">&lt;bit/&gt;</span><span class="scr">Scribbles</span></p>
 <p class="lede">Time, kept in moving colour.</p>
@@ -340,7 +372,12 @@ button.row{width:100%;background:none;border-width:0 0 1px;text-align:left;curso
 <p>The liquid is domain-warped noise, after <a href="https://iquilezles.org/articles/warp/" target="_blank" rel="noopener">Inigo Quilez's article</a> on the technique.</p>
 <p>The fluid that stirs it, turns it on the hour and gathers it at midnight runs on <a href="https://github.com/amandaghassaei/gpu-io" target="_blank" rel="noopener">gpu-io</a>, Amanda Ghassaei's library for simulations on the GPU, under the MIT licence (<a href="lib/gpu-io-LICENSE.txt" target="_blank" rel="noopener">the licence</a>). The fluid itself follows Jos Stam's Stable Fluids. The sand, the starlight, the lights and everything else is written for Liquid Clock.</p>
 <p>© 2026 bitScribbles Studio Ltd.</p>
-</div></div></div>
+</div></div>
+<dialog id="code" aria-labelledby="hCode"><h2 id="hCode">Liquid Clock</h2><p>Point a phone's camera at this</p>
+<div class="qr"><svg viewBox="0 0 29 29" role="img" aria-label="QR code for liquidclock.bitscribbles.com" shape-rendering="crispEdges"><path fill="#14171C" d="M0 0h7v1h-7zM9 0h5v1h-5zM15 0h1v1h-1zM19 0h2v1h-2zM22 0h7v1h-7zM0 1h1v1h-1zM6 1h1v1h-1zM9 1h2v1h-2zM12 1h5v1h-5zM20 1h1v1h-1zM22 1h1v1h-1zM28 1h1v1h-1zM0 2h1v1h-1zM2 2h3v1h-3zM6 2h1v1h-1zM8 2h1v1h-1zM13 2h1v1h-1zM15 2h2v1h-2zM18 2h1v1h-1zM22 2h1v1h-1zM24 2h3v1h-3zM28 2h1v1h-1zM0 3h1v1h-1zM2 3h3v1h-3zM6 3h1v1h-1zM8 3h1v1h-1zM10 3h1v1h-1zM14 3h1v1h-1zM17 3h1v1h-1zM19 3h1v1h-1zM22 3h1v1h-1zM24 3h3v1h-3zM28 3h1v1h-1zM0 4h1v1h-1zM2 4h3v1h-3zM6 4h1v1h-1zM8 4h2v1h-2zM16 4h1v1h-1zM19 4h2v1h-2zM22 4h1v1h-1zM24 4h3v1h-3zM28 4h1v1h-1zM0 5h1v1h-1zM6 5h1v1h-1zM8 5h5v1h-5zM15 5h4v1h-4zM22 5h1v1h-1zM28 5h1v1h-1zM0 6h7v1h-7zM8 6h1v1h-1zM10 6h1v1h-1zM12 6h1v1h-1zM14 6h1v1h-1zM16 6h1v1h-1zM18 6h1v1h-1zM20 6h1v1h-1zM22 6h7v1h-7zM8 7h2v1h-2zM12 7h1v1h-1zM14 7h1v1h-1zM16 7h1v1h-1zM19 7h1v1h-1zM0 8h1v1h-1zM2 8h5v1h-5zM9 8h2v1h-2zM17 8h1v1h-1zM22 8h5v1h-5zM0 9h2v1h-2zM3 9h3v1h-3zM7 9h2v1h-2zM10 9h1v1h-1zM12 9h3v1h-3zM16 9h1v1h-1zM18 9h7v1h-7zM28 9h1v1h-1zM1 10h3v1h-3zM6 10h5v1h-5zM13 10h6v1h-6zM21 10h4v1h-4zM0 11h3v1h-3zM4 11h1v1h-1zM7 11h1v1h-1zM9 11h1v1h-1zM11 11h1v1h-1zM13 11h1v1h-1zM19 11h2v1h-2zM23 11h3v1h-3zM27 11h1v1h-1zM1 12h1v1h-1zM6 12h2v1h-2zM10 12h3v1h-3zM14 12h2v1h-2zM17 12h1v1h-1zM19 12h1v1h-1zM23 12h1v1h-1zM25 12h2v1h-2zM2 13h2v1h-2zM8 13h1v1h-1zM11 13h2v1h-2zM16 13h1v1h-1zM19 13h1v1h-1zM21 13h4v1h-4zM28 13h1v1h-1zM0 14h1v1h-1zM2 14h1v1h-1zM6 14h7v1h-7zM15 14h1v1h-1zM17 14h2v1h-2zM20 14h1v1h-1zM23 14h4v1h-4zM1 15h3v1h-3zM9 15h2v1h-2zM12 15h1v1h-1zM14 15h1v1h-1zM16 15h1v1h-1zM18 15h2v1h-2zM21 15h1v1h-1zM24 15h1v1h-1zM27 15h1v1h-1zM0 16h3v1h-3zM5 16h2v1h-2zM9 16h1v1h-1zM11 16h2v1h-2zM17 16h1v1h-1zM19 16h1v1h-1zM23 16h1v1h-1zM25 16h2v1h-2zM0 17h1v1h-1zM5 17h1v1h-1zM12 17h3v1h-3zM17 17h8v1h-8zM26 17h1v1h-1zM28 17h1v1h-1zM0 18h1v1h-1zM2 18h1v1h-1zM5 18h4v1h-4zM10 18h1v1h-1zM13 18h4v1h-4zM18 18h1v1h-1zM20 18h2v1h-2zM23 18h2v1h-2zM26 18h1v1h-1zM0 19h1v1h-1zM5 19h1v1h-1zM7 19h2v1h-2zM10 19h2v1h-2zM13 19h1v1h-1zM19 19h1v1h-1zM22 19h1v1h-1zM27 19h1v1h-1zM0 20h1v1h-1zM4 20h1v1h-1zM6 20h1v1h-1zM8 20h1v1h-1zM11 20h1v1h-1zM14 20h4v1h-4zM20 20h5v1h-5zM26 20h3v1h-3zM8 21h1v1h-1zM10 21h1v1h-1zM12 21h1v1h-1zM16 21h1v1h-1zM18 21h1v1h-1zM20 21h1v1h-1zM24 21h5v1h-5zM0 22h7v1h-7zM9 22h3v1h-3zM15 22h6v1h-6zM22 22h1v1h-1zM24 22h3v1h-3zM0 23h1v1h-1zM6 23h1v1h-1zM8 23h3v1h-3zM14 23h3v1h-3zM18 23h3v1h-3zM24 23h1v1h-1zM27 23h1v1h-1zM0 24h1v1h-1zM2 24h3v1h-3zM6 24h1v1h-1zM8 24h2v1h-2zM12 24h1v1h-1zM15 24h1v1h-1zM17 24h1v1h-1zM20 24h5v1h-5zM26 24h1v1h-1zM0 25h1v1h-1zM2 25h3v1h-3zM6 25h1v1h-1zM8 25h1v1h-1zM11 25h1v1h-1zM14 25h1v1h-1zM16 25h1v1h-1zM18 25h3v1h-3zM25 25h4v1h-4zM0 26h1v1h-1zM2 26h3v1h-3zM6 26h1v1h-1zM8 26h5v1h-5zM15 26h1v1h-1zM17 26h11v1h-11zM0 27h1v1h-1zM6 27h1v1h-1zM10 27h1v1h-1zM15 27h2v1h-2zM18 27h1v1h-1zM20 27h1v1h-1zM22 27h1v1h-1zM24 27h2v1h-2zM27 27h1v1h-1zM0 28h7v1h-7zM8 28h2v1h-2zM13 28h2v1h-2zM17 28h1v1h-1zM19 28h1v1h-1zM21 28h1v1h-1zM23 28h1v1h-1zM26 28h1v1h-1z"/></svg></div>
+<p id="codeAt">liquidclock.bitscribbles.com</p><p id="codeSaid" role="status"></p>
+<div><button type="button" id="codeCopy">Copy link</button><button type="button" id="codeDone" autofocus>Done</button></div></dialog>
+</div>
 <script src="lib/gpu-io.min.js"></script>
 <script src="sand.js"></script>
 <script src="stars.js"></script>
@@ -544,17 +581,37 @@ cu.addEventListener('click',e=>{const b=e.target.closest('#cuDel');if(!b)return;
  if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Tap again to remove '+mineName(i);setTimeout(()=>{delete b.dataset.sure;b.textContent='Remove this palette'},4000);return;}  // two taps, so one slip can't lose it
  delete b.dataset.sure;mine[i]=null;palId='marquis';applyPalette();});
 
-const VERSION='1.32.1';
+const VERSION='1.33.0';
 document.getElementById('ver').textContent=VERSION;
 document.getElementById('mail').href='mailto:support@bitscribbles.com?subject='+encodeURIComponent('Liquid Clock '+VERSION);
 const hub=document.getElementById('hub'),tCol=document.getElementById('tCol'),tAbout=document.getElementById('tAbout');
 let tapAt=-1e9;                                    // a touch at the centre stirs the liquid
 function view(about){pn.classList.toggle('about',about);tCol.setAttribute('aria-selected',!about);tAbout.setAttribute('aria-selected',about);document.getElementById('pbody').scrollTop=0;
  if(about)markSeen();}
+// ---- Share Liquid Clock (1.33.0): the live address and one line, nothing else. The code above is that address, drawn once with
+// the npm package "qrcode" (error correction M), as it never changes.
+const APP_URL='https://liquidclock.bitscribbles.com',codeEl=document.getElementById('code'),codeSaid=document.getElementById('codeSaid');
+async function copyLink(){try{await navigator.clipboard.writeText(APP_URL);return true;}catch(e){return false;}}
+function showCode(){codeSaid.textContent='';codeEl.showModal();}
+for(const el of document.querySelectorAll('.share')){
+ const ic=p=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+p+'"/></svg>';
+ el.innerHTML='<button type="button">'+ic('M12 15V3.5M7.8 7.4 12 3.2l4.2 4.2M8 10.5H6.5A1.5 1.5 0 0 0 5 12v7a1.5 1.5 0 0 0 1.5 1.5h11A1.5 1.5 0 0 0 19 19v-7a1.5 1.5 0 0 0-1.5-1.5H16')+'<span><b>Share Liquid Clock</b>Sends a link to the clock</span></button><p role="status"></p>'
+  +'<button type="button" aria-haspopup="dialog">'+ic('M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 18h2v2h-2zM18 14h2M14 18v2')+'<span><b>Show a code</b>For someone beside you to scan</span><i aria-hidden="true">›</i></button>';
+ const [send,code]=el.querySelectorAll('button'),said=el.querySelector('p');
+ send.onclick=async()=>{said.textContent='';
+  if(navigator.share)try{await navigator.share({title:'Liquid Clock',text:'Liquid Clock: time, kept in moving colour. Free, no ads.',url:APP_URL});return;}catch(e){if(e.name==='AbortError')return;}
+  if(await copyLink())said.textContent='Link copied.';else showCode();};   // no share sheet: copy it; if that fails too, the address is there to copy by hand
+ code.onclick=showCode;}
+document.getElementById('codeDone').onclick=()=>codeEl.close();
+document.getElementById('codeCopy').onclick=async()=>{if(await copyLink()){codeSaid.textContent='Link copied.';return;}
+ getSelection().selectAllChildren(document.getElementById('codeAt'));codeSaid.textContent='Selected. Copy it from the menu.';};
+codeEl.addEventListener('click',e=>{if(e.target===codeEl)codeEl.close();});
+codeEl.addEventListener('keydown',e=>{if(e.key==='Escape')e.stopPropagation();});   // closes the code, not Settings behind it
 // ---- What's new (1.19.0): the newest first, in plain words. Add an entry for each release people will notice; fixes can
 // go without one (and then show no cue). After an update with a new entry, a teal dot breathes at the centre and on the
 // About tab until About has been opened. New people (the welcome) never see it.
 const WHATS_NEW=[
+ {v:'1.33.0',d:'2026-12-29',items:['Share the clock with someone, by link or by a code to scan. It\'s at the top of Settings and of About.']},
  {v:'1.32.0',d:'2026-12-26',items:['Lights: a fourth material. The hands or digits are fairy lights on old wallpaper. Choose it under Material in Settings.','It has another side. Tap the wall, anywhere but the centre, to cross over, and again to come home. Drag over the lights to put them out for a few seconds.','Five new palettes, in their own Lights group under Colours. They work with the other materials too.']},
  {v:'1.31.0',d:'2026-12-24',items:['In Starlight, the clock lights the sky. The gas glows in its colours and curls behind the hands, and planets catch the light.','Each new minute is redrawn, pixel by pixel.','Things happen between taps: a shooting star, passing ships and, now and then, something less expected.']},
  {v:'1.30.0',d:'2026-12-23',items:['Starlight: a third material, beside Liquid and Sand. The hands or digits are blades of light in deep space, and the stars drift by. Choose it under Material in Settings.','Tap the sky, anywhere but the centre, to jump to hyperspace and arrive somewhere new. Drag to look around.','Five new palettes, in their own Starlight group under Colours. They work with the liquid and the sand too.']},

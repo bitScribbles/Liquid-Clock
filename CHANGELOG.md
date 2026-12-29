@@ -2,6 +2,12 @@
 
 One entry per version. The version is `VERSION` in `index.html`; it shows in About and in the feedback email's subject.
 
+## 1.33.0 — 29 December 2026
+Share Liquid Clock (Hugh: sharing the apps wasn't simple to find).
+- **First in Settings and in About:** one tap opens the device's share sheet with a short line and the clock's address; where there's no share sheet, the link is copied.
+- **Show a code**, under it: the address as a QR code for someone beside you, with Copy link.
+- **Links have a preview.** A link sent to someone now shows a picture of the clock, its name and a line about it (`share.png`, not cached offline).
+
 ## 1.32.1 — 26 December 2026
 Lights: a drag turns the lights off (Hugh: "Dragging should turn the lights off though.").
 - **Drag over the bulbs and they go out,** in the hands or digits, the dial and the strings, and the wall goes dark with them. Three to five seconds after your finger has passed, they flicker back on one by one, so the time is never gone for long. They still swing. With reduce motion they fade out and in.
