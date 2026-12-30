@@ -45,15 +45,15 @@ with sync_playwright() as p:
         g = page(style); g.goto(URL); g.wait_for_timeout(1200); g.evaluate(PLAY); u = g.evaluate("([a,b])=>{play(a,b);return SAND.canvas.toDataURL()}", list(x))
         open(f"{S}/newyear-sand-{'hands' if style == '{}' else style[8:-2]}.png", 'wb').write(base64.b64decode(u.split(',')[1])); ok(not g.errs and len(u) > 1e5, f'{style} draws, no errors {g.errs}'); g.context.close()
 
-    # Settings, the sound, and trying it
-    g = page(); g.goto(URL); g.wait_for_timeout(1200); g.evaluate("openPanel()"); g.wait_for_timeout(500)
-    ok(g.locator('#nySw').is_visible() and g.locator('#nyTry').is_visible(), 'both rows show for Sand'); g.locator('#nySw').click(); g.wait_for_timeout(2500)
+    # Motion, the sound, and trying it
+    g = page(); g.goto(URL); g.wait_for_timeout(1200); g.evaluate("YK.make({mat:STYLE.mat});document.querySelector('[data-step=move]').click();document.querySelector('[data-sub=move][data-v=mom]').click()"); g.wait_for_timeout(500)
+    ok(g.locator('[data-tog=nys]').is_visible() and g.locator('[data-see=ny]').is_visible(), 'the sound and See it show for Sand'); g.locator('[data-tog=nys]').click(); g.wait_for_timeout(2500)
     f = [r.split('/')[-1] for r in g.reqs if '.mp3' in r]; ok(f == ['new-year-sand.mp3'] and g.evaluate("!!NYT.el&&NYT.el.duration>120"), f'the sand has its own recording {f}')
-    g.locator('#nySw').scroll_into_view_if_needed(); g.screenshot(path=S + "/newyear-sand-settings.png", timeout=60000)
-    g.locator('#nyTry').click(); g.wait_for_timeout(6000); r = g.evaluate("[state().ny&&state().ny.x,NYT.el.currentTime-62,NYT.el.paused]"); ok(not r[2] and abs(r[0] - r[1]) < .12, f'See New Year now plays it, in time {r}')
+    g.locator('[data-tog=nys]').scroll_into_view_if_needed(); g.screenshot(path=S + "/newyear-sand-settings.png", timeout=60000)
+    g.locator('[data-see=ny]').click(); g.wait_for_timeout(6000); r = g.evaluate("[state().ny&&state().ny.x,NYT.el.currentTime-62,NYT.el.paused]"); ok(not r[2] and abs(r[0] - r[1]) < .12, f'See it plays it, in time {r}')
     g.evaluate("SAND.strike=()=>{window.__s=1};0"); g.touchscreen.tap(60, 80); g.wait_for_timeout(300); ok(not g.evaluate("window.__s"), "a tap doesn't bring the hammer down meanwhile")
     g.evaluate("setMat('liquid');applyPalette();applyStyle()"); g.wait_for_timeout(3000); f = [r.split('/')[-1] for r in g.reqs if '.mp3' in r]; ok(f == ['new-year-sand.mp3', 'new-year.mp3'], f'changing to Liquid changes the recording {f}')
-    g.evaluate("setMat('stars');applyPalette();applyStyle()"); g.wait_for_timeout(3500); ok(g.evaluate("!!state().ny&&nyWas!==null&&!document.getElementById('nySw').hidden") and any('new-year-stars.mp3' in r for r in g.reqs), 'changing to Starlight carries on there, with its own recording'); ok(not g.errs, f'no errors {g.errs}'); g.context.close()
+    g.evaluate("setMat('stars');applyPalette();applyStyle()"); g.wait_for_timeout(3500); ok(g.evaluate("!!state().ny&&nyWas!==null") and any('new-year-stars.mp3' in r for r in g.reqs), 'changing to Starlight carries on there, with its own recording'); ok(not g.errs, f'no errors {g.errs}'); g.context.close()
     g = page(reduced_motion='reduce'); g.goto(URL); g.wait_for_timeout(1000); g.evaluate(PLAY); r = g.evaluate("(()=>{off=nyEve()-2990-Date.now();const k=sandState(state(),1e9).ny.kick;play(-.2,.6);return[k,SAND.struck]})()"); ok(r[0] < 2 and r[1] == -1, f'reduce motion: a small throw, and no lava {r}'); b.close()
 print('\n' + (f'{len(fails)} FAILED: ' + '; '.join(fails) if fails else 'All passed'))
 raise SystemExit(bool(fails))

@@ -2,6 +2,17 @@
 
 One entry per version. The version is `VERSION` in `index.html`; it shows in About and in the feedback email's subject.
 
+## 1.40.0 — 30 December 2026
+A new way to choose a clock: material, face, colour, motion (Hugh: "how the user chooses the clock they want to experience", and of the study, "let's build this").
+- **One window, three tabs.** The centre opens Clocks, Settings and About. Clocks has the three materials, each as it was left.
+- **A material opens on the clock itself,** with four steps and only what that material has. **Face:** Hands, Digits or Stacked, and their details. **Colour:** the material's palettes, then one part at a time, by tapping it on the clock or its name; colours that suit it, a mixer for any other, and Surprise me. **Motion:** Every day (touch, Parallax, Deep) and Moments (On the hour, Midnight, New Year), each with See it. Undo goes back a step at a time.
+- **New Year's sound is beside New Year,** under Moments, and no longer in Settings.
+- **My clocks** keeps up to six whole clocks, each with a name and a picture. One tap puts one on, and another changes it. Changes to a saved clock wait for Save. Edit renames and deletes, with Undo.
+- **Settings** is what belongs to the person: 24-hour time and Nudges.
+- **Nothing is lost.** Each material keeps the palette and options it had. Palettes already made become clocks, in the material they were used in. What was showing stays. The form with nine colours is gone.
+- **Starlight:** the hour, the minute and the seconds each have a colour of their own (Hugh: "Changing the hand colour doesn't seem to have much effect": it had none). A clock made from Twin suns keeps both its blades' colours. Black as the tips colour no longer spoils the picture.
+- `clocks.js`, `pictures/` (the materials as they come), `checks/clocks.py`.
+
 ## 1.39.1 — 29 December 2026
 A more ominous midnight in Starlight (Hugh: "can that planet look a bit more ominous?").
 - **A dark world in place of the black hole,** at midnight and at New Year: nearly black, lit from behind with a thin bright edge, its rings tilted. Cracks of light, in the colour of the blades, spread over it as twelve comes nearer. They stay faint behind the countdown's numbers.

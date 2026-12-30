@@ -45,7 +45,7 @@ with sync_playwright() as p:
         c = b.new_context(**kw); c.route('https://sync.bitscribbles.com/**', fl)
         for i in (SEEN, PUSH) + init: c.add_init_script(i)
         pg = c.new_page(); pg.on("pageerror", lambda e: errs.append(str(e))); pg.clock.install(time='2026-12-22T19:00:00Z')   # Tuesday noon in Vancouver
-        pg.goto(URL); pg.wait_for_timeout(300); pg.evaluate("openPanel()"); pg.wait_for_timeout(100); return pg
+        pg.goto(URL); pg.wait_for_timeout(300); pg.evaluate("openPanel();view(false)"); pg.wait_for_timeout(100); return pg
     def idle(pg): pg.wait_for_timeout(60); pg.evaluate("REM.idle()")
     def settle(pg): pg.evaluate("REM.sync()")
     def audit(pg, tag, el='pn'):
@@ -77,7 +77,7 @@ with sync_playwright() as p:
     ok(c[3] == 'Bearer tok2' and c[2]['reminders'] == [{'id': 0, 'time': '15:15', 'on': '2026-12-22'}, {'id': 1, 'time': '08:30', 'days': [1, 4]}, {'id': 2, 'time': '22:00'}, {'id': 3, 'time': '09:00', 'on': '2026-12-23'}], 'days, daily, and a once already past today is for tomorrow')
     ok([x.split('\n')[0] for x in pg.locator('.rem').all_inner_texts()] == ['8:30 a.m.', '9:00 a.m.', '3:15 p.m.', '10:00 p.m.'] and 'Mondays and Thursdays' in pg.inner_text('.rems'), 'listed by time of day')
     ok(pg.evaluate("JSON.stringify(STYLE)") == style, "the clock's own settings are untouched")
-    pg.click('[data-k=clock],.tile[data-v=digits]'); pg.click('[data-k=h24]'); ok('15:15' in pg.inner_text('.rems'), '24-hour time applies to them too')
+    pg.click('[data-k=h24]'); ok('15:15' in pg.inner_text('.rems'), '24-hour time applies to them too')
     pg.click('[data-k=h24]'); audit(pg, 'the list')
     pg.click('[aria-label^="Wind down"]'); idle(pg)
     ok(2 not in [r['id'] for r in fl.said('PUT')[-1][2]['reminders']] and pg.get_attribute('[aria-label^="Wind down"]', 'aria-checked') == 'false', 'switched off: kept here, gone from Float')
@@ -102,7 +102,7 @@ with sync_playwright() as p:
     pg.clock.set_fixed_time('2026-12-22T22:50:00Z'); settle(pg)
     ok(0 not in [r['id'] for r in fl.said('PUT')[-1][2]['reminders']], 'half an hour on, it leaves the list')
     pg.reload(); pg.wait_for_timeout(300); ok(pg.locator('.rem').count() == 3 and pg.locator('#say button').count() == 0, 'all there after a reload; nothing shown twice')
-    pg.evaluate("openPanel()"); pg.click('[aria-label^="Call"]'); idle(pg); ok(fl.said('PUT')[-1][2]['reminders'][0] == {'id': 0, 'time': '15:15', 'on': '2026-12-23'}, 'switched on again: tomorrow')
+    pg.evaluate("openPanel();view(false)"); pg.click('[aria-label^="Call"]'); idle(pg); ok(fl.said('PUT')[-1][2]['reminders'][0] == {'id': 0, 'time': '15:15', 'on': '2026-12-23'}, 'switched on again: tomorrow')
     for w in ('Call', 'Water', 'Wind'): pg.click(f'[aria-label^="{w}"]'); idle(pg)
     ok(fl.calls[-1][0] == 'DELETE' and pg.evaluate("REM.state.token===null"), 'all off: Float deletes what it kept')
     pg.context.close()

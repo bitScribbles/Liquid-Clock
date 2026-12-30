@@ -2,7 +2,7 @@
 
 Run from the repo root after `cd checks && npm install`:
     python3 checks/check.py
-(checks/sand.py covers the sand, checks/wave.py the liquid's tidal wave, checks/stars.py Starlight, checks/seconds.py the seconds with figures; they can run at the same time.)
+(checks/clocks.py covers choosing a clock, checks/sand.py the sand, checks/wave.py the liquid's tidal wave, checks/stars.py Starlight, checks/seconds.py the seconds with figures; they can run at the same time.)
 Needs Python Playwright with Chromium. Screenshots go to checks/out/.
 """
 import http.server, os, socketserver, threading, functools
@@ -11,8 +11,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 S = os.path.join(ROOT, "checks", "out"); os.makedirs(S, exist_ok=True)
 class Quiet(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *a): pass
-srv = socketserver.TCPServer(("127.0.0.1", 0), functools.partial(Quiet, directory=ROOT)); PORT = srv.server_address[1]
-threading.Thread(target=srv.serve_forever, daemon=True).start()
+srv = socketserver.ThreadingTCPServer(("127.0.0.1", 0), functools.partial(Quiet, directory=ROOT)); PORT = srv.server_address[1]
+srv.daemon_threads = True; threading.Thread(target=srv.serve_forever, daemon=True).start()
 URL = f"http://localhost:{PORT}/"
 axe = open(os.path.join(ROOT, "checks", "node_modules", "axe-core", "axe.min.js")).read()
 INIT = "window.__wake=0;Object.defineProperty(navigator,'wakeLock',{value:{request:async()=>{window.__wake++;return Object.assign(new EventTarget(),{released:false,release:async()=>{}});}}});"
@@ -71,41 +71,28 @@ with sync_playwright() as p:
     pg.keyboard.press('Tab'); pg.keyboard.press('Tab')
     ok(pg.evaluate("!document.getElementById('pn').contains(document.activeElement)"), 'closed panel is out of the keyboard order')
     pg.touchscreen.tap(422, 195); pg.wait_for_timeout(600); ok(open_(), 'a tap at the centre opens the panel')
-    audit(pg, 'Colours')
-    pg.click('.pc[data-id=mine1]'); pg.wait_for_timeout(300); audit(pg, 'Custom colours')
-    yo = pg.evaluate("""(()=>{const r=[];r.push(palId==='mine1'&&!!mine[0]&&document.getElementById('cu').classList.contains('show'));
-      const nm=document.getElementById('cuName');nm.value='Night <b>owl</b>';nm.dispatchEvent(new Event('input',{bubbles:true}));
-      const t=document.querySelector('.pc[data-id=mine1]');r.push(t.textContent==='Night <b>owl</b>'&&!t.querySelector('b'));
-      r.push(JSON.parse(localStorage.getItem('lc.mine'))[0].name==='Night <b>owl</b>');
-      r.push(document.querySelectorAll('#ps h4').length===4&&[...document.querySelectorAll('#ps .pg')][3].children.length===3);
-      document.querySelector('.pc[data-id=mine3]').click();r.push(palId==='mine3'&&mine[2].name==='Palette 3'&&!mine[1]);
-      const d=document.getElementById('cuDel');d.click();r.push(!!mine[2]);d.click();r.push(!mine[2]&&palId==='marquis'&&!document.getElementById('cu').classList.contains('show'));
-      return r})()""")
-    ok(all(yo), f'Your own: three slots, a name that saves and shows as text, a new one starts from the palette in use, remove takes two taps {yo}')
+    audit(pg, 'Clocks')
     # the phone standard (brand guide, 12 November 2026): 44px targets, text that grows, nothing sideways
-    small = pg.evaluate("""[...document.querySelectorAll('#pn button,#pn select,#pn .links a,#cu label')].filter(e=>e.offsetParent)
+    small = pg.evaluate("""[...document.querySelectorAll('#pn button,#pn select,#pn .links a')].filter(e=>e.offsetParent)
        .map(e=>{const r=e.getBoundingClientRect();return [e.id||e.textContent.trim().slice(0,20)||e.dataset.k,Math.round(r.width),Math.round(r.height)]})
        .filter(([n,w,h])=>h<44||(w<44&&!/^#/.test(n)))""")
-    ok(not small, f'Settings: every control at least 44px to tap {small or ""}')
-    # the selected palette's ring (outline 2px, offset 3px) fits inside the scrolling body, in every column
-    clip = pg.evaluate("""(()=>{const b=document.getElementById('pbody').getBoundingClientRect(),out=[];
-      for(const id of Object.keys(PRESETS)){palId=id;applyPalette();const r=document.querySelector('.pc.on i').getBoundingClientRect();
-        if(r.left-5<b.left-.5||r.right+5>b.right+.5)out.push(id)}palId='marquis';applyPalette();return out})()""")
-    ok(not clip, f'Settings: the selected ring is never clipped {clip or ""}')
-    ok(pg.evaluate("[...document.querySelectorAll('#st h3')].map(h=>h.textContent).join()") == 'Clock,Material,Nudges,Colours,Moments' and pg.text_content('#tCol') == 'Settings',
-       'Settings: grouped as Clock, Material, Nudges, Colours, Moments')
-    # Clock: three tiles; only the chosen clock's options show
-    tiles = lambda: pg.evaluate("[...document.querySelectorAll('.tile')].map(b=>b.lastChild.textContent+':'+b.getAttribute('aria-pressed')).join()")
-    shown = lambda: pg.evaluate("[...document.querySelectorAll('#st .opts')].filter(o=>!o.hidden).map(o=>o.id).join()")
-    ok(tiles() == 'Hands:true,Digits:false,Stacked:false' and shown() == 'oHands', 'Clock: Hands by default, with its own options')
-    pg.click('.tile[data-v=stacked]'); pg.wait_for_timeout(200)
-    ok(tiles() == 'Hands:false,Digits:false,Stacked:true' and shown() == 'oDigits' and pg.evaluate("STYLE.clock==='stacked'&&gl.getUniform(pr,uDg)===1"),
-       'Clock: a tile picks Stacked and shows the digits\' options')
-    clipT = pg.evaluate("""(()=>{const b=document.getElementById('pbody').getBoundingClientRect(),out=[];
-      document.querySelectorAll('.tile i').forEach(i=>{const r=i.getBoundingClientRect();if(r.left-5<b.left-.5||r.right+5>b.right+.5)out.push(i.parentNode.dataset.v)});return out})()""")
-    ok(not clipT, f'Settings: the chosen tile\'s ring is never clipped {clipT or ""}')
-    audit(pg, 'Settings with digits')
-    pg.click('.tile[data-v=hands]'); pg.wait_for_timeout(200)
+    ok(not small, f'Clocks: every control at least 44px to tap {small or ""}')
+    # the ring round what's chosen fits inside the scrolling body: a material here, a palette and a face in the maker
+    ring = lambda sel, box: pg.evaluate("([q,box])=>{const b=document.querySelector(box).getBoundingClientRect(),r=document.querySelector(q).getBoundingClientRect();return r.left-5>=b.left-.5&&r.right+5<=b.right+.5}", [sel, box])
+    ok(ring('#flList .on', '#pbody'), "Clocks: the ring round what's showing is never clipped")
+    pg.click('#tCol'); pg.wait_for_timeout(200); audit(pg, 'Settings')
+    ok(pg.evaluate("[...document.querySelectorAll('#st h3')].map(h=>h.textContent).join()") == 'Time,Nudges' and [pg.text_content(x) for x in ('#tClk', '#tCol', '#tAbout')] == ['Clocks', 'Settings', 'About'],
+       'One window: Clocks, Settings (Time and Nudges) and About')
+    small = pg.evaluate("[...document.querySelectorAll('#vCol button')].filter(e=>e.offsetParent&&(e.offsetWidth<44||e.offsetHeight<44)).map(e=>e.textContent)"); ok(not small, f'Settings: every control at least 44px to tap {small or ""}')
+    # Face: three; only the chosen one's options show
+    faces = lambda: pg.evaluate("[...document.querySelectorAll('.flF button')].map(b=>b.lastChild.textContent+':'+b.getAttribute('aria-pressed')).join()")
+    opts = lambda: pg.evaluate("[...document.querySelectorAll('.flRows .flL>span')].map(o=>o.firstChild.textContent).join()")
+    pg.evaluate("YK.make({mat:'liquid'})"); pg.wait_for_timeout(400)
+    ok(faces() == 'Hands:true,Digits:false,Stacked:false' and opts() == 'Weight,Second hand,Markings,Cut-out', f'Face: Hands by default, with its own options {opts()}')
+    pg.click('.flF [data-v=stacked]'); pg.wait_for_timeout(200)
+    ok(faces() == 'Hands:false,Digits:false,Stacked:true' and opts() == 'Weight,Seconds,Cut-out' and pg.evaluate("STYLE.clock==='stacked'&&gl.getUniform(pr,uDg)===1"),
+       "Face: a tap picks Stacked and shows the digits' options")
+    pg.click('.flF [data-v=hands]'); pg.click('#flDone'); pg.wait_for_timeout(200); pg.evaluate("openPanel()"); pg.wait_for_timeout(500)
     ok(pg.evaluate("hub.classList.contains('new')&&tAbout.classList.contains('new')&&/updated/.test(hub.getAttribute('aria-label'))"),
        "what's new: after an update, a dot at the centre and on the About tab")
     pg.click('#tAbout'); pg.wait_for_timeout(300); audit(pg, 'About')
@@ -130,24 +117,27 @@ with sync_playwright() as p:
     pg.reload(); pg.wait_for_timeout(1200)
     ok(pg.evaluate("palId==='seine'&&STYLE.hands==='fine'&&STYLE.face==='marks'&&STYLE.secs==='on'&&STYLE.para==='off'&&STYLE.deep==='on'"), 'palette and style (Second hand, Parallax and Deep too) survive a reload')
     ok(pg.evaluate("(()=>{off=new Date(2026,0,1,10,8,45).getTime()-Date.now();const s=state();return Math.abs(s.sa-1.5*Math.PI)<.01&&gl.getUniform(pr,uSec)===1})()"), 'Seconds: the second hand points at 9 at 45 s')
-    pg.click('#hub', force=True); pg.wait_for_timeout(500)
-    sw = lambda k: pg.evaluate(f"document.querySelector('[role=switch][data-k={k}]').getAttribute('aria-checked')")
+    pg.evaluate("YK.make({mat:'liquid'})"); pg.wait_for_timeout(300)
+    def sw(k):       # a switch, wherever it is: under Face, or under Motion's two halves
+        for go in ('[data-step=face]', '[data-step=move]', '[data-sub=move][data-v=mom]'):
+            v = pg.evaluate("([g,k])=>{document.querySelector(g).click();const b=document.querySelector(`[data-tog=${k}]`);return b&&b.getAttribute('aria-checked')}", [go, k])   # by script: a real tap takes ten seconds on this big a picture here
+            if v: return v
     ok(sw('secs') == 'true' and sw('para') == 'false' and sw('deep') == 'true' and sw('face') == 'true',
-       'Settings offer Second hand, Face markings, Parallax and Deep as switches')
-    pg.click('[role=switch][data-k=para]'); pg.wait_for_timeout(200)
+       'Face and Motion offer Second hand, Markings, Parallax and Deep as switches')
+    sw('para'); pg.click('[data-tog=para]'); pg.wait_for_timeout(200)
     ok(sw('para') == 'true' and pg.evaluate("STYLE.para==='on'"), 'a switch turns its setting on')
-    pg.click('[role=switch][data-k=para]'); pg.wait_for_timeout(200)
+    pg.click('[data-tog=para]'); pg.wait_for_timeout(200)
     ok(pg.evaluate("gl.getUniform(pr,uPara)===0&&gl.getUniform(pr,uLit)===1"), 'Deep works without Parallax')
-    pg.click('[role=switch][data-k=cut]'); pg.wait_for_timeout(1500)
+    sw('cut'); pg.click('[data-tog=cut]'); pg.wait_for_timeout(1500)
     ok(sw('cut') == 'true' and pg.evaluate("STYLE.cut==='on'&&gl.getUniform(pr,uCt)===1&&ck.style.mixBlendMode==='normal'"),
-       'Cut-out: a switch under Material; the clock canvas covers the liquid (no blending, no hand shadow)')
+       'Cut-out: a switch under Face; the clock canvas covers the liquid (no blending, no hand shadow)')
     ok(pg.evaluate("(()=>{const w=ck.width,h=ck.height,g=cx.getImageData(0,0,w,h).data,at=(x,y)=>g[(y*w+x)*4+3];return at(4,4)===255&&at(w/2|0,h/2|0)<20})()"),
        'Cut-out: the background is solid at the corner and open at the centre of the hands')
-    pg.click('[role=switch][data-k=cut]'); pg.wait_for_timeout(300)
+    pg.click('[data-tog=cut]'); pg.wait_for_timeout(300)
     ok(pg.evaluate("STYLE.cut==='off'&&gl.getUniform(pr,uCt)===0&&ck.style.mixBlendMode!=='normal'"), 'Cut-out off: blended over the liquid again')
-    ok(pg.evaluate("!document.querySelector('[data-k=ink],[data-k=depth]')") and sw('hours') == 'true' and 'Spin on the hour' in pg.inner_text('[data-k=hours]'),
-       'Settings: no Edges (Ink), no single Depth, Spin on the hour is a switch')
-    audit(pg, 'Settings with Deep')
+    ok(sw('hours') == 'true' and 'On the hour' in pg.inner_text('#flBody') and not sw('ink') and not sw('depth'),
+       'no Edges (Ink), no single Depth; On the hour is a switch')
+    pg.click('[data-sub=move][data-v=day]'); audit(pg, 'Motion with Deep', 'ykMake'); pg.click('#flDone'); pg.evaluate('openPanel()'); pg.wait_for_timeout(400)
     pg.keyboard.press('Escape'); pg.wait_for_timeout(400)
     pg.screenshot(path=S + "/seine-styled.png")
 
@@ -181,14 +171,14 @@ with sync_playwright() as p:
     mg = page(viewport={"width": 390, "height": 664})
     mg.add_init_script("if(!sessionStorage.getItem('x')){sessionStorage.setItem('x',1);localStorage.setItem('lc.welcomed','1');localStorage.setItem('lc.palette','custom');localStorage.setItem('lc.custom',JSON.stringify({name:'Custom',base:'#101010',c1:'#ff0000',c2:'#00ff00',accent:'#0000ff',highlight:'#ffff00',hands:'#eeeeee',s1:'#111111',s2:'#222222',s3:'#333333'}))}")
     mg.goto(URL); mg.wait_for_timeout(800)
-    ok(mg.evaluate("palId==='mine1'&&mine[0].base==='#101010'&&mine[0].name==='Custom'&&!mine[1]&&PAL.base==='#101010'"), 'Your own: an older Custom palette carries over as the first, still in use')
+    ok(mg.evaluate("palId==='own'&&YK.F.list.length===1&&YK.F.list[0].name==='Custom'&&OWN.base==='#101010'&&PAL.base==='#101010'"), 'My clocks: an older Custom palette becomes a clock, still showing')
     mg.context.close()
     dg.evaluate("STYLE.clock='digits';applyStyle()"); dg.reload(); dg.wait_for_timeout(1200)
     ok(dg.evaluate("STYLE.clock==='digits'&&STYLE.dot==='on'&&gl.getUniform(pr,uSec)===0"), 'digits: survives a reload, Seconds on by default, no second-hand wake')
     ln = dg.evaluate("[13,9].map(h=>numLines(new Date(2026,0,1,h,5)).join('|'))")
     ok(ln in (['1:05', '9:05'], ['13:05', '09:05']), f'digits: 12 or 24 hours, minutes always two figures {ln}')
     ok(dg.evaluate("STYLE.h24===(REGION24?'on':'off')"), 'digits: 24-hour time starts from the region')
-    sw = dg.evaluate("(()=>{const b=document.querySelector('#oDigits [data-k=h24]');const was=STYLE.h24;b.click();const on=STYLE.h24==='on'?numLines(new Date(2026,0,1,13,5))[0]==='13:05'&&numLines(new Date(2026,0,1,9,5))[0]==='09:05':numLines(new Date(2026,0,1,13,5))[0]==='1:05';const r=[STYLE.h24!==was,b.getAttribute('aria-checked')===String(STYLE.h24==='on'),on,!b.closest('.opts').hidden];b.click();return r})()")
+    sw = dg.evaluate("(()=>{const b=document.querySelector('#st [data-k=h24]');const was=STYLE.h24;b.click();const on=STYLE.h24==='on'?numLines(new Date(2026,0,1,13,5))[0]==='13:05'&&numLines(new Date(2026,0,1,9,5))[0]==='09:05':numLines(new Date(2026,0,1,13,5))[0]==='1:05';const r=[STYLE.h24!==was,b.getAttribute('aria-checked')===String(STYLE.h24==='on'),on];b.click();return r})()")
     ok(all(sw), f'digits: the 24-hour time switch changes the time and says so {sw}')
     ok(dg.evaluate("STYLE.clock='stacked';const l=numLines(new Date(2026,0,1,9,5));STYLE.clock='digits';l.length===2&&l[1]==='05'&&l[0].length===2"), 'stacked: the hour over the minutes')
     pos = dg.evaluate("""[0,15,30,45].map(s=>{const R=200;numMask(new Date(2026,0,1,10,24),R);const P=dotPath(R),q=roundPt(...P,s/60);return [Math.round(q[0]),Math.round(q[1]-(P[1]+P[3])/2)]})""")
@@ -274,21 +264,19 @@ with sync_playwright() as p:
     ok(pg.evaluate("FL.at===-1e9"), 'stir: a drag on the settings panel does not stir')
     pg.evaluate("if(pn.classList.contains('open'))closePanel()"); pg.wait_for_timeout(300)
 
-    # the panel's tabs and Done stay on screen on a short, sideways phone, even after scrolling to Custom
+    # the panel's tabs and Done stay on screen on a short, sideways phone, even after scrolling to the end
     ls = page(viewport={"width": 844, "height": 350}, has_touch=True, is_mobile=True)
     ls.goto(URL); ls.wait_for_timeout(800); ls.touchscreen.tap(422, 175); ls.wait_for_timeout(600)
-    ls.evaluate("document.querySelector('.pc[data-id=mine1]').scrollIntoView({block:'center'})"); ls.wait_for_timeout(200)
-    bb = ls.query_selector('.pc[data-id=mine1]').bounding_box(); ls.touchscreen.tap(bb['x']+bb['width']/2, bb['y']+bb['height']/2); ls.wait_for_timeout(400)
     ls.evaluate("document.getElementById('pbody').scrollTop=9999"); ls.wait_for_timeout(200)
     d = ls.evaluate("(()=>{const r=document.getElementById('pd').getBoundingClientRect();return [r.top,r.bottom,innerHeight]})()")
-    ok(d[0] >= 0 and d[1] <= d[2], f'panel: Done stays on screen sideways after scrolling to Custom (top {d[0]:.0f})')
+    ok(d[0] >= 0 and d[1] <= d[2], f'panel: Done stays on screen sideways after scrolling to the end (top {d[0]:.0f})')
 
     # reduce motion: a calmer clock
     rm = page(viewport={"width": 844, "height": 390}, reduced_motion='reduce')
     rm.goto(URL + "?t=23:59:50"); rm.wait_for_timeout(800)
     ok(rm.evaluate("state().gth[1]") < 2.6, 'reduce motion: midnight spirals half as much')
     rm.evaluate("STYLE.para='on';STYLE.deep='on';applyStyle();tiltAim=[1,1];tiltAt=performance.now();for(let i=0;i<20;i++)tiltStep(.1)")
-    ok(rm.evaluate("Math.hypot(tilt[0],tilt[1])<.01") and 'reduce motion' in rm.text_content('#dnote'), 'reduce motion: Parallax and Deep hold still, and say why')
+    ok(rm.evaluate("Math.hypot(tilt[0],tilt[1])<.01") and rm.evaluate("YK.F.mats.liquid.look=YK.look();YK.make({mat:'liquid'});document.querySelector('[data-step=move]').click();(flBody.textContent.match(/reduce motion/g)||[]).length") == 2, 'reduce motion: Parallax and Deep hold still, and say why')
     rm.context.close()
 
     # offline: the service worker serves the clock with no connection
@@ -328,10 +316,11 @@ with sync_playwright() as p:
     # larger text: at twice the usual size (as iPhone's largest standard Larger Text setting), nothing runs sideways
     for w_, h_ in [(390, 844), (320, 568)]:
         lt = page(viewport={"width": w_, "height": h_}, is_mobile=True, has_touch=True)
-        lt.goto(URL); lt.wait_for_timeout(800); lt.evaluate("document.documentElement.style.setProperty('--t','2px');palId='mine1';mine[0]={...PRESETS.marquis,name:'A rather long palette nam'};applyPalette();openPanel()"); lt.wait_for_timeout(500)
+        lt.goto(URL); lt.wait_for_timeout(800); lt.evaluate("document.documentElement.style.setProperty('--t','2px');openPanel()"); lt.wait_for_timeout(500)
         wide = lt.evaluate("""[...document.querySelectorAll('#pn *')].filter(e=>e.offsetParent&&e.getBoundingClientRect().right>innerWidth+1).map(e=>e.id||e.className||e.tagName).slice(0,5)""")
-        lt.click('#tAbout'); lt.wait_for_timeout(200)
-        wide += lt.evaluate("""[...document.querySelectorAll('#vAbout *')].filter(e=>e.offsetParent&&e.getBoundingClientRect().right>innerWidth+1).map(e=>e.id||e.className||e.tagName).slice(0,5)""")
+        for t_ in ('#tCol', '#tAbout'):
+          lt.click(t_); lt.wait_for_timeout(200)
+          wide += lt.evaluate("""[...document.querySelectorAll('#vCol *,#vAbout *')].filter(e=>e.offsetParent&&e.getBoundingClientRect().right>innerWidth+1).map(e=>e.id||e.className||e.tagName).slice(0,5)""")
         ok(not wide, f'larger text (200%) at {w_}px: nothing runs off the side {wide or ""}')
         lt.context.close()
 
@@ -376,9 +365,7 @@ with sync_playwright() as p:
     w.select_option('#obBr', 'safari')
     w.keyboard.press('Escape'); w.wait_for_timeout(200); ok(not shown(w), 'welcome: Escape closes it')
     w.click('#hub', force=True); w.wait_for_timeout(500)
-    ok('Add to your Home Screen' in w.inner_text('#vCol .how') and 'video' in w.inner_text('#vCol .how'), 'how to: a row in the card at the top of Settings')
-    c_ = w.evaluate("(()=>{const s=document.querySelector('.seg[data-k=mat]').getBoundingClientRect(),d=document.querySelector('.seg[data-k=mat] div').getBoundingClientRect();return [d.left-s.left,s.right-d.right,d.height]})()")
-    ok(abs(c_[0] - c_[1]) < 1 and c_[2] < 60, f'Material: its choices are centred, on one line {c_}')
+    w.click('#tCol'); ok('Add to your Home Screen' in w.inner_text('#vCol .how') and 'video' in w.inner_text('#vCol .how'), 'how to: a row in the card at the top of Settings')
     w.click('#vCol .how'); w.wait_for_timeout(1200); ok(shown(w) and w.is_visible('#obVid'), 'how to: from Settings, the video is already open'); audit(w, 'How to', 'ob')
     w.click('#obDone'); w.wait_for_timeout(200); ok(not shown(w), 'how to: Done closes it')
     w.context.close()
@@ -400,15 +387,15 @@ with sync_playwright() as p:
     for pal, style, want, msg in GONE:
         w = kept_on(pal, style); got = w.evaluate(SAVED); w.reload(); w.wait_for_timeout(500); again = w.evaluate(SAVED)
         ok(got == want == again, f'Lights gone: {msg} ({got})')
-        if pal == 'seine': w.evaluate("openPanel()"); w.click('[data-k=mat] [data-v=sand]'); ok(w.evaluate("palId==='golden'&&STYLE.secs==='off'"), 'Lights gone: a palette kept for another material gives way too')
+        if pal == 'seine': w.evaluate("YK.make({mat:'sand'})"); ok(w.evaluate("palId==='golden'&&STYLE.secs==='off'"), 'Lights gone: a palette kept for another material gives way too')
         w.context.close()
     w = kept_on('mine1', '{"mat":"lights"}', "localStorage.setItem('lc.mine',JSON.stringify([{name:'Ours',bulbs:['#ff3324'],paper:['#63755a','#2f4a35','#6e3a30'],base:'#0e1711',c1:'#1f6b3a',c2:'#8c1f1f',accent:'#c8302a',highlight:'#ff5a48',hands:'#f4efe0',s1:'#2fcf57',s2:'#f6e6c0',s3:'#ff3324'},null,null]))")
-    ok(w.evaluate("STYLE.mat==='liquid'&&mine[0].name==='Ours'&&!!palOf('mine1')"), 'Lights gone: a palette of your own made from one of its five stays')
+    ok(w.evaluate("STYLE.mat==='liquid'&&YK.F.list[0].name==='Ours'&&YK.F.list[0].look.style.mat==='liquid'&&YK.F.list[0].look.own.base==='#0e1711'"), 'Lights gone: a palette of your own made from one of its five stays')
     w.context.close()
     w = iphone(init="Object.defineProperty(navigator,'standalone',{value:true})")
     ok(shown(w) and w.inner_text('#obNext') == 'Start the clock' and not w.is_visible('#howWrap'), 'welcome: installed, just screen 1, and no How to install')
     w.click('#obNext'); w.wait_for_timeout(200); ok(not shown(w), 'welcome: installed, Start the clock closes it')
-    w.click('#hub', force=True); w.wait_for_timeout(500); ok(not w.is_visible('#vCol .how'), 'how to: installed, not in Settings')
+    w.click('#hub', force=True); w.wait_for_timeout(500); w.click('#tCol'); ok(not w.is_visible('#vCol .how'), 'how to: installed, not in Settings')
     w.click('#tAbout'); w.click('#vAbout .how'); w.wait_for_timeout(1200)
     ok(shown(w) and w.is_visible('#obVid') and 'Already installed' in w.inner_text('#obDev'), 'how to: installed, About still shows it, for someone else')
     w.context.close()
