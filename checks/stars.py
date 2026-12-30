@@ -55,6 +55,8 @@ with sync_playwright() as p:
     pg = page(STARS); pg.evaluate(TOOLS)
     h = pg.evaluate("(at(3,2,45),[on(state().ha,.35),on(state().ma,.6),on(state().ha,.35,2.5),on(state().ma,.6,2.5),glow(-.93,0)])")
     ok(h[0] > 200 and h[1] > 200 and h[0] > h[2] + 100 and h[1] > h[3] + 100 and h[4] > 150, f'at 3:02 the hands are bright, where they should be, and the comet is at 45 seconds {[round(v) for v in h]}')
+    q = page(STARS, viewport={"width": 900, "height": 900}); v = q.evaluate("(STYLE.hands='fine',at(3,0,45),[glow(-.021,-.021),glow(-.05,-.05)])"); q.context.close()
+    ok(abs(v[0] - v[1]) < 25, f'the hilts cross with no disc over them {[round(x) for x in v]}')
     m = pg.evaluate("(STYLE.face='plain',STYLE.secs='off',at(3,2,45),[glow(-.82,0),glow(-.93,0)]).concat((STYLE.face='marks',STYLE.secs='on',at(3,2,45),glow(-.82,0)))")
     ok(m[2] > m[0] + 80 and h[4] > m[1] + 80, f'the markings and the comet can be turned off {[round(v) for v in m]}')
     d = pg.evaluate("[['digits','bold'],['stacked','fine']].map(([c,n])=>{STYLE.clock=c;STYLE.nums=n;at(8,8,30);const a=px();at(10,8,30);return[diff(a,px()),mean()]})")
