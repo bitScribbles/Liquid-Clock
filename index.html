@@ -268,7 +268,7 @@ button.row{width:100%;background:none;border-width:0 0 1px;text-align:left;curso
 .flG,.flMats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 12px;padding-top:4px;align-items:start}.flG.ed{grid-template-columns:repeat(2,minmax(0,1fr))}.flG .ykP img,.flG .ykP>i,.flMats .ykP img,.flMats .ykP>i{height:auto;aspect-ratio:1}.flG .ykP small,.flMats .ykP small{font-size:calc(12.5*var(--t))}
 .few .flMats{grid-template-columns:1fr;gap:14px}#ykList.few .flMats .ykP{display:flex;align-items:center;gap:16px;border-radius:22px;background:rgba(250,250,249,.06);padding:10px!important}.few .flMats .ykP img,.few .flMats .ykP>i{width:min(38vw,150px)!important;flex:none}.few .flMats .on img{outline:none}.few .flMats .on{box-shadow:0 0 0 2px var(--teal)}.few .flMats b{margin:0!important;font:700 calc(20*var(--t))/1.2 'Space Grotesk',sans-serif!important}.few .flMats small{font-size:calc(14*var(--t))!important;margin-top:4px}.ykP .t{display:block}
 @media (max-height:640px){#flBody{height:216px}}
-@media (orientation:landscape) and (max-height:520px){#flBody{height:auto;min-height:200px}.few .flMats{grid-template-columns:repeat(3,1fr)}}
+@media (orientation:landscape) and (max-height:520px){#flBody{height:auto;min-height:200px}.few .flMats{grid-template-columns:repeat(3,minmax(0,1fr))}#ykList.few .flMats .ykP{flex-direction:column;align-items:stretch;gap:8px;height:100%}.few .flMats{align-items:stretch}.few .flMats .ykP img,.few .flMats .ykP>i{width:100%!important;aspect-ratio:2}}
 #pn.clk #vCol,#pn #ykList{display:none}#pn.clk #ykList{display:block;padding:0 4px 8px}#pn .flH:first-child{margin-top:0}#pn #flList .flH h3{letter-spacing:0;text-transform:none}
 #pn{height:min(720px,86vh)}
 #flBody h3{margin:0;font:600 calc(14*var(--t))/1.3 Inter,sans-serif}#flBody h3 small{font-weight:400;font-size:calc(13*var(--t));color:var(--mid)}#flBody .flC{margin-top:6px!important}#flBody .flC+h3{margin-top:16px}
@@ -334,7 +334,7 @@ button.row{width:100%;background:none;border-width:0 0 1px;text-align:left;curso
 
 <h3>Choosing your clock</h3>
 <ul>
-<li>Touch the centre of the clock for Clocks, and pick a material: Liquid, Sand or Starlight. Then go through it in order: Face, Colour and Motion. You only see what that material has, and the clock keeps running above it. Each material remembers how you left it.</li>
+<li>Touch the centre of the clock for Clocks, and pick a material: Liquid, Sand or Starlight. Then go through it in order: Face, Colour and Motion. You only see what that material has, and the clock keeps running above it. Each material remembers how you left it, until you save it.</li>
 <li>Colour starts with palettes made for the material. To change one part, tap it on the clock, or tap its name, and pick from colours that suit it. The rainbow circle is for mixing any other. Surprise me mixes a whole set, and Undo takes back one step at a time.</li>
 <li>Save keeps the whole clock in My clocks, with a name and a picture. After that, one tap puts it on. Tap it again to change it. There's room for six; Edit renames and deletes them.</li>
 </ul>
@@ -345,7 +345,7 @@ button.row{width:100%;background:none;border-width:0 0 1px;text-align:left;curso
 <li>Prefer numbers? Under Face, choose Digits or Stacked (the hour over the minutes). When a figure changes it flips over, like a split-flap clock. The seconds become a dot that travels round the time once a minute, and the liquid follows it. Or choose Dots under Seconds: sixty of them stand round the time, and one brightens each second. It starts with 12 or 24 hours as your region does; 24-hour time, in Settings, changes it.</li>
 <li>In the last ten seconds of every minute it builds, peaks as the minute turns, then settles.</li>
 <li>Through the minute before each hour, the liquid starts turning counterclockwise around the hands, small at the centre at first, then growing out to the minute ring. Through the minute after, it unwinds clockwise from the edge back to the centre. You can turn it off with On the hour, among the Moments under Motion.</li>
-<li>Midnight is different. Through the last minute, all the colour is drawn, spiralling counterclockwise, into a small knot at the centre, leaving the clock bare. At 12:00 everything stops dead for a few seconds. Then the knot lets go and the colours spin slowly back out across the screen, in a new mix for the new day.</li>
+<li>Midnight is different. Through the last minute, all the colour is drawn, spiralling counterclockwise, into a small knot at the centre, leaving the clock bare. At 12:00 everything stops dead for a few seconds. Then the knot lets go and the colours spin slowly back out across the screen, in a new mix for the new day. It has a switch of its own, beside On the hour.</li>
 <li>New Year is different again, with the liquid. Through the last minute of the year the clock's markings float off as bubbles, one a second. For the last ten seconds bubbles gather into each number, inside a big one that swells until it pops at 12:00 and lets the new year's colours out. Then come the 56 notes of Auld Lang Syne, and a bubble brings back a marking for each. Its last chord brings 12, 3, 6 and 9, which makes 60. Its Sound, among the Moments under Motion, plays pops and bells to go with it. A clock can make a sound only after it's been touched, so touch it once after opening it that evening. See it, beside New Year, shows it all early.</li>
 <li>Sand has a New Year of its own. The markings crumble one a second, and the plate starts to tremble. For the last ten seconds each number is a heap of sand; a thump throws it flat, and it gathers into the next. At 12:00 a hammer blow sends lava out to the edges and back, with the new year standing in it. Auld Lang Syne is played on gongs, and each note shakes the sand into a new pattern: the higher the note, the finer the lines, as on a real plate.</li>
 <li>In Starlight, the markings drift off as stars while a dark world with rings slowly grows at the centre and begins to crack. For the last ten seconds stars rush in and make each number on it. At 12:00 it explodes and a new sky opens, and the stars join up into the new year, as a constellation. Auld Lang Syne starts on one quiet horn; the strings take it up, then the whole orchestra. Each note sets off a small starburst, far away, and lights one marking again.</li>
@@ -354,7 +354,7 @@ button.row{width:100%;background:none;border-width:0 0 1px;text-align:left;curso
 <li>Second hand, under Face, adds a thin second hand in the palette's tips colour. It sweeps smoothly and leaves a faint wake in the liquid. With Sand, it's a trail of grains running round the clock, and with Starlight, a comet.</li>
 <li>Parallax, under Motion, lifts the clock off the liquid. Tilt the phone and it shifts over it (the hands with their shadow). Deep, beside it, turns the colours into a raised, glossy surface that catches the light as you tilt. With Sand, Parallax makes the heaps lean and the light swing across them, and Deep heaps the sand higher, with longer shadows and more glints. With Starlight, Parallax lets you look around the sky. On a computer, move the mouse instead.</li>
 <li>Cut-out, under Face for the liquid, covers the liquid with the palette's background and lets it show only through the clock: wide hands (with the second hand and the dotted ring, if they're on) or the numbers themselves.</li>
-<li>Drag a finger across the liquid to stir it. The colours swirl after your finger, and the hands or digits bend with them. The time flows back into place in a few seconds; the colours take a little longer.</li>
+<li>Drag a finger across the liquid to stir it. The colours swirl after your finger, and the hands or digits bend with them. The time flows back into place in a few seconds; the colours take a little longer. If you'd rather it didn't answer to touch, turn Touch off, under Motion. The centre still opens Clocks.</li>
 <li>Tap the liquid, away from the centre, and a tidal wave rolls out to the edges and draws back, leaving the colours in a new mix. The clock turns white while it's under water. With reduce motion on, the new mix fades in instead.</li>
 <li>Nudges, in Settings, are reminders in your own words, at a time you pick: once, every day or on chosen days. They arrive as a notification, even when the clock is closed, and the words also appear on the clock if it's open. On an iPhone or iPad, that needs the clock on your Home Screen.</li>
 <li>Touch the centre of the clock to open Clocks, Settings and About. Nothing else is a button, except a nudge's words while they're showing.</li>
@@ -573,7 +573,7 @@ function applyPalette(){
 
 // ---- the panel: Clocks (clocks.js), Settings and About ----
 const pn=document.getElementById('pn');
-const VERSION='1.40.0';
+const VERSION='1.40.1';
 document.getElementById('ver').textContent=VERSION;
 document.getElementById('mail').href='mailto:support@bitscribbles.com?subject='+encodeURIComponent('Liquid Clock '+VERSION);
 const hub=document.getElementById('hub'),tClk=document.getElementById('tClk'),tCol=document.getElementById('tCol'),tAbout=document.getElementById('tAbout');
@@ -604,6 +604,7 @@ codeEl.addEventListener('keydown',e=>{if(e.key==='Escape')e.stopPropagation();})
 // go without one (and then show no cue). After an update with a new entry, a teal dot breathes at the centre and on the
 // About tab until About has been opened. New people (the welcome) never see it.
 const WHATS_NEW=[
+ {v:'1.40.1',d:'2026-12-30',items:['Touch and Midnight can each be turned off, under Motion.','Fixed: some pictures in My clocks were black. They put themselves right, and you don’t have to save those clocks again.','Fixed: deleting a clock never loses one you hadn’t saved, and Start a new one really starts new.','New Year’s sound says when to touch the clock, and See it takes you back to where you were.']},
  {v:'1.40.0',d:'2026-12-30',items:['A new way to choose a clock. Touch the centre and pick Liquid, Sand or Starlight, then its face, its colour and how it moves, with the clock running above.','Tap a hand, the digits, the sky, the sand or the liquid to change its colour. In Starlight, the hour, the minute and the seconds can each have one.','My clocks keeps up to six, and one tap switches between them. Palettes you had made are there already.','Settings is shorter now: 24-hour time and Nudges. Everything else about the look is with the clock itself, and New Year’s sound is beside New Year, under Motion.']},
  {v:'1.39.1',d:'2026-12-29',items:['In Starlight, midnight and New Year bring something more ominous: a dark world with rings, lit from behind, that cracks as twelve comes nearer.']},
  {v:'1.39.0',d:'2026-12-29',items:['Seconds as dots, for Digits and Stacked. Sixty dots stand round the time, and one brightens each second. Under Face, Seconds is now Off, Glide (the dot that travels round) or Dots, and each material remembers its own.']},
@@ -650,7 +651,7 @@ applyPalette();
 // ---- style: the clock (hands, digits or stacked) and its options, parallax, deep, on the hour ----
 // 12 or 24 hours starts from the region (phones don't share their own 24-hour switch with web pages), then it's a setting
 const REGION24=(()=>{try{const c=new Intl.DateTimeFormat(undefined,{hour:'numeric'}).resolvedOptions().hourCycle;return c==='h23'||c==='h24'}catch(e){return false}})();
-STYLE={mat:'liquid',clock:'hands',hands:'bold',face:'plain',secs:'off',nums:'bold',dot:'on',cut:'off',hours:'spin',nys:'off',para:'off',deep:'off',h24:REGION24?'on':'off'};try{Object.assign(STYLE,JSON.parse(store.get('lc.style')||'{}'))}catch(e){}
+STYLE={mat:'liquid',clock:'hands',hands:'bold',face:'plain',secs:'off',nums:'bold',dot:'on',cut:'off',hours:'spin',mid:'on',touch:'on',nys:'off',para:'off',deep:'off',h24:REGION24?'on':'off'};try{Object.assign(STYLE,JSON.parse(store.get('lc.style')||'{}'))}catch(e){}
 if(STYLE.hours!=='off')STYLE.hours='spin';     // 1.12's On and 1.13's Drop (the drops are gone in 1.15) become Spin
 if(STYLE.depth){STYLE.para=STYLE.depth==='off'?'off':'on';STYLE.deep=STYLE.depth==='deep'?'on':'off';}   // 1.14 and before: one Depth setting
 delete STYLE.depth;delete STYLE.ink;            // and Edges (Ink) is gone
@@ -985,9 +986,10 @@ const FL=(()=>{if(!window.GPUIO)return null;try{
  api.resize();return api;}catch(e){console.warn('Stir unavailable',e);return null;}})();
 window.FL=FL;size();
 // a finger (or a held mouse) dragged anywhere but the settings stirs the liquid
+const still=()=>STYLE.touch==='off'&&!EMBED;   // Touch, under Motion, is off: only the centre does anything
 const drags={},busyClock=()=>{const c=document.documentElement.classList;return c.contains('making')&&!c.contains('free');},onClock=e=>{const s=document.documentElement.style,o=k=>parseFloat(s.getPropertyValue(k))||0;return[e.clientX-o('--side'),e.clientY-o('--up')];};   // a clock is being changed, except under Motion, where it takes touches; onClock allows for how far it has moved up
 function stirBy(x0,y0,x1,y1,s){if(sandOn()&&SAND)SAND.stir(x0,y0,x1,y1,s);else if(starsOn()&&STARS)STARS.look(x1-x0,y1-y0);else{if(NYB&&state().ny)NYB.touch(x1,y1,22,x1-x0,y1-y0);if(FL)FL.stir(x0,y0,x1,y1);}}
-addEventListener('pointerdown',e=>{if(!FL&&!SAND&&!STARS||pn.classList.contains('open')||busyClock()||e.target.closest&&e.target.closest('#pn,#ob,#ykSay,#ykTop,#ykSheet,#flAsk'))return;drags[e.pointerId]=[...onClock(e),e.timeStamp];});
+addEventListener('pointerdown',e=>{if(still()||!FL&&!SAND&&!STARS||pn.classList.contains('open')||busyClock()||e.target.closest&&e.target.closest('#pn,#ob,#ykSay,#ykTop,#ykSheet,#flAsk'))return;drags[e.pointerId]=[...onClock(e),e.timeStamp];});
 addEventListener('pointermove',e=>{const d=drags[e.pointerId];if(!d)return;
  const q=onClock(e);stirBy(d[0],d[1],...q,(e.timeStamp-d[2])/1000);
  drags[e.pointerId]=[...q,e.timeStamp];});
@@ -997,7 +999,7 @@ addEventListener('pointermove',e=>{const d=drags[e.pointerId];if(!d)return;
 // tap that only puts Settings or a nudge away, nor on bitscribbles.com's card
 let blow=null;
 addEventListener('pointerdown',e=>{const busy=blow&&e.timeStamp-blow[2]<400;   // a second finger: a pinch, not a tap
- blow=busy||EMBED||!e.isPrimary||e.button>0||busyClock()||pn.classList.contains('open')||document.getElementById('ob').classList.contains('open')||e.target.closest&&e.target.closest('#pn,#ob,#hub,#say,#nyTap,#ykSay,#ykTop,#ykSheet,#flAsk')?null:[...onClock(e),e.timeStamp];},true);
+ blow=busy||EMBED||still()||!e.isPrimary||e.button>0||busyClock()||pn.classList.contains('open')||document.getElementById('ob').classList.contains('open')||e.target.closest&&e.target.closest('#pn,#ob,#hub,#say,#nyTap,#ykSay,#ykTop,#ykSheet,#flAsk')?null:[...onClock(e),e.timeStamp];},true);
 addEventListener('pointerup',e=>{const b=blow,q=onClock(e);blow=null;if(b&&e.timeStamp-b[2]<400&&Math.hypot(q[0]-b[0],q[1]-b[1])<10){if(sandOn()){if(SAND&&!state().ny)SAND.strike(b[0],b[1]);}else if(starsOn()){if(STARS)STARS.jump(b[0],b[1]);}else if(NYB&&state().ny)NYB.touch(b[0],b[1],26);else tideAt(b[0],b[1]);}});
 addEventListener('pointercancel',()=>{blow=null;});
 
@@ -1018,7 +1020,7 @@ const nyFade=f=>{nyDip=true;const all=[bg,ck,...(SAND?[SAND.canvas]:[]),...(STAR
 function nyStart(){if(nyDip)return;closePanel();if(nyWas!==null){nyStop();return;}
  if(Math.abs(Date.now()+off-nyEve())<180e3)return;   // the real one is about to play, or is playing
  nyFade(()=>{nyWas=off;window.NY_TRYING=true;off=nyEve()-62.8e3-Date.now();if(NYB)NYB.reset();});}
-function nyStop(){if(nyDip)return;nyFade(()=>{off=nyWas;nyWas=null;window.NY_TRYING=false;if(NYB)NYB.reset();});}
+function nyStop(){if(nyDip)return;nyFade(()=>{off=nyWas;nyWas=null;window.NY_TRYING=false;if(NYB)NYB.reset();if(window.YK)YK.comeBack();});}
 const nyFile=()=>NYT.use(sandOn()?'new-year-sand.mp3':starsOn()?'new-year-stars.mp3':'new-year.mp3');
 function nySound(S,ms){nyFile();if(nyWas!==null&&!S.ny&&!nyDip)nyStop();NYT.tick(S.ny&&STYLE.nys==='on'?S.ny.x:null);
  if(ms>nyLoad){nyLoad=ms+60e3;if(!EMBED&&STYLE.nys==='on'&&Math.abs(nyEve()-Date.now()-off)<864e5)NYT.load();}}   // fetched the day before, so it's there without a connection
@@ -1029,14 +1031,18 @@ const nyVeil=S=>!S.ny||STYLE.cut!=='on'?1:S.ny.x<0?(S.ny.x<nyFrom?1-nySm(NY_FROM
 let NYB=null;const uNb=gl.getUniformLocation(pr,'nb');
 function newYear(d,x){if(EMBED||x<NY_FROM||x>=NY_TO)return null;const e=new Date(+d-x*1000+1000);if(e.getMonth()||e.getDate()>1)return null;
  if(STYLE.mat!=='liquid')return{x,year:e.getFullYear()};
- if(!NYB){NYB=makeBubbles(gl);NYB.onhit((r,p)=>{if(STYLE.nys==='on')NYT.pop(r,p);});}return{x,year:e.getFullYear(),old:dayMix(new Date(+e-5000)),mix:dayMix(e)};}
+ if(!NYB){NYB=makeBubbles(gl);NYB.onhit((r,p)=>{if(STYLE.nys==='on')NYT.pop(r,p);});}return{x,year:e.getFullYear(),old:STYLE.mid==='off'&&dayHeld?dayHeld.mix:dayMix(new Date(+e-5000)),mix:dayMix(e)};}
+// With Midnight off, the liquid's mix and Starlight's sky stay as they are through twelve, rather than jump; they're new when the clock is next opened
+let dayHeld=null;const skyDay=q=>Math.floor((+q-q.getTimezoneOffset()*6e4)/864e5)%1000;
+const held=d=>dayHeld||(dayHeld={mix:dayMix(d),sky:skyDay(new Date(+d-4050))});
 function state(){
  const d=new Date(Date.now()+off),sec=d.getSeconds()+d.getMilliseconds()/1000,
   m=d.getMinutes()+sec/60,h=(d.getHours()%12)+m/60;
+ const mid=STYLE.mid!=='off'||!!window.NY_TRYING||EMBED;   // Midnight can be off (See it still shows it)
  const pu=Math.max(Math.exp(-sec/5),Math.pow(Math.max(0,(sec-50)/10),2)); // minute surge
- const day=d.getHours()*3600+d.getMinutes()*60+sec,x=day>43200?day-86400:day; // signed secs from midnight
+ const day=d.getHours()*3600+d.getMinutes()*60+sec,x0=day>43200?day-86400:day; // signed secs from midnight
  const k=CALM.matches?.3:1;                                                  // reduce motion: a third of the surge
- const ny=newYear(d,x),sp=spin(d),gt=ny?{gth:[0,0,1],frz:0,dsd:ny.x<0?ny.old:ny.mix}:gather(x,d);
+ const ny=newYear(d,x0),x=ny||mid?x0:43200,sp=spin(d,mid||!!ny),gt=ny?{gth:[0,0,1],frz:0,dsd:ny.x<0?ny.old:ny.mix}:gather(x,d);if(STYLE.mid!=='off'||ny&&ny.x>=0&&!window.NY_TRYING)dayHeld=null;if(!mid&&!ny)gt.dsd=held(d).mix;
  return{ha:h*Math.PI/6,ma:m*Math.PI/30,sa:sec*Math.PI/30,pu:pu*k*(sp.w?.35:1),hsp:sp.x,spw:sp.w*(CALM.matches?.5:1),gth:gt.gth,frz:gt.frz,dsd:gt.dsd,mx:x,ny};}
 
 // the tidal wave's timing: out, a pause, and back (five seconds, as the sand's hammer blow)
@@ -1080,11 +1086,11 @@ function fluidDrive(S){if(S.ny)return null;const R=.42*Math.min(innerWidth,inner
 
 // ---- on the hour (Spin, the default): through the minute before each hour the liquid turns counterclockwise around the
 // hands, starting small at the centre and growing out to the minute ring; through the minute after, it unwinds clockwise
-// from the edge back to the centre, and the clock is calm again. Not at midnight, which has its own build. The minute surge
+// from the edge back to the centre, and the clock is calm again. Not at midnight, which has its own build (unless Midnight is off). The minute surge
 // is gentler while it turns, so the spin reads cleanly. The fluid does the turning (fluidDrive); without it, the shader does (hsp, spw).
-function spin(d){const s=d.getMinutes()*60+d.getSeconds()+d.getMilliseconds()/1000,x=s<60?s:s>3540?s-3600:null;
+function spin(d,mid){const s=d.getMinutes()*60+d.getSeconds()+d.getMilliseconds()/1000,x=s<60?s:s>3540?s-3600:null;
  const hr=x===null?0:x<0?(d.getHours()+1)%24:d.getHours();
- return x===null||hr===0||STYLE.hours==='off'?{x:0,w:0}:{x,w:1};}
+ return x===null||hr===0&&mid||STYLE.hours==='off'&&!window.NY_TRYING?{x:0,w:0}:{x,w:1};}
 
 // a repeatable random number from a seed (the day's mix)
 function rnd(a){a=Math.sin(a*127.1+311.7)*43758.5453;return a-Math.floor(a);}
@@ -1301,7 +1307,7 @@ function sandFrame(S,dt,sinceTap){if(SAND.lost&&!sandReady()){applyStyle();retur
 // ---- starlight (1.30.0; stars.js draws the sky and the blades). Each day has its own sky, and each jump goes on to the next. The new day's
 // sky arrives as midnight's dark world lets go, four seconds past twelve; at New Year, on the stroke
 function starState(S){const d=new Date(Date.now()+off),fig=digital(),q=new Date(+d-(S.ny?0:4050)),N=S.ny;
- return{ny:N?{x:N.x,year:N.year,stacked:STYLE.clock==='stacked'}:null,ha:S.ha,ma:S.ma,sa:S.sa,pu:S.pu,hsp:S.hsp,spw:S.spw,mx:S.mx,day:Math.floor((+q-q.getTimezoneOffset()*6e4)/864e5)%1000,
+ return{ny:N?{x:N.x,year:N.year,stacked:STYLE.clock==='stacked'}:null,ha:S.ha,ma:S.ma,sa:S.sa,pu:S.pu,hsp:S.hsp,spw:S.spw,mx:S.mx,day:!(N&&N.x>=0)&&STYLE.mid==='off'&&!window.NY_TRYING&&!EMBED?held(d).sky:skyDay(q),
   s:d.getSeconds()+d.getMilliseconds()/1000,min:d.getHours()*60+d.getMinutes(),other:fig?numLines(new Date(+d+(d.getSeconds()<30?-6e4:6e4))):null,   // other: the time across the nearest turn of the minute
   lines:fig?numLines(d):null,weight:STYLE.nums==='fine'?500:700,fine:STYLE.hands==='fine',marks:STYLE.face!=='marks'?0:!N?1:N.x<0?1-nySm(-63,-61,N.x):nySm(57,60,N.x),run:(fig?STYLE.dot:STYLE.secs)==='on',dots:fig&&dotty(),tilt:STYLE.para==='on'?tilt:[0,0]};}
 function starFrame(S,dt){if(STARS.lost&&!starsReady()){applyStyle();return;}

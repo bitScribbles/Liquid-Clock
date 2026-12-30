@@ -44,8 +44,8 @@ with sync_playwright() as p:
     r = g.evaluate("YK.F.list.map(c=>[c.name,c.look.style.mat,c.look.style.secs,c.look.own.base].join())")
     ok(r == ['Ours,sand,on,#f7f5f0', 'Palette 3,liquid,off,#0b0a14', 'Ours, Starlight,stars,off,#f7f5f0'], f'before: palettes a person made become clocks, in the materials they were used in {r}')
     ok(g.evaluate("palId==='own'&&STYLE.mat==='sand'&&PAL.base==='#f7f5f0'&&YK.F.on===YK.F.list[0].id&&JSON.parse(localStorage.getItem('lc.mine'))[0].name==='Ours'"), "before: what was showing stays, and the old palettes aren't touched")
-    r = g.evaluate("['liquid','stars'].map(m=>{const l=YK.F.mats[m].look;return [l.pal,l.style.secs,l.style.face,l.style.deep,l.own&&l.own.base].join()})")
-    ok(r == ['seine,off,plain,on,', 'own,off,plain,off,#f7f5f0'], f'before: each material is as it was left {r}')
+    r = g.evaluate("(l=>[l.pal,l.style.secs,l.style.face,l.style.deep].join())(YK.F.mats.liquid.look)")
+    ok(r == 'seine,off,plain,on' and g.evaluate("!YK.F.mats.stars&&YK.F.list[2].look.style.face==='plain'"), f'before: a material is as it was left, unless that is a saved clock now {r}')
     g.reload(); g.wait_for_timeout(600); ok(g.evaluate("YK.F.list.length===3&&palId==='own'&&PAL.base==='#f7f5f0'"), 'before: and it happens once'); g.context.close()
     g = page(); ok(g.evaluate("!YK.F.list.length&&palId==='marquis'&&!YK.F.on"), 'before: with no palettes made, no clocks are')
     hub(g); ok(g.evaluate("YK.listed()&&document.activeElement===tClk&&getComputedStyle(flList.querySelector('.flMats')).gridTemplateColumns.split(' ').length===1&&[...flList.querySelectorAll('.flMats img')].filter(i=>/pictures/.test(i.src)).length>=2"), 'Clocks opens first: three materials, with pictures of how they come')
@@ -81,10 +81,18 @@ with sync_playwright() as p:
         # motion
         c_(g, '[data-step=move]'); audit(g, 'ykMake', f'{mat}, Motion'); ok(g.evaluate("m=>!!document.querySelector('[data-tog=deep]')===(m!=='stars')", mat), f'{mat}: Deep where it works')
         c_(g, '[data-tog=para]'); ok(g.evaluate("STYLE.para==='on'"), f'{mat}: Parallax')
+        ok('Touch and depth' in g.inner_text('#flBody') and 'Every day' not in g.inner_text('#flBody'), f'{mat}: Motion has Touch and depth, and Moments')
+        FAR = "sandOn()?SAND.struck>=0:starsOn()?STARS.jumping>=0:!!tide"; x, y = g.evaluate(SPOT, [5.6, .5]); c_(g, '[data-tog=touch]'); g.touchscreen.tap(x, y); g.wait_for_timeout(150)
+        ok(g.evaluate(f"STYLE.touch==='off'&&YK.look().style.touch==='off'&&!({FAR})"), f'{mat}: Touch off, a tap does nothing'); c_(g, '[data-tog=touch]'); ok(g.evaluate("STYLE.touch==='on'"), f'{mat}: and on again')
         if mat != 'sand':
             x, y = g.evaluate(SPOT, [5.6, .5]); g.touchscreen.tap(x, y); g.wait_for_timeout(150); ok(g.evaluate("(starsOn()?STARS.jumping>=0:!!tide)&&YK.ed.step==='move'"), f'{mat}: under Motion the clock takes a tap as it always does')
         c_(g, '[data-sub=move][data-v=mom]'); g.wait_for_timeout(4000); audit(g, 'ykMake', f'{mat}, Moments')
         c_(g, '[data-tog=nys]', '[data-tog=hours]'); ok(g.evaluate("STYLE.nys==='on'&&STYLE.hours==='off'&&!document.querySelector('#vCol [data-k=nys]')"), f"{mat}: New Year's sound is beside New Year, not in Settings"); c_(g, '[data-tog=nys]', '[data-tog=hours]')
+        r = g.evaluate("""()=>{const at=(D,h,m,s)=>{const d=new Date(2026,5,D,h,m,s);off=+d-Date.now();const S=state();return[S.mx>=-60&&S.mx<60,S.gth[0]>0||S.frz>0,S.spw>0,[S.dsd,starState(S).day].join()]};
+          const o=[at(10,23,59,40),at(11,0,0,20)];setOption('mid','off');o.push(at(10,23,59,40),at(11,0,0,20));window.NY_TRYING=true;o.push(at(10,23,59,40));window.NY_TRYING=false;setOption('mid','on');off=0;state();return o}""")
+        ok([x[:3] for x in r] == [[True, True, False]] * 2 + [[False, False, True]] * 2 + [[True, True, False]] and r[0][3] != r[1][3] and r[2][3] == r[3][3], f"{mat}: Midnight off, twelve is an hour like any other and nothing jumps; See it still shows it")
+        c_(g, '[data-tog=mid]'); ok(g.evaluate("STYLE.mid==='off'&&!('mid' in YK.look().style)"), f"{mat}: Midnight's switch is the person's, not the clock's"); c_(g, '[data-tog=mid]')
+        r = g.evaluate("""async()=>{const o=[];for(let i=0;i<3;i++)o.push(await new Promise(ok=>setTimeout(()=>{lastDraw=performance.now()+150;YK.shot(64,(c,x)=>ok(Math.max(...x.getImageData(0,0,64,64).data.filter((v,i)=>i%4<3))))},250)));return o}"""); ok(min(r) > 20, f'{mat}: a picture taken in a frame the clock skips is not black {r}')
         c_(g, '[data-see=hour]'); g.wait_for_timeout(1600); ok(g.evaluate("new Date(Date.now()+off).getMinutes()===59&&YK.showing==='hour'&&window.NY_TRYING===true"), f"{mat}: See it shows the hour, and no nudge goes off by that time")
         c_(g, '[data-see=mid]'); g.wait_for_timeout(1600); ok(g.evaluate("(x=>x<0&&x>-20)(state().mx)"), f'{mat}: and midnight'); c_(g, '[data-see=mid]'); g.wait_for_timeout(1600); ok(g.evaluate("off===0&&!YK.showing&&!window.NY_TRYING"), f'{mat}: and back to the time')
         # save, change, leave, save as, update
@@ -94,21 +102,37 @@ with sync_playwright() as p:
         ok(g.evaluate("YK.F.list[0].look.style.clock==='hands'"), f'{mat}: the saved one waits for Save'); c_(g, '#flDone'); audit(g, 'flAsk', f'{mat}, leaving'); c_(g, '[data-ask=drop]'); ok(look(g) == sv, f'{mat}: left as it was')
         hub(g); c_(g, '[data-wear]', '[data-step=face]', '[data-set=clock][data-v=stacked]', '#ykSave', '[data-ask=asnew]', '#flAsk .go'); g.wait_for_timeout(300); ok(g.evaluate("YK.F.list.map(c=>c.look.style.clock).join()") == 'hands,stacked', f'{mat}: saved as a new one')
         hub(g); c_(g, '[data-wear]:nth-child(2)', '[data-step=face]', '[data-set=clock][data-v=digits]', '#flBack', '[data-ask=update]'); g.wait_for_timeout(300); a = g.evaluate("YK.F.list[1].look.style.clock==='digits'&&YK.listed()"); c_(g, '#ykSay button'); ok(a and g.evaluate("YK.F.list[1].look.style.clock==='stacked'&&STYLE.clock==='stacked'"), f'{mat}: updated, back to Clocks, and Undo')
-        o = 'stars' if mat == 'liquid' else 'liquid'; c_(g, f'#flList [data-mat={o}]', '[data-step=mat]'); audit(g, 'ykMake', f'{mat}, Material'); c_(g, f'#ykMake [data-mat={mat}]'); ok(look(g) == sv, f'{mat}: is as it was left when you come back to it')
-        c_(g, '[data-step=mat]', '[data-reset]'); ok(g.evaluate("m=>JSON.stringify(YK.look())===JSON.stringify(YK.fresh(m))", mat), f'{mat}: and can go back to how it came'); c_(g, '#ykSay button'); ok(look(g) == sv, f'{mat}: with Undo'); g.context.close()
+        o = 'stars' if mat == 'liquid' else 'liquid'; c_(g, f'#flList [data-mat={o}]', '[data-step=mat]'); audit(g, 'ykMake', f'{mat}, Material'); c_(g, f'#ykMake [data-mat={mat}]'); ok(g.evaluate("m=>JSON.stringify(YK.look())===JSON.stringify(YK.fresh(m))", mat), f'{mat}: starts afresh once its look is saved')
+        c_(g, '[data-step=face]', '[data-set=clock][data-v=stacked]', '[data-step=col]', '[data-pal]:nth-child(2)'); un = look(g); c_(g, '[data-step=mat]', f'#ykMake [data-mat={o}]', f'#ykMake [data-mat={mat}]'); ok(look(g) == un, f"{mat}: a look that isn't saved is as it was left when you come back to it")
+        c_(g, '[data-step=mat]', '[data-reset]'); ok(g.evaluate("m=>JSON.stringify(YK.look())===JSON.stringify(YK.fresh(m))", mat), f'{mat}: and can go back to how it came'); c_(g, '#ykSay button'); ok(look(g) == un, f'{mat}: with Undo')
+        # deleting the one that shows: the unsaved one goes on, and nothing is lost
+        c_(g, '#flBack'); g.wait_for_timeout(300); c_(g, '[data-wear]:nth-child(1)'); a = look(g) == sv; hub(g); c_(g, '[data-edit]', '[data-del]'); d = look(g) == un; c_(g, '#ykSay button'); ok(a and d and look(g) == sv and g.evaluate("YK.F.on===YK.F.list[0].id&&YK.F.list.length===2"), f"{mat}: deleting the clock that shows puts the unsaved one on, and Undo brings it back {[a, d]}")
+        if g.query_selector('[data-edit]').inner_text() == 'Done': c_(g, '[data-edit]')
+        c_(g, f'#flList [data-mat={mat}]'); ok(look(g) == un, f'{mat}: and the unsaved one is still there'); g.context.close()
     g = page('twinsuns', 'stars'); r = g.evaluate("(()=>{const f=()=>JSON.stringify([PAL.stars.h,PAL.stars.m,PAL.stars.g1]),a=f();YK.make({mat:'stars'});document.querySelector('[data-step=col]').click();document.querySelector('[data-part=secs]').click();document.querySelector('#ykIdeas button').click();const b=f();OWN={...PRESETS.marquis};applyPalette();const o=JSON.stringify(PAL.stars.h)===JSON.stringify(PAL.stars.s);OWN.highlight='#000000';applyPalette();return[a===b,o,PAL.stars.h.every(isFinite)]})()")
     ok(all(r), f"Starlight: one made from Twin suns keeps both blades; a palette without the new colours lends its tips; black doesn't break it {r}"); g.context.close()
     g = page(style={"cut": "on"}); ok(g.evaluate("YK.parts().map(p=>p.id).join()") == 'back,flecks,base', 'Cut-out: the hands are windows, so they have no colour to pick'); g.context.close()
 
+    # a clock saved by 1.40.0: its picture came out black, and it has no Touch
+    g = page('golden', 'sand'); g.evaluate("YK.make({mat:'sand'})"); c_(g, '[data-step=face]', '[data-set=clock][data-v=digits]', '#ykSave', '#flAsk .go'); g.wait_for_timeout(300)
+    g.evaluate("(()=>{const c=document.createElement('canvas');c.width=c.height=320;const x=c.getContext('2d');x.fillRect(0,0,320,320);const F=JSON.parse(localStorage.getItem('lc.clocks')),k=F.list[0],b=c.toDataURL('image/jpeg',.8);k.pic=b;delete k.look.style.touch;const s={...k.look.style,clock:'stacked'};F.list.push({id:'two',name:'Two',look:{...k.look,style:s},pic:b});localStorage.setItem('lc.clocks',JSON.stringify(F));})()")
+    was = g.evaluate("JSON.stringify(JSON.parse(localStorage.getItem('lc.clocks')).list.map(c=>[c.id,c.name,c.look.pal,c.look.style.clock]))"); g.reload(); g.wait_for_timeout(2500); hub(g)
+    ok(g.evaluate("YK.F.list.every(c=>!c.pic)&&document.querySelectorAll('[data-wear] svg').length===2&&YK.F.on===YK.F.list[0].id"), 'a black picture is found, and drawn from the colours at once')
+    g.wait_for_timeout(9000); c_(g, '[data-wear]:nth-child(2)'); g.wait_for_timeout(7000)
+    ok(g.evaluate("YK.F.list.every(c=>(c.pic||'').length>3000)") and g.evaluate("JSON.stringify(YK.F.list.map(c=>[c.id,c.name,c.look.pal,c.look.style.clock]))") == was, 'then each gets a real one when it is worn, and the clocks are as they were')
+    hub(g); c_(g, '[data-wear]:nth-child(2)'); ok(g.evaluate("STYLE.touch==='on'&&ykSave.disabled&&!flName.textContent.includes('Changed')"), 'and Touch is on, without a change to save'); g.context.close()
+
     # New Year from Motion, and straight from another preview
     g = page('deepblue', 'stars'); g.evaluate("YK.make({mat:'stars'})"); c_(g, '[data-step=move]', '[data-sub=move][data-v=mom]', '[data-see=hour]'); g.wait_for_timeout(1600); c_(g, '[data-see=ny]'); g.wait_for_timeout(1600)
-    ok(g.evaluate("!YK.ed&&!!state().ny&&nyWas===0"), 'New Year: See it plays it, with the controls out of the way'); c_(g, '#hub'); g.wait_for_timeout(1600); ok(g.evaluate("off===0&&!window.NY_TRYING"), 'New Year: the centre ends it'); g.context.close()
+    ok(g.evaluate("!YK.ed&&!!state().ny&&nyWas===0"), 'New Year: See it plays it, with the controls out of the way'); ok('Sound is off' in g.inner_text('#ykSay'), 'New Year: with Sound off, it says so'); c_(g, '#hub'); g.wait_for_timeout(1600)
+    ok(g.evaluate("off===0&&!window.NY_TRYING&&!pn.classList.contains('open')&&YK.ed.step==='move'&&!!document.querySelector('[data-see=ny]')"), 'New Year: the centre ends it, back at Moments'); c_(g, '[data-tog=nys]'); ok('New Year’s Eve, open the clock and touch it once' in g.inner_text('#flBody'), 'New Year: Sound says when to touch the clock')
+    c_(g, '[data-see=ny]'); g.wait_for_timeout(1600); a = g.inner_text('#ykSay'); g.evaluate("off+=122e3"); g.wait_for_timeout(3500); ok('silently' not in a and g.evaluate("off===0&&YK.ed.step==='move'"), 'New Year: and so it does when it ends by itself'); g.context.close()
 
     # My clocks: six, renamed, deleted, replaced
     g = page('deepblue', 'stars'); g.evaluate("YK.make({mat:'stars'})"); c_(g, '#ykSave', '#flAsk .go'); g.wait_for_timeout(1800)
     g.evaluate("(()=>{const c=JSON.parse(localStorage.getItem('lc.clocks'));for(let i=1;i<6;i++)c.list.push({...c.list[0],id:'x'+i,name:'Clock '+i});localStorage.setItem('lc.clocks',JSON.stringify(c))})()"); g.reload(); g.wait_for_timeout(700)
     hub(g); audit(g, 'pn', 'six clocks'); ok(g.evaluate("YK.F.list.length===6&&YK.F.list[0].name==='Starlight 1'&&document.querySelectorAll('#flList [aria-current]').length===1"), 'six, and which is showing')
-    c_(g, '#flList [data-mat=stars]', '#ykSave'); audit(g, 'flAsk', 'full'); c_(g, '[data-over=x3]'); a = g.evaluate("YK.F.list.length===6&&YK.F.list[3].name==='Starlight 2'"); c_(g, '#ykSay button'); ok(a and g.evaluate("YK.F.list[3].id==='x3'"), 'a seventh asks which to replace, with Undo')
+    c_(g, '#flList [data-mat=stars]', '#ykSave'); audit(g, 'flAsk', 'full'); c_(g, '[data-over=x3]'); a = g.evaluate("YK.F.list.length===6&&YK.F.list[3].name==='Starlight 2'"); c_(g, '#ykSay button'); ok(a and g.evaluate("YK.F.list[3].id==='x3'&&!YK.F.on&&!!YK.F.mats.stars"), 'a seventh asks which to replace, with Undo')
     hub(g); c_(g, '[data-edit]'); audit(g, 'pn', 'editing'); g.fill('[data-name=x1]', 'Kitchen'); c_(g, '[data-del=x2]'); ok(g.evaluate("YK.F.list.length===5&&YK.F.list[1].name==='Kitchen'&&JSON.parse(localStorage.getItem('lc.clocks')).list.length===5"), 'renamed and deleted')
     c_(g, '#ykSay button'); ok(g.evaluate("YK.F.list.length===6&&YK.F.list[2].id==='x2'"), 'and Undo puts it back in its place')
     c_(g, '[data-edit]', '[data-wear=x5]'); g.reload(); g.wait_for_timeout(1000); ok(g.evaluate("YK.F.on==='x5'&&YK.F.list.length===6"), 'one tap puts a clock on, and a reload keeps it')
@@ -129,6 +153,8 @@ with sync_playwright() as p:
         c_(g, '[data-sub=move][data-v=mom]'); a += g.evaluate(off, 'ykMake')
         top = g.evaluate("(innerHeight<800||H/2+parseFloat(document.documentElement.style.getPropertyValue('--up'))+Math.min(W,H)*.47<=ykSheet.getBoundingClientRect().top+(getComputedStyle(document.documentElement).getPropertyValue('--t')==='2px'?60:1))&&(ykSheet.getBoundingClientRect().height<innerHeight*.63||ykSheet.getBoundingClientRect().left>innerWidth*.4)"); c_(g, '#ykSave', '#flAsk .go'); g.evaluate("openPanel();document.querySelector('[data-edit]').click()"); g.wait_for_timeout(400); a += g.evaluate(off, 'ykList')
         ok(not a and top, f'{w} by {h}, text x{t}: nothing runs off the side, and the clock has room {a or ""}'); g.context.close()
+    for w, h in ((844, 390), (568, 320)):
+        g = page(w=w, h=h); hub(g); r = g.evaluate("[...document.querySelectorAll('.flMats .t')].map(t=>{const b=t.querySelector('b'),R=document.createRange();R.selectNodeContents(b);return R.getClientRects().length===1&&t.scrollWidth<=t.clientWidth})"); ok(r == [True] * 3, f'{w} by {h}: Clocks keeps each material on one line {r}'); g.context.close()
     c = b.new_context(viewport={"width": 390, "height": 500}); g = c.new_page(); g.on("pageerror", lambda e: errs.append(str(e))); g.goto(URL + '?embed'); g.wait_for_timeout(500); ok(g.evaluate("!YK.F.list.length&&localStorage.length===0"), "on bitscribbles.com's card it keeps nothing"); c.close()
     ok(not errs, f'no page errors {errs or ""}'); b.close()
 print('\n' + ('All clock choosing checks passed.' if not fails else f'{len(fails)} failed.'))
