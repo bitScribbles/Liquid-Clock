@@ -150,7 +150,17 @@ button.row{width:100%;background:none;border-width:0 0 1px;text-align:left;curso
 #say small{display:block;margin-top:4px;font:400 calc(13*var(--t))/1.4 'Inter',-apple-system,system-ui,sans-serif;color:#565B63}
 #say button:focus-visible,#nyTap button:focus-visible{outline:3px solid #14171C;outline-offset:-6px}
 @keyframes sayIn{from{opacity:0;transform:translateY(16px)}}
-#vAbout{display:none}
+#vAbout,#vHelp{display:none}#pn.help #vHelp{display:block}#pn.help #vCol{display:none}#vHelp h3:first-child{margin-top:0}
+.qa{border:1px solid var(--rule);border-radius:16px;background:rgba(250,250,249,.05)}
+.qa details+details{border-top:1px solid var(--rule)}
+.qa summary{display:flex;align-items:center;gap:12px;min-height:48px;box-sizing:border-box;padding:11px 14px;cursor:pointer;list-style:none;font:600 calc(15*var(--t))/1.35 var(--body);color:var(--text)}
+.qa summary::-webkit-details-marker{display:none}
+.qa summary::after{content:"";flex:none;margin-left:auto;width:8px;height:8px;border:solid var(--mid);border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg)}
+.qa details[open] summary::after{transform:translateY(2px) rotate(225deg)}
+.qa summary:focus-visible{outline:2px solid var(--teal);outline-offset:-2px;border-radius:14px}
+.qa details>div{padding:0 14px 8px}#vCol .qa{margin-top:14px}
+#vHelp .ask{margin:20px 0 0}
+@media (max-width:420px){#pn h2 span{gap:15px}#pn h2{gap:8px}#pn h2 button{letter-spacing:.07em}}
 #pn.about #vAbout{display:block}
 #pn.about #vCol{display:none}
 #vAbout .title{margin:2px 0 4px;font:700 calc(30*var(--t))/1.1 var(--ui);letter-spacing:-.01em;color:var(--paper)}
@@ -170,17 +180,17 @@ button.row{width:100%;background:none;border-width:0 0 1px;text-align:left;curso
 #wn .older{border-top:1px solid var(--rule);padding-top:10px}
 #wn .older[hidden]{display:none}
 #wnMore{background:none;border:0;padding:0;min-height:44px;cursor:pointer;color:var(--teal);font:600 calc(14*var(--t)) var(--body)}
-#vAbout h3{margin:22px 0 8px;font:500 calc(12*var(--t))/1.2 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--purple-text)}
+#vAbout h3,#vHelp h3{margin:22px 0 8px;font:500 calc(12*var(--t))/1.2 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--purple-text)}
 #vAbout hr{border:0;border-top:1px solid var(--rule);margin:14px 0 0}
-#vAbout p,#vAbout li{margin:0 0 8px;font-size:calc(14*var(--t));line-height:1.55;color:var(--text);max-width:62ch}
+#vAbout p,#vAbout li,#vHelp p,#vCol .qa p{margin:0 0 8px;font-size:calc(14*var(--t));line-height:1.55;color:var(--text);max-width:62ch}
 #vAbout ul{margin:0;padding-left:18px}
 #vAbout li::marker{color:var(--teal)}
 #vAbout a{color:var(--teal)}
-#vAbout .links{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}
-#vAbout .links a{display:inline-flex;align-items:center;min-height:44px;box-sizing:border-box;padding:10px 16px;border-radius:999px;text-decoration:none;font:600 calc(13*var(--t)) var(--body)}
-#vAbout .links .primary{background:var(--teal);color:var(--ink)}
-#vAbout .links .secondary{border:1px solid rgba(110,86,207,.7);color:var(--paper)}
-#vAbout .links button{min-height:44px;padding:10px 16px;border-radius:999px;font:600 calc(13*var(--t)) var(--body);background:none;cursor:pointer;border:1px solid rgba(110,86,207,.7);color:var(--paper)}
+#vAbout .links,#vHelp .links{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}
+#vAbout .links a,#vHelp .links a{display:inline-flex;align-items:center;min-height:44px;box-sizing:border-box;padding:10px 16px;border-radius:999px;text-decoration:none;font:600 calc(13*var(--t)) var(--body)}
+#vAbout .links .primary,#vHelp .links .primary{background:var(--teal);color:var(--ink)}
+#vAbout .links .secondary,#vHelp .links .secondary{border:1px solid rgba(110,86,207,.7);color:var(--paper)}
+#vAbout .links button,#vHelp .links button{min-height:44px;padding:10px 16px;border-radius:999px;font:600 calc(13*var(--t)) var(--body);background:none;cursor:pointer;border:1px solid rgba(110,86,207,.7);color:var(--paper)}
 #pn button:focus-visible{outline:2px solid var(--teal);outline-offset:3px}
 /* ---- welcome: two short screens on the first visit ---- */
 #ob{position:fixed;inset:0;z-index:4;display:none;align-items:center;justify-content:center;padding:calc(12px + env(safe-area-inset-top,0px)) 12px calc(12px + env(safe-area-inset-bottom,0px));
@@ -282,12 +292,12 @@ button.row{width:100%;background:none;border-width:0 0 1px;text-align:left;curso
 .flF{gap:8px}.flF button{padding:2px 4px 5px;gap:0}#ykMake .flF button{min-height:0}.flF span{height:42px}#flBody{padding-top:7px}#flBody .flL{box-sizing:border-box}#flBody>.flL{min-height:48px}#flBody>.flSub+.flL{margin-top:3px}#flBody>.flL+.flL{margin-top:0;padding:3px 0}#flBody .flRows{margin-top:4px}.flRows .flL{min-height:46px;padding:0}.flRows .flL:has(small){padding:3px 0}.flRows .flL+.flL{border-top:1px solid var(--rule)}
 .flL:has(.ykG){flex-wrap:wrap}.flL:has(.ykG)>span{flex:1 0 min(100%,calc(90*var(--t)))}.flL .ykG{flex:none;padding:2px;max-width:100%;box-sizing:border-box}#ykMake .flL .ykG button{min-height:44px;min-width:66px;padding:0 10px}
 #flBody>.flL.sub{border-top:0;margin-top:0;padding:0 0 0 14px!important;border-left:2px solid var(--rule);min-height:44px!important}
-@media (max-width:350px){#pn h2{gap:6px}#pn h2 span{gap:12px;flex-wrap:nowrap}#pn h2 button{letter-spacing:.05em}#pn h2 #pd{padding-left:0}#ykMake .flL .ykG button{min-width:50px;padding:0 6px}}
+@media (max-width:350px){#pn h2{gap:5px}#pn h2 span{gap:0 6px}#pn h2 button{letter-spacing:0;font-size:calc(11.5*min(var(--t),1.3px))}#pn h2 #pd{padding-left:0}#ykMake .flL .ykG button{min-width:50px;padding:0 6px}}
 @media (max-width:350px){.ykTabs button{padding:0 5px}#flBody #ykIdeas{grid-template-columns:repeat(5,46px)}}
 </style></head>
 <body><canvas id="bg"></canvas><canvas id="clk"></canvas><div id="sandBox"></div>
 <div id="say" role="status"></div><div id="nyTap" role="status"></div>
-<button id="hub" aria-label="Clocks, Settings and About"></button>
+<button id="hub" aria-label="Clocks, Settings, Help and About"></button>
 <div id="ob" role="dialog" aria-modal="true" aria-labelledby="obT1"><div class="card">
 <section id="ob1">
 <div class="top"><span id="obStep1">1 of 2</span><button type="button" class="obskip">Skip</button></div>
@@ -296,7 +306,7 @@ button.row{width:100%;background:none;border-width:0 0 1px;text-align:left;curso
 <p class="lede">Time, kept in moving colour.</p>
 <p>A clock to leave running: two hands over living liquid, after the giant wall clock glimpsed behind the Marquis in John Wick: Chapter 4.</p>
 <p>The liquid churns around the hands and surges as each minute turns. It saves its biggest moment for midnight.</p>
-<div class="tip"><span class="dot" aria-hidden="true"></span><p><b>Touch the centre of the clock</b> to choose a clock and make it your own. Settings and About are there too. Nothing else on the screen is a button.</p></div>
+<div class="tip"><span class="dot" aria-hidden="true"></span><p><b>Touch the centre of the clock</b> to choose a clock and make it your own. Settings and Help are there too. Nothing else on the screen is a button.</p></div>
 <div class="acts"><button type="button" class="primary" id="obNext">Next</button></div>
 </section>
 <section id="ob2" hidden>
@@ -312,88 +322,49 @@ button.row{width:100%;background:none;border-width:0 0 1px;text-align:left;curso
 <div class="acts"><button type="button" id="obBack">Back</button><button type="button" id="obInstall" hidden>Install Liquid Clock</button><button type="button" class="primary" id="obDone">Start the clock</button></div>
 </section>
 </div></div>
-<div id="pn" role="dialog" aria-label="Clocks, Settings and About"><h2><span role="tablist">
+<div id="pn" role="dialog" aria-label="Clocks, Settings, Help and About"><h2><span role="tablist">
 <button class="tab" role="tab" id="tClk" aria-selected="true">Clocks</button>
 <button class="tab" role="tab" id="tCol" aria-selected="false">Settings</button>
+<button class="tab" role="tab" id="tHelp" aria-selected="false">Help</button>
 <button class="tab" role="tab" id="tAbout" aria-selected="false">About</button></span>
 <button id="pd">Done</button></h2>
 <div id="pbody"><div id="ykList"><div id="flList"></div></div><div id="vCol"><div class="share"></div><div id="st">
 <section aria-labelledby="hTime"><h3 id="hTime">Time</h3>
 <button class="row" role="switch" data-k="h24" data-on="on" data-off="off"><span class="l">24-hour time<small>For Digits and Stacked</small></span><span class="sw" aria-hidden="true"></span></button></section>
-<section aria-labelledby="hRem"><h3 id="hRem">Nudges</h3><div id="rmBody"></div></section>
+<section aria-labelledby="hRem"><h3 id="hRem">Nudges</h3><div id="rmBody"></div>
+<div class="qa"><details><summary>What a nudge sends</summary><div><p>A nudge is sent by Float, bitScribbles' own small server, run on Clever Cloud in Paris. While you have one on, Float keeps the address your browser gives it for notifications, your time zone, and each nudge's time and days. It never gets the words: they stay in this browser, which writes the notification itself. Apple, Google, Mozilla or Microsoft deliver it, and can see that one was sent. Turn your nudges off and Float deletes what it kept. It also does if the clock isn't opened, and no nudge arrives, for two months.</p></div></details></div></section>
 </div></div>
+<div id="vHelp"><h3>Making a clock</h3><div class="qa"><details name="help"><summary>How do I change the clock?</summary><div><p>Touch its centre and pick a material: Liquid, Sand or Starlight. Then choose its face, its colour and its motion. The clock changes as you go.</p></div></details><details name="help"><summary>How do I change just one colour?</summary><div><p>Open Colour, then tap that part of the clock: a hand, the digits, the sky. Pick a colour that suits it, or use the rainbow circle to mix your own.</p></div></details><details name="help"><summary>Can I see digits, or the seconds?</summary><div><p>Yes, both are under Face. Digits and Stacked show the time in numbers. Seconds can glide round the time or light up dot by dot. For 12 or 24 hours, go to Settings.</p></div></details><details name="help"><summary>How do I keep a clock I like?</summary><div><p>Tap Save and give it a name. My clocks has room for six.</p><p>If you don’t save it, its material still remembers it until you change it.</p></div></details><details name="help"><summary>How do I switch, rename or delete one?</summary><div><p>In My clocks, one tap puts a clock on. Tap it again to change it. Edit is where you rename or delete.</p></div></details><details name="help"><summary>What are Parallax, Deep and Cut‑out?</summary><div><p><b>Parallax</b> moves the picture as you tilt your phone. <b>Deep</b> makes it look raised, in Liquid and Sand. Both are under Motion.</p><p><b>Cut-out</b> shows the liquid only inside the hands or digits. It’s under Face, in Liquid.</p></div></details></div><h3>What it does</h3><div class="qa"><details name="help"><summary>What happens when I touch it?</summary><div><p>Away from the centre, a tap sends out a tidal wave in Liquid, a hammer blow in Sand and a jump to hyperspace in Starlight. Drag to stir the liquid, push the sand or look around the sky. The time always comes back.</p><p>To stop it answering, turn off Touch, under Motion.</p></div></details><details name="help"><summary>What happens on the hour and at midnight?</summary><div><p>The picture turns slowly as each hour begins. At midnight, everything gathers at the centre and then lets go.</p><p>Both are under Motion, in Moments. See it shows you one now, and a switch turns it off.</p></div></details><details name="help"><summary>How do I hear the New Year’s music?</summary><div><p>Under Motion, in Moments, turn on Sound. On New Year’s Eve, open the clock and touch it once before midnight. A phone won’t let it play until you do.</p><p>See it, beside New Year, plays it early.</p></div></details><details name="help"><summary>Can it remind me of things?</summary><div><p>Yes. In Settings, a nudge brings your own words at the time you pick: once, every day or on chosen days. On an iPhone or iPad, add the clock to your Home Screen first.</p></div></details></div><h3>On your phone or desk</h3><div class="qa"><details name="help"><summary>How do I keep the screen on?</summary><div><p>Touch the clock once after opening it. If the screen still dims, set Auto-Lock (iPhone) or Screen timeout (Android) to a longer time.</p><p id="awake"></p></div></details><details name="help"><summary>How do I add it to my Home Screen?</summary><div><p>It takes a few taps in your browser, on a phone, tablet or computer. The clock then fills the screen, without the browser’s bars.</p><p class="links" id="howWrap"><button type="button" id="howTo">Show me how</button></p></div></details><details name="help"><summary>Why doesn’t it move when I tilt?</summary><div><p>Turn on Parallax or Deep, under Motion, and allow motion if your phone asks. If your phone is set to reduce motion, they hold still and everything else is calmer too.</p></div></details><details name="help"><summary>Does it work without a connection?</summary><div><p>Yes, once it has opened. Only nudges need one.</p></div></details></div><p class="ask">Still stuck?</p><p class="links"><a class="secondary" id="mail2" href="mailto:support@bitscribbles.com">Ask us</a></p></div>
 <div id="vAbout">
 <div class="share"></div>
 <p class="title">Liquid Clock</p>
 <p class="by"><span class="b">by</span><span class="bit">&lt;bit/&gt;</span><span class="scr">Scribbles</span></p>
 <p class="lede">Time, kept in moving colour.</p>
-<p>Two hands, or the time in digits, over moving liquid, sand or starlight, and very little else.</p>
 <p class="ver">Version <span id="ver"></span></p>
 <section id="wn" aria-labelledby="hWn"><h3 id="hWn">What's new</h3><div id="wnList"></div><button type="button" id="wnMore" aria-expanded="false" aria-controls="wnOlder">Earlier updates</button></section>
 <hr>
 
-<h3>Choosing your clock</h3>
-<ul>
-<li>Touch the centre of the clock for Clocks, and pick a material: Liquid, Sand or Starlight. Then go through it in order: Face, Colour and Motion. You only see what that material has, and the clock keeps running above it. Each material remembers how you left it, until you save it.</li>
-<li>Colour starts with palettes made for the material. To change one part, tap it on the clock, or tap its name, and pick from colours that suit it. The rainbow circle is for mixing any other. Surprise me mixes a whole set, and Undo takes back one step at a time.</li>
-<li>Save keeps the whole clock in My clocks, with a name and a picture. After that, one tap puts it on. Tap it again to change it. There's room for six; Edit renames and deletes them.</li>
-</ul>
-
-<h3>How it moves</h3>
-<ul>
-<li>The liquid churns hardest around the hands, most of all at their tips.</li>
-<li>Prefer numbers? Under Face, choose Digits or Stacked (the hour over the minutes). When a figure changes it flips over, like a split-flap clock. The seconds become a dot that travels round the time once a minute, and the liquid follows it. Or choose Dots under Seconds: sixty of them stand round the time, and one brightens each second. It starts with 12 or 24 hours as your region does; 24-hour time, in Settings, changes it.</li>
-<li>In the last ten seconds of every minute it builds, peaks as the minute turns, then settles.</li>
-<li>Through the minute before each hour, the liquid starts turning counterclockwise around the hands, small at the centre at first, then growing out to the minute ring. Through the minute after, it unwinds clockwise from the edge back to the centre. You can turn it off with On the hour, among the Moments under Motion.</li>
-<li>Midnight is different. Through the last minute, all the colour is drawn, spiralling counterclockwise, into a small knot at the centre, leaving the clock bare. At 12:00 everything stops dead for a few seconds. Then the knot lets go and the colours spin slowly back out across the screen, in a new mix for the new day. It has a switch of its own, beside On the hour.</li>
-<li>New Year is different again, with the liquid. Through the last minute of the year the clock's markings float off as bubbles, one a second. For the last ten seconds bubbles gather into each number, inside a big one that swells until it pops at 12:00 and lets the new year's colours out. Then come the 56 notes of Auld Lang Syne, and a bubble brings back a marking for each. Its last chord brings 12, 3, 6 and 9, which makes 60. Its Sound, among the Moments under Motion, plays pops and bells to go with it. A clock can make a sound only after it's been touched, so touch it once after opening it that evening. See it, beside New Year, shows it all early.</li>
-<li>Sand has a New Year of its own. The markings crumble one a second, and the plate starts to tremble. For the last ten seconds each number is a heap of sand; a thump throws it flat, and it gathers into the next. At 12:00 a hammer blow sends lava out to the edges and back, with the new year standing in it. Auld Lang Syne is played on gongs, and each note shakes the sand into a new pattern: the higher the note, the finer the lines, as on a real plate.</li>
-<li>In Starlight, the markings drift off as stars while a dark world with rings slowly grows at the centre and begins to crack. For the last ten seconds stars rush in and make each number on it. At 12:00 it explodes and a new sky opens, and the stars join up into the new year, as a constellation. Auld Lang Syne starts on one quiet horn; the strings take it up, then the whole orchestra. Each note sets off a small starburst, far away, and lights one marking again.</li>
-<li>Sand swaps the liquid for thousands of loose grains. They settle where the plate beneath them is still, as sand does on a plate that's humming. As each minute ends the plate trembles, and the grains jump into a new pattern. The hands, or the digits, are heaps of paler sand. On the hour the pattern winds round the clock; at midnight every grain is drawn into one heap, then spreads out again. Drag a finger through it, and the time finds its way back. Tap it, away from the centre, and it's a hammer on an anvil: lava runs out to the edges, then draws back and leaves a new pattern.</li>
-<li>Starlight takes the clock into deep space. The stars drift by, and the hands, or the digits, are blades of light. Each day has a sky of its own. Tap it, away from the centre, and you jump to hyperspace, to arrive under another sky. Drag a finger to look around. The clock lights the gas and planets near it, and each new minute is redrawn pixel by pixel. Every couple of minutes something passes: a shooting star, a few ships or, rarely, one of the stars exploding. On the hour the stars wheel round the clock; at midnight a dark, cracked world draws them in, then lets them all go. With reduce motion on, a tap fades to the next sky instead, the minute simply changes, and nothing passes by.</li>
-<li>Second hand, under Face, adds a thin second hand in the palette's tips colour. It sweeps smoothly and leaves a faint wake in the liquid. With Sand, it's a trail of grains running round the clock, and with Starlight, a comet.</li>
-<li>Parallax, under Motion, lifts the clock off the liquid. Tilt the phone and it shifts over it (the hands with their shadow). Deep, beside it, turns the colours into a raised, glossy surface that catches the light as you tilt. With Sand, Parallax makes the heaps lean and the light swing across them, and Deep heaps the sand higher, with longer shadows and more glints. With Starlight, Parallax lets you look around the sky. On a computer, move the mouse instead.</li>
-<li>Cut-out, under Face for the liquid, covers the liquid with the palette's background and lets it show only through the clock: wide hands (with the second hand and the dotted ring, if they're on) or the numbers themselves.</li>
-<li>Drag a finger across the liquid to stir it. The colours swirl after your finger, and the hands or digits bend with them. The time flows back into place in a few seconds; the colours take a little longer. If you'd rather it didn't answer to touch, turn Touch off, under Motion. The centre still opens Clocks.</li>
-<li>Tap the liquid, away from the centre, and a tidal wave rolls out to the edges and draws back, leaving the colours in a new mix. The clock turns white while it's under water. With reduce motion on, the new mix fades in instead.</li>
-<li>Nudges, in Settings, are reminders in your own words, at a time you pick: once, every day or on chosen days. They arrive as a notification, even when the clock is closed, and the words also appear on the clock if it's open. On an iPhone or iPad, that needs the clock on your Home Screen.</li>
-<li>Touch the centre of the clock to open Clocks, Settings and About. Nothing else is a button, except a nudge's words while they're showing.</li>
-</ul>
-
-<h3>Keeping it on display</h3>
-<p>Added to your Home Screen or Dock, the clock opens full screen, without the browser's bars. Turn the phone sideways on a stand.</p>
-<p class="links" id="howWrap"><button type="button" id="howTo">How to install</button></p>
-<p>Touch the clock once after opening it, and it asks the screen to stay on. If your phone still dims, set Auto-Lock (iPhone) or Screen timeout (Android) to a longer time while the clock is on display.</p>
-<p id="awake"></p>
-<p>Once it has opened, the clock keeps working without a connection.</p>
-<p>If your phone is set to reduce motion, the liquid, the sand and the stars stay calmer, the big moments are gentler, and Parallax and Deep hold still.</p>
-
 <h3>Made by bitScribbles</h3>
-<p>Small apps, carefully made. Every one starts as a scribble. More at <a href="https://bitscribbles.com" target="_blank" rel="noopener">bitscribbles.com</a>.</p>
-<p>This one started with the giant wall clock behind the Marquis, glimpsed during the hour-long run across Paris that leads up to the final duel in John Wick: Chapter 4, and the question of whether a phone on a desk could feel like that.</p>
-<p>The sand came later, after the opening titles of The Lord of the Rings: The Rings of Power, where grains gather into patterns as if moved by sound. Starlight is for Star Wars: the blades of light, and the jump to hyperspace. The drawings are our own.</p>
+<p>Small apps, carefully made. More at <a href="https://bitscribbles.com" target="_blank" rel="noopener">bitscribbles.com</a>.</p>
+<p>This one started with the giant wall clock behind the Marquis, glimpsed on the way to the final duel in John Wick: Chapter 4. The sand came after the opening titles of The Rings of Power. Starlight is for Star Wars.</p>
 
 <h3>Private by design</h3>
-<p>No account, no ads and no tracking. Nothing is sent anywhere unless you turn on a nudge. Your clocks and settings are remembered in this browser only. With Parallax or Deep on, the phone's tilt is read to move the picture and never leaves it.</p>
-<p>A nudge is sent by Float, bitScribbles' own small server, run on Clever Cloud in Paris. While you have one on, Float keeps the address your browser gives it for notifications, your time zone, and each nudge's time and days. It never gets the words: they stay in this browser, which writes the notification itself. Apple, Google, Mozilla or Microsoft deliver it, and can see that one was sent. Turn your nudges off and Float deletes what it kept. It also does if the clock isn't opened, and no nudge arrives, for two months.</p>
+<p>No account, no ads and no tracking. Your clocks stay in this browser. With Parallax or Deep on, your phone's tilt moves the picture and goes no further. Nothing is sent anywhere unless you turn on a nudge, and Settings says exactly what that sends.</p>
 
-<h3>Disclaimer</h3>
-<p>Liquid Clock is a fan-made tribute. It isn't affiliated with or endorsed by the makers of the John Wick films, The Lord of the Rings: The Rings of Power or Star Wars. It's provided as is, without warranty. When the time really matters, check another clock too.</p>
-<p class="signoff">The hour is always closer than you think. Tick tock.</p>
+<h3>Say hello</h3>
+<p>Ideas, problems, a palette you'd like to see: write any time. The clock is free, and you can help fund what comes next.</p>
+<p class="links"><a id="mail" class="primary" href="mailto:support@bitscribbles.com">Send feedback</a><a class="secondary" href="https://bitscribbles.com/takepart.html" target="_blank" rel="noopener">Contribute</a></p>
 
-<h3>Support</h3>
-<p>Ideas, problems, a palette you'd like to see: write any time.</p>
-<p class="links"><a id="mail" class="primary" href="mailto:support@bitscribbles.com">Send feedback</a></p>
-<p>Liquid Clock is free, with no ads and no paid version. If you'd like to help fund what bitScribbles makes next, you can contribute.</p>
-<p class="links"><a class="secondary" href="https://bitscribbles.com/takepart.html" target="_blank" rel="noopener">Contribute</a></p>
-
-<h3>Credits</h3>
-<p>Open source under the MIT licence. The code is on <a href="https://github.com/bitScribbles/Liquid-Clock" target="_blank" rel="noopener">GitHub</a>.</p>
+<h3>Small print</h3>
+<p>A fan-made tribute, not affiliated with or endorsed by the makers of the John Wick films, The Lord of the Rings: The Rings of Power or Star Wars. It's provided as is, without warranty. When the time really matters, check another clock too.</p>
+<div class="qa"><details><summary>Credits and licences</summary><div><p>Open source under the MIT licence. The code is on <a href="https://github.com/bitScribbles/Liquid-Clock" target="_blank" rel="noopener">GitHub</a>.</p>
 <p>Fonts: Space Grotesk, Inter, JetBrains Mono and Caveat, under the SIL Open Font License (<a href="fonts/OFL.txt" target="_blank" rel="noopener">the licence</a>).</p>
 <p>The liquid is domain-warped noise, after <a href="https://iquilezles.org/articles/warp/" target="_blank" rel="noopener">Inigo Quilez's article</a> on the technique.</p>
 <p>The fluid that stirs it, turns it on the hour and gathers it at midnight runs on <a href="https://github.com/amandaghassaei/gpu-io" target="_blank" rel="noopener">gpu-io</a>, Amanda Ghassaei's library for simulations on the GPU, under the MIT licence (<a href="lib/gpu-io-LICENSE.txt" target="_blank" rel="noopener">the licence</a>). The fluid itself follows Jos Stam's Stable Fluids. The sand, the starlight and everything else is written for Liquid Clock.</p>
 <p>The orchestra at New Year is played by MuseScore General, a set of recorded instruments by S. Christian Collins, Frank Wen, Michael Cowgill and others, under the MIT licence (<a href="lib/musescore-general-LICENSE.txt" target="_blank" rel="noopener">the licence</a>). The arrangement is our own.</p>
 <p>Auld Lang Syne is a traditional Scots tune. The bells, gongs, pops and thumps that play it were made for the clock.</p>
+</div></details></div>
+<p class="signoff">The hour is always closer than you think. Tick tock.</p>
 <p>© 2026 bitScribbles Studio Ltd.</p>
 </div></div>
 <dialog id="code" aria-labelledby="hCode"><h2 id="hCode">Liquid Clock</h2><p>Point a phone's camera at this</p>
@@ -571,14 +542,14 @@ function applyPalette(){
  store.set('lc.palette',palId);if(palId==='own')store.set('lc.own',JSON.stringify(OWN));
 }
 
-// ---- the panel: Clocks (clocks.js), Settings and About ----
+// ---- the panel: Clocks (clocks.js), Settings, Help and About ----
 const pn=document.getElementById('pn');
-const VERSION='1.40.1';
+const VERSION='1.41.0';
 document.getElementById('ver').textContent=VERSION;
-document.getElementById('mail').href='mailto:support@bitscribbles.com?subject='+encodeURIComponent('Liquid Clock '+VERSION);
-const hub=document.getElementById('hub'),tClk=document.getElementById('tClk'),tCol=document.getElementById('tCol'),tAbout=document.getElementById('tAbout');
+for(const id of['mail','mail2'])document.getElementById(id).href='mailto:support@bitscribbles.com?subject='+encodeURIComponent('Liquid Clock '+VERSION);
+const hub=document.getElementById('hub'),tClk=document.getElementById('tClk'),tCol=document.getElementById('tCol'),tAbout=document.getElementById('tAbout'),tHelp=document.getElementById('tHelp');
 let tapAt=-1e9;                                    // a touch at the centre stirs the liquid
-function view(v){const about=v===true,clk=v==='clk';pn.classList.toggle('about',about);pn.classList.toggle('clk',clk);tClk.setAttribute('aria-selected',clk);tCol.setAttribute('aria-selected',!about&&!clk);if(window.YK)YK.shown(clk);tAbout.setAttribute('aria-selected',about);document.getElementById('pbody').scrollTop=0;
+function view(v){const about=v===true,clk=v==='clk',hlp=v==='help';pn.classList.toggle('help',hlp);tHelp.setAttribute('aria-selected',hlp);pn.classList.toggle('about',about);pn.classList.toggle('clk',clk);tClk.setAttribute('aria-selected',clk);tCol.setAttribute('aria-selected',!about&&!clk&&!hlp);if(window.YK)YK.shown(clk);tAbout.setAttribute('aria-selected',about);document.getElementById('pbody').scrollTop=0;
  if(about)markSeen();}
 // ---- Share Liquid Clock (1.33.0): the live address and one line, nothing else. The code above is that address, drawn once with
 // the npm package "qrcode" (error correction M), as it never changes.
@@ -604,6 +575,7 @@ codeEl.addEventListener('keydown',e=>{if(e.key==='Escape')e.stopPropagation();})
 // go without one (and then show no cue). After an update with a new entry, a teal dot breathes at the centre and on the
 // About tab until About has been opened. New people (the welcome) never see it.
 const WHATS_NEW=[
+ {v:'1.41.0',d:'2026-12-30',items:['Help has a tab of its own, with short answers: how to change one colour, keep a clock, hear the New Year’s music or keep the screen on.','About is much shorter. What a nudge sends is now in Settings, under Nudges.']},
  {v:'1.40.1',d:'2026-12-30',items:['Touch and Midnight can each be turned off, under Motion.','Fixed: some pictures in My clocks were black. They put themselves right, and you don’t have to save those clocks again.','Fixed: deleting a clock never loses one you hadn’t saved, and Start a new one really starts new.','New Year’s sound says when to touch the clock, and See it takes you back to where you were.']},
  {v:'1.40.0',d:'2026-12-30',items:['A new way to choose a clock. Touch the centre and pick Liquid, Sand or Starlight, then its face, its colour and how it moves, with the clock running above.','Tap a hand, the digits, the sky, the sand or the liquid to change its colour. In Starlight, the hour, the minute and the seconds can each have one.','My clocks keeps up to six, and one tap switches between them. Palettes you had made are there already.','Settings is shorter now: 24-hour time and Nudges. Everything else about the look is with the clock itself, and New Year’s sound is beside New Year, under Motion.']},
  {v:'1.39.1',d:'2026-12-29',items:['In Starlight, midnight and New Year bring something more ominous: a dark world with rings, lit from behind, that cracks as twelve comes nearer.']},
@@ -637,12 +609,12 @@ document.getElementById('wnMore').addEventListener('click',e=>{const o=document.
  e.currentTarget.setAttribute('aria-expanded',open);e.currentTarget.textContent=open?'Fewer updates':'Earlier updates';});
 const wnNew=()=>store.get('lc.seen')!==WHATS_NEW[0].v;
 function wnCue(){const on=wnNew();hub.classList.toggle('new',on);tAbout.classList.toggle('new',on);
- hub.setAttribute('aria-label',on?"Clocks, Settings and About (updated: see what's new in About)":'Clocks, Settings and About');}
+ hub.setAttribute('aria-label',on?"Clocks, Settings, Help and About (updated: see what's new in About)":'Clocks, Settings, Help and About');}
 function markSeen(){store.set('lc.seen',WHATS_NEW[0].v);wnCue();}
 function openPanel(){tapAt=performance.now();view('clk');pn.classList.add('open');store.set('lc.hinted','1');setTimeout(()=>tClk.focus({preventScroll:true}),350);}
 function closePanel(){if(!pn.classList.contains('open'))return;pn.classList.remove('open');hub.focus({preventScroll:true});}
 hub.addEventListener('click',()=>pn.classList.contains('open')?closePanel():openPanel());
-tClk.addEventListener('click',()=>view('clk'));tCol.addEventListener('click',()=>view(false));tAbout.addEventListener('click',()=>view(true));
+tClk.addEventListener('click',()=>view('clk'));tCol.addEventListener('click',()=>view(false));tAbout.addEventListener('click',()=>view(true));tHelp.addEventListener('click',()=>view('help'));
 document.getElementById('pd').addEventListener('click',closePanel);
 addEventListener('pointerdown',e=>{if(pn.classList.contains('open')&&!pn.contains(e.target)&&e.target!==hub&&!e.target.closest('#ykSay'))closePanel();});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!document.getElementById('ob').classList.contains('open'))closePanel();});
@@ -1358,7 +1330,7 @@ requestAnimationFrame(frame);
 
 // Keep the screen awake. iPhone grants this only as part of a real tap, and a finger landing (pointerdown) may not count
 // until it lifts, so ask as a touch ends. While no lock is held, every touch asks again; so does coming back to the page,
-// or the phone dropping the lock. About ("Keeping it on display") says how it stands.
+// or the phone dropping the lock. Help ("How do I keep the screen on?") says how it stands.
 let awake=null,awakeNo='';                          // the lock while it's held; why the last ask was refused
 const awakeHeld=()=>!!awake&&!awake.released;
 function awakeSay(){document.getElementById('awake').textContent=!navigator.wakeLock?"This browser can't keep the screen on."
