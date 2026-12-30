@@ -2,6 +2,10 @@
 
 One entry per version. The version is `VERSION` in `index.html`; it shows in About and in the feedback email's subject.
 
+## 1.41.1 — 30 December 2026
+- **Starlight's hilts simply cross.** The black disc where they meet is gone (Hugh, for a fan of Starlight who didn't like it). The centre still opens Clocks. The material's starting picture is retaken without it.
+- `checks/seconds.py` settles the sand itself before counting grains, as it failed now and then when few frames were drawn.
+
 ## 1.41.0 — 30 December 2026
 Help, and a shorter About (Hugh: "maybe we need a dedicated Help section to describe how all the new settings work. Then we could probably shorten About?").
 - **Help** is a fourth tab: fourteen questions in three groups (Making a clock, What it does, On your phone or desk), each opening to a few lines, and a way to ask.

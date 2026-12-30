@@ -123,8 +123,7 @@ void main(){vec2 p=(gl_FragCoord.xy-.5*r)/min(r.x,r.y)*2.-mv;vec3 c=vec3(0.);flo
    if(rd>0.&&rd<1.){vec2 q=vec2(dot(p,vec2(m.y,-m.x)),dot(p,m)),e2=(floor(q/PX)+.5)*PX;float F=rd*1.5-.02,y=clamp((q.y-.1)/.66,0.,1.);   // the minute hand is redrawn along its length:
     float o=clamp((e2.y-.1)/.66,0.,1.)*.82+h1(floor(q/PX)+7.)*.30,g=1.-smoothstep(0.,.02,F-o)*smoothstep(.22,.20,F-o),gs=1.-.75*smoothstep(-.12,.10,F-y*.82-.15)*smoothstep(.28,.06,F-y*.82-.15);
     float l=mix(gs,g,smoothstep(.030*fw+.006,.026*fw,dm2));c=mix(c1,c,l);al=mix(a1,al,l);c+=cm*spark(F-o-.20)*step(dm2,.024*fw)*.6;}}   // each pixel goes out, and is lit again soon after
-  hilt(c,al,p,h,-.115,.10);hilt(c,al,p,m,-.115,.10);
-  float dc=R;c=mix(c,vec3(.12,.14,.18),smoothstep(.036+e,.036-e,dc));c=mix(c,vec3(.85,.9,.97),smoothstep(e*1.5,0.,abs(dc-.034)));al=max(al,smoothstep(.036+e,.036-e,dc));}
+  hilt(c,al,p,h,-.115,.10);hilt(c,al,p,m,-.115,.10);}   // the hilts cross at the centre, with nothing over them (1.41.1)
  else{vec2 u=(p-tb.xy)/tb.zw*.5+.5;if(u.x>0.&&u.x<1.&&u.y>0.&&u.y<1.){vec3 s;float r2=0.,f1=1.,f2=0.,hot=0.;
    if(k>.999&&k2<.001)s=texture2D(tx,u).rgb;
    else{float lo=step(.5,two)*step(u.y,.5);vec2 a=u-vec2(mix(mv2.x,mv2.y,lo),0.),b=u-vec2(mix(mv2.z,mv2.w,lo),0.);   // the turn of the minute, redrawn pixel by pixel.

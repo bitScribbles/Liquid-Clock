@@ -53,11 +53,12 @@ with sync_playwright() as p:
     # they're drawn: how much changes on the right (seconds 5 to 25) and left between 28 and 58 seconds
     for mat in ('liquid', 'stars', 'sand'):
         for clock in ('digits', 'stacked'):
-            g = page("{mat:'%s',clock:'%s',dot:'dots'}" % (mat, clock)); g.evaluate(SET, [10, 24, 28 if mat != 'sand' else 20]); g.wait_for_timeout(1500 if mat != 'sand' else 6000)
+            g = page("{mat:'%s',clock:'%s',dot:'dots'}" % (mat, clock)); g.evaluate(SET, [10, 24, 28 if mat != 'sand' else 20]); g.wait_for_timeout(1500 if mat != 'sand' else 1500)
             if mat == 'liquid':
                 a = g.evaluate("(()=>{const w=ck.width,h=ck.height,R=Math.min(w,h)*.42,P=dotPts(R),x=ck.getContext('2d');return[10,15,20,40,45,50].map(i=>x.getImageData(Math.round(w/2+P[i][0]),Math.round(h/2+P[i][1]),1,1).data[3])})()")
                 ok(min(a[:3]) > 200 and 20 < min(a[3:]) and max(a[3:]) < 110, f'{mat} {clock}: lit on the right, faint on the left {a}')
             if mat == 'sand':
+                g.evaluate("(()=>{for(let i=0;i<160;i++)SAND.step(.05,sandState(state(),1e9))})()")   # let the grains settle, however few frames a busy computer has drawn
                 a = g.evaluate("(()=>{const P=SAND.places();const n=k=>{const t=k*Math.PI/30,x=Math.sin(t)*1.12,y=Math.cos(t)*1.12;let c=0;for(let i=0;i<P.length;i+=2)if(Math.hypot(P[i]-x,P[i+1]-y)<.03)c++;return c};return[n(10),n(12.5),n(40),n(42.5)]})()")
                 ok(a[0] > 2 * a[1] and a[2] > 2 * a[3], f'{mat} {clock}: heaps at the seconds, clear between {a}')
             ok(not g.errs, f'{mat} {clock}: no errors {g.errs}'); g.screenshot(path=f"{S}/seconds-{mat}-{clock}.png"); g.context.close()
