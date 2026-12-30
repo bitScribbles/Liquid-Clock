@@ -48,19 +48,19 @@ with sync_playwright() as p:
         q.context.close()
 
     # the sound: the switch, and one touch
-    q = page(); q.goto(URL); q.wait_for_timeout(900); q.evaluate("openPanel()"); q.wait_for_timeout(500)
-    sw = q.locator('#nySw'); ok(sw.get_attribute('aria-checked') == 'false', 'New Year sound is off to start')
+    q = page(); q.goto(URL); q.wait_for_timeout(900); q.evaluate("YK.make({mat:STYLE.mat});document.querySelector('[data-step=move]').click();document.querySelector('[data-sub=move][data-v=mom]').click()"); q.wait_for_timeout(500)
+    sw = q.locator('[data-tog=nys]'); ok(sw.get_attribute('aria-checked') == 'false', 'New Year sound is off to start')
     sw.click(); q.wait_for_timeout(1200); ok(sw.get_attribute('aria-checked') == 'true' and q.evaluate("!!NYT.el&&NYT.el.duration>120"), 'turned on, it fetches the recording')
-    q.evaluate(axe); r = q.evaluate("axe.run(document.getElementById('pn'),{runOnly:['wcag2a','wcag2aa','wcag21aa','wcag22aa','best-practice']}).then(r=>r.violations.map(v=>v.id))"); ok(not r, f'axe: {r or "none"}')
-    q.locator('#nySw').scroll_into_view_if_needed(); q.screenshot(path=S + "/newyear-settings.png")
-    q.locator('#nyTry').click(); q.wait_for_timeout(5000)
-    r = q.evaluate("[state().ny.x,NYT.el.currentTime-62,NYT.el.paused,document.getElementById('pn').classList.contains('open')]")
-    ok(not r[2] and not r[3] and abs(r[0] - r[1]) < .1, f'See New Year now: it plays, and the sound keeps time (clock {r[0]:.2f}, sound {r[1]:.2f})')
+    q.evaluate(axe); r = q.evaluate("axe.run(document.getElementById('ykMake'),{runOnly:['wcag2a','wcag2aa','wcag21aa','wcag22aa','best-practice']}).then(r=>r.violations.map(v=>v.id))"); ok(not r, f'axe: {r or "none"}')
+    sw.scroll_into_view_if_needed(); q.screenshot(path=S + "/newyear-settings.png")
+    q.locator('[data-see=ny]').click(); q.wait_for_timeout(5000)
+    r = q.evaluate("[state().ny.x,NYT.el.currentTime-62,NYT.el.paused,!!YK.ed]")
+    ok(not r[2] and not r[3] and abs(r[0] - r[1]) < .1, f'See it: it plays, and the sound keeps time (clock {r[0]:.2f}, sound {r[1]:.2f})')
     q.evaluate("off+=57000"); q.wait_for_timeout(3000); r = q.evaluate("[state().ny.x,NYT.el.currentTime-62]"); ok(abs(r[0] - r[1]) < .12, f'the sound follows the clock ({r[0]:.2f}, {r[1]:.2f})')
     q.evaluate("off+=60500"); q.wait_for_timeout(3500)
     r = q.evaluate("[off,NYT.el.paused,window.NY_TRYING,bg.style.opacity]"); ok(r == [0, True, False, ''], f'at the end the clock is back to the real time, and quiet {r}')
-    q.evaluate("openPanel();document.getElementById('nyTry').click()"); q.wait_for_timeout(1500); on = q.evaluate("nyWas!==null"); q.evaluate("openPanel();document.getElementById('nyTry').click()"); q.wait_for_timeout(1500)
-    ok(on and q.evaluate("nyWas===null&&off===0"), 'See New Year now again stops it'); ok(not q.errs, f'no errors {q.errs}'); q.context.close()
+    q.evaluate("YK.make({mat:STYLE.mat});document.querySelector('[data-step=move]').click();document.querySelector('[data-sub=move][data-v=mom]').click();document.querySelector('[data-see=ny]').click()"); q.wait_for_timeout(1500); on = q.evaluate("nyWas!==null"); q.evaluate("YK.make({mat:STYLE.mat});document.querySelector('[data-step=move]').click();document.querySelector('[data-sub=move][data-v=mom]').click();document.querySelector('[data-see=ny]').click()"); q.wait_for_timeout(1500)
+    ok(on and q.evaluate("nyWas===null&&off===0"), 'See it again stops it'); ok(not q.errs, f'no errors {q.errs}'); q.context.close()
 
     # opened with the switch already on, and never touched: it asks, and joins in at the right place
     # (Playwright's own evaluate counts as a touch, so the refusal is put in by hand)

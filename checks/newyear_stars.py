@@ -45,12 +45,12 @@ with sync_playwright() as p:
         g = page(style); g.goto(URL); g.wait_for_timeout(1200); g.evaluate(PLAY); u = g.evaluate("([a,b])=>{play(a,b);return STARS.canvas.toDataURL()}", list(x))
         open(f"{S}/newyear-stars-{'hands' if style == '{}' else style[8:-2]}.png", 'wb').write(base64.b64decode(u.split(',')[1])); ok(not g.errs and len(u) > 1e5, f'{style} draws, no errors {g.errs}'); g.context.close()
 
-    # Settings, the sound, and trying it
-    g = page(); g.goto(URL); g.wait_for_timeout(1200); g.evaluate("openPanel()"); g.wait_for_timeout(500)
-    ok(g.locator('#nySw').is_visible() and g.locator('#nyTry').is_visible() and not any('.mp3' in r for r in g.reqs), 'both rows show for Starlight, and nothing is fetched until asked'); g.locator('#nySw').click(); g.wait_for_timeout(2500)
+    # Motion, the sound, and trying it
+    g = page(); g.goto(URL); g.wait_for_timeout(1200); g.evaluate("YK.make({mat:STYLE.mat});document.querySelector('[data-step=move]').click();document.querySelector('[data-sub=move][data-v=mom]').click()"); g.wait_for_timeout(500)
+    ok(g.locator('[data-tog=nys]').is_visible() and g.locator('[data-see=ny]').is_visible() and not any('.mp3' in r for r in g.reqs), 'the sound and See it show for Starlight, and nothing is fetched until asked'); g.locator('[data-tog=nys]').click(); g.wait_for_timeout(2500)
     f = [r.split('/')[-1] for r in g.reqs if '.mp3' in r]; ok(f == ['new-year-stars.mp3'] and g.evaluate("!!NYT.el&&NYT.el.duration>120"), f'Starlight has its own recording {f}')
-    g.locator('#nySw').scroll_into_view_if_needed(); g.screenshot(path=S + "/newyear-stars-settings.png", timeout=60000)
-    g.locator('#nyTry').click(); g.wait_for_timeout(6000); r = g.evaluate("[state().ny&&state().ny.x,NYT.el.currentTime-62,NYT.el.paused]"); ok(not r[2] and abs(r[0] - r[1]) < .12, f'See New Year now plays it, in time {r}')
+    g.locator('[data-tog=nys]').scroll_into_view_if_needed(); g.screenshot(path=S + "/newyear-stars-settings.png", timeout=60000)
+    g.locator('[data-see=ny]').click(); g.wait_for_timeout(6000); r = g.evaluate("[state().ny&&state().ny.x,NYT.el.currentTime-62,NYT.el.paused]"); ok(not r[2] and abs(r[0] - r[1]) < .12, f'See it plays it, in time {r}')
     g.evaluate("off+=122e3"); g.wait_for_timeout(3500); ok(g.evaluate("off===0&&nyWas===null&&NYT.el.paused&&STARS.canvas.style.opacity===''"), 'and at the end the real time is back, quiet'); ok(not g.errs, f'no errors {g.errs}'); g.context.close()
     g = page(reduced_motion='reduce'); g.goto(URL); g.wait_for_timeout(1000); g.evaluate(PLAY); r = g.evaluate("(play(-.2,.3),[STARS.now.str,STARS.now.boom[1]])"); ok(r[0] < .06 and r[1] < .5, f'reduce motion: the stars hardly streak, and a softer blast {r}'); b.close()
 print('\n' + (f'{len(fails)} FAILED: ' + '; '.join(fails) if fails else 'All passed'))

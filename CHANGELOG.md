@@ -3,12 +3,15 @@
 One entry per version. The version is `VERSION` in `index.html`; it shows in About and in the feedback email's subject.
 
 ## 1.40.0 — 30 December 2026
-Your clocks (Hugh: "I want users to be able to make each clock experience their own", and of the study, "Build it").
-- **Make the clock your own, on the clock.** At the top of Settings. Tap a hand, the digits, the seconds, the sky, the sand, the liquid or the background, or its name, and pick from colours that suit it, or slide to any other. The clock stays in view above the controls. Only the parts that are showing are offered. A part made of several colours changes as a blend, or one colour at a time. Surprise me mixes a set; Undo goes back a step at a time. The Clock tab changes the material, and Hands, Digits or Stacked.
-- **Your clocks** keeps up to six whole clocks: material, hands or digits, options and colours, with a picture and a name. Edit renames and deletes them, with Undo. While a saved clock is showing, options changed in Settings are saved with it.
-- **Palettes already made become clocks,** in the material they were used in, and what was showing stays as it was. The form with nine colours is gone.
+A new way to choose a clock: material, face, colour, motion (Hugh: "how the user chooses the clock they want to experience", and of the study, "let's build this").
+- **One window, three tabs.** The centre opens Clocks, Settings and About. Clocks has the three materials, each as it was left.
+- **A material opens on the clock itself,** with four steps and only what that material has. **Face:** Hands, Digits or Stacked, and their details. **Colour:** the material's palettes, then one part at a time, by tapping it on the clock or its name; colours that suit it, a mixer for any other, and Surprise me. **Motion:** Every day (touch, Parallax, Deep) and Moments (On the hour, Midnight, New Year), each with See it. Undo goes back a step at a time.
+- **New Year's sound is beside New Year,** under Moments, and no longer in Settings.
+- **My clocks** keeps up to six whole clocks, each with a name and a picture. One tap puts one on, and another changes it. Changes to a saved clock wait for Save. Edit renames and deletes, with Undo.
+- **Settings** is what belongs to the person: 24-hour time and Nudges.
+- **Nothing is lost.** Each material keeps the palette and options it had. Palettes already made become clocks, in the material they were used in. What was showing stays. The form with nine colours is gone.
 - **Starlight:** the hour, the minute and the seconds each have a colour of their own (Hugh: "Changing the hand colour doesn't seem to have much effect": it had none). A clock made from Twin suns keeps both its blades' colours. Black as the tips colour no longer spoils the picture.
-- `clocks.js`, `checks/clocks.py`.
+- `clocks.js`, `pictures/` (the materials as they come), `checks/clocks.py`.
 
 ## 1.39.1 — 29 December 2026
 A more ominous midnight in Starlight (Hugh: "can that planet look a bit more ominous?").

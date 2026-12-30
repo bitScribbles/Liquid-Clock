@@ -30,14 +30,14 @@ with sync_playwright() as p:
     g = page("{clock:'digits',dot:'on'}"); ok(g.evaluate("STYLE.dot") == 'on', 'the travelling dot stays, as Glide')
 
     # the setting
-    g.evaluate("openPanel()"); g.wait_for_timeout(500); seg = g.locator('.seg[data-k=dot]')
+    g.evaluate("YK.make({mat:'liquid'})"); g.wait_for_timeout(500); seg = g.locator('.ykG:has([data-set=dot])')
     ok(seg.locator('button').all_inner_texts() == ['Off', 'Glide', 'Dots'] and seg.locator('[aria-pressed=true]').inner_text() == 'Glide', 'Seconds: Off, Glide or Dots, with Glide on')
-    seg.locator('[data-v=dots]').click(); ok('brightens' in g.locator('#dotHint').inner_text() and g.evaluate("JSON.parse(localStorage.getItem('lc.style')).dot") == 'dots', 'Dots: chosen, explained and saved')
+    seg.locator('[data-v=dots]').click(); ok('brightens' in g.inner_text('#flBody') and g.evaluate("JSON.parse(localStorage.getItem('lc.style')).dot") == 'dots', 'Dots: chosen, explained and saved')
     seg.scroll_into_view_if_needed(); g.wait_for_timeout(300); g.screenshot(path=S + "/seconds-settings.png")
-    ok(g.evaluate("(()=>{const q=document.getElementById('pbody');return q.scrollWidth<=q.clientWidth})()"), 'the panel is no wider than the phone')
-    g.evaluate(axe); r = g.evaluate("axe.run(document.getElementById('pn'),{runOnly:['wcag2a','wcag2aa','wcag21aa','wcag22aa','best-practice']}).then(r=>r.violations.map(v=>v.id))"); ok(not r, f'axe: {r or "none"}')
+    ok(g.evaluate("(()=>{const q=document.getElementById('ykSheet');return q.scrollWidth<=q.clientWidth})()"), 'the panel is no wider than the phone')
+    g.evaluate(axe); r = g.evaluate("axe.run(document.getElementById('ykMake'),{runOnly:['wcag2a','wcag2aa','wcag21aa','wcag22aa','best-practice']}).then(r=>r.violations.map(v=>v.id))"); ok(not r, f'axe: {r or "none"}')
     # each material keeps its own; one never set starts with Glide
-    m = g.evaluate("(()=>{const o=[];setMat('stars');o.push(STYLE.dot);setMat('sand');STYLE.dot='off';setMat('liquid');o.push(STYLE.dot);setMat('sand');o.push(STYLE.dot);setMat('stars');o.push(STYLE.dot);setMat('liquid');return o})()")
+    g.click('#flDone'); m = g.evaluate("(()=>{const o=[];setMat('stars');o.push(STYLE.dot);setMat('sand');STYLE.dot='off';setMat('liquid');o.push(STYLE.dot);setMat('sand');o.push(STYLE.dot);setMat('stars');o.push(STYLE.dot);setMat('liquid');return o})()")
     ok(m == ['on', 'dots', 'off', 'on'], f'each material remembers its own {m}')
     ok(not g.errs, f'no errors {g.errs}'); g.context.close()
 
