@@ -518,6 +518,11 @@ const PRESETS={
 const FIELDS=[['Liquid',[['base','Background'],['c1','Swirl'],['c2','Swirl blend'],['accent','Blooms']]],
  ['Details',[['s1','Fleck 1'],['s2','Fleck 2'],['s3','Fleck 3']]],
  ['Hands',[['hands','Hands'],['highlight','Tips and second hand']]]];
+// Starlight uses fewer (1.39.2), and has the light of the clock to itself: gh, gm and gs, the hour's, the minute's and the seconds', kept beside the
+// rest. Until they're chosen, the tips colour lends them. The figures have one light, the hour's.
+const starFields=()=>[['Sky',[['base','Background'],['c1','Gas'],['c2','Gas blend']]],
+ ['Clock',digital()?[['gh','Glow'],['gs','Seconds']]:[['gh','Hour glow'],['gm','Minute glow'],['gs','Seconds']]]];
+const starLight={gh:'h',gm:'m',gs:'s'},fieldVal=(p,k)=>p[k]||(starLight[k]?toHex(PAL.stars[starLight[k]]):'#000000');
 const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255);
 const toHex=v=>'#'+v.map(x=>Math.round(Math.max(0,Math.min(1,x))*255).toString(16).padStart(2,'0')).join('');
 const mixc=(a,b,t)=>a.map((x,i)=>x*(1-t)+b[i]*t);
@@ -538,8 +543,10 @@ let STYLE={};const sandOn=()=>STYLE.mat==='sand',starsOn=()=>STYLE.mat==='stars'
 const U={};['cBase','cW1','cW2','cAcc','cDeep','cHi','cPlum','cPlumD','cS1','cS2','cS3'].forEach(n=>U[n]=gl.getUniformLocation(pr,n));
 // any palette, as light in the dark: its background taken down to night, its swirls as gas, its tips as the blades
 function starPal(p,B){const top=v=>Math.max(...v),l=lum(B),gas=h=>{let v=hex(h);if(top(v)<.45)v=v.map(x=>x*.45/Math.max(top(v),.05));const m=lum(v);return m>.3?v.map(x=>x*.3/m):v;},
-  glow=h=>{const v=hex(h),lo=Math.min(...v)*.6,k=top(v)-lo;return v.map(x=>(x-lo)/k);};
- const b=B.map(x=>x*Math.min(1,.02/Math.max(l,1e-3)));return{b,g1:p.star?hex(p.c1):gas(p.c1),g2:p.star?hex(p.c2):gas(p.c2),h:p.blades?hex(p.blades[0]):glow(p.highlight),m:p.blades?hex(p.blades[1]):glow(p.highlight)};}
+  glow=h=>{const v=hex(h),lo=Math.min(...v)*.6,k=Math.max(top(v)-lo,.02);return v.map(x=>(x-lo)/k);};
+ const b=B.map(x=>x*Math.min(1,.02/Math.max(l,1e-3)));return{b,g1:p.star?hex(p.c1):gas(p.c1),g2:p.star?hex(p.c2):gas(p.c2),...light(p,glow)};}
+function light(p,glow){const b=p.blades||[],h=p.gh||b[0],m=p.gm||b[1],M=m?hex(m):glow(p.highlight);
+ return{h:h?hex(h):glow(p.highlight),m:M,s:p.gs?hex(p.gs):M,own:p.gs?1:0};}   // own: a colour chosen for the seconds is drawn less white, so it shows
 function applyPalette(){
  gl.useProgram(pr);                                   // the fluid may have left its own program in use, most of all while the sand is showing
  const p=palOf(palId),B=hex(p.base),dark=lum(B)<.4,H=hex(p.hands);
@@ -566,16 +573,17 @@ function renderUI(){
  ps.innerHTML=G.join('')+'<h4>Your own</h4><div class="pg">'+mine.map((p,i)=>p?pcBtn('mine'+(i+1),chip(p),mineName(i),palId==='mine'+(i+1)):pcBtn('mine'+(i+1),RAINBOW,'New',false)).join('')+'</div>';
  const i=mineIdx(palId),p=palOf(palId);
  cu.classList.toggle('show',i>=0);
- if(i>=0&&!cu.dataset.built){cu.dataset.built=1;
+ const form=!starsOn()?'all':digital()?'figures':'hands';       // Starlight lists only the colours it uses
+ if(i>=0&&cu.dataset.built!==form){cu.dataset.built=form;
   cu.innerHTML=`<label class="nm">Name<input type="text" id="cuName" maxlength="24" autocomplete="off" autocapitalize="words" spellcheck="false"></label>`+
-   FIELDS.map(([g,fs])=>`<fieldset><legend>${g}</legend>${fs.map(([k,l])=>`<label>${l}<input type="color" data-k="${k}"></label>`).join('')}</fieldset>`).join('')+
+   (starsOn()?starFields():FIELDS).map(([g,fs])=>`<fieldset><legend>${g}</legend>${fs.map(([k,l])=>`<label>${l}<input type="color" data-k="${k}"></label>`).join('')}</fieldset>`).join('')+
    `<button id="cuDel" type="button">Remove this palette</button>`;}
  if(i<0)return;
  const nm=document.getElementById('cuName');if(document.activeElement!==nm)nm.value=mineName(i);
- cu.querySelectorAll('input[type=color]').forEach(x=>{x.value=p[x.dataset.k]});
+ cu.querySelectorAll('input[type=color]').forEach(x=>{x.value=fieldVal(p,x.dataset.k)});
  const del=document.getElementById('cuDel');if(!del.dataset.sure)del.textContent='Remove this palette';}
 ps.addEventListener('click',e=>{const b=e.target.closest('.pc');if(!b)return;const id=b.dataset.id,i=mineIdx(id);
- if(i>=0&&!mine[i]){const src=palOf(palId)||PRESETS.marquis;mine[i]={...src,name:'Palette '+(i+1)};delete mine[i].deep;delete mine[i].blades;delete mine[i].star;delete mine[i].sand;}   // a new one starts from the palette in use
+ if(i>=0&&!mine[i]){const src=palOf(palId)||PRESETS.marquis;mine[i]={...src,name:'Palette '+(i+1)};if(src.blades)[mine[i].gh,mine[i].gm]=src.blades;delete mine[i].deep;delete mine[i].blades;delete mine[i].star;delete mine[i].sand;}   // a new one starts from the palette in use
  palId=id;applyPalette();});
 cu.addEventListener('input',e=>{const i=mineIdx(palId);if(i<0)return;
  if(e.target.id==='cuName'){mine[i].name=e.target.value.slice(0,24);store.set('lc.mine',JSON.stringify(mine));renderUI();return;}
@@ -584,7 +592,7 @@ cu.addEventListener('click',e=>{const b=e.target.closest('#cuDel');if(!b)return;
  if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Tap again to remove '+mineName(i);setTimeout(()=>{delete b.dataset.sure;b.textContent='Remove this palette'},4000);return;}  // two taps, so one slip can't lose it
  delete b.dataset.sure;mine[i]=null;palId='marquis';applyPalette();});
 
-const VERSION='1.39.1';
+const VERSION='1.39.2';
 document.getElementById('ver').textContent=VERSION;
 document.getElementById('mail').href='mailto:support@bitscribbles.com?subject='+encodeURIComponent('Liquid Clock '+VERSION);
 const hub=document.getElementById('hub'),tCol=document.getElementById('tCol'),tAbout=document.getElementById('tAbout');
@@ -615,6 +623,7 @@ codeEl.addEventListener('keydown',e=>{if(e.key==='Escape')e.stopPropagation();})
 // go without one (and then show no cue). After an update with a new entry, a teal dot breathes at the centre and on the
 // About tab until About has been opened. New people (the welcome) never see it.
 const WHATS_NEW=[
+ {v:'1.39.2',d:'2026-12-30',items:['Palettes of your own, in Starlight: the list now shows only the colours the sky uses. The hour, the minute and the seconds each have a glow of their own, or the digits one between them.']},
  {v:'1.39.1',d:'2026-12-29',items:['In Starlight, midnight and New Year bring something more ominous: a dark world with rings, lit from behind, that cracks as twelve comes nearer.']},
  {v:'1.39.0',d:'2026-12-29',items:['Seconds as dots, for Digits and Stacked. Sixty dots stand round the time, and one brightens each second. Under Clock in Settings, Seconds is now Off, Glide (the dot that travels round) or Dots, and each material remembers its own.']},
  {v:'1.38.0',d:'2026-12-29',items:['New Year, in Starlight. The markings drift off as stars, and more stars rush in to count down from ten inside a black hole. At midnight one explodes, and the stars draw the new year as a constellation.','Then an orchestra plays Auld Lang Syne, from one quiet horn to everyone at once, with a starburst for every note. The sound and See New Year now are under Moments in Settings.','Fixed: after an update, New Year in the sand could play without moving the sand.']},
@@ -716,7 +725,7 @@ stEl.addEventListener('click',e=>{let k,v;const b=e.target.closest('.seg[data-k]
  else{k=b.closest('.seg').dataset.k;v=b.dataset.v;}
  if(k==='mat'){document.getElementById('snote').textContent='';setMat(v);if(tilted())askTilt();applyPalette();applyStyle();return;}
 
- STYLE[k]=v;if(k==='nys'&&v==='on'){nyFile();NYT.load();}if((k==='para'||k==='deep')&&v==='on')askTilt();applyStyle();});
+ STYLE[k]=v;if(k==='nys'&&v==='on'){nyFile();NYT.load();}if((k==='para'||k==='deep')&&v==='on')askTilt();applyStyle();if(k==='clock')renderUI();});
 
 // ---- depth: tilt the phone (or move the mouse) and the hands, their shadow, the liquid and its light shift ----
 let tilt=[0,0],tiltAim=[0,0],tiltAt=-1e9,mouseAt=-1e9,tiltBase=null,tiltOn=false,tiltDenied=false;

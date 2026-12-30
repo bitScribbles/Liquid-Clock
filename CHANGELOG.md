@@ -2,6 +2,13 @@
 
 One entry per version. The version is `VERSION` in `index.html`; it shows in About and in the feedback email's subject.
 
+## 1.39.2 — 30 December 2026
+Your own palettes work properly in Starlight (Hugh: "Changing the hand colour doesn't seem to have much effect").
+- **Only the colours Starlight uses are listed** while it's on: Background, Gas and Gas blend, then Hour glow, Minute glow and Seconds. With Digits or Stacked, the figures have one Glow. Before, Hands, Blooms and the three Flecks were listed and did nothing, and Tips and second hand coloured the blades.
+- **A copy of Twin suns keeps both its blades' colours.** It used to turn both orange.
+- Palettes already made look the same until one of the new colours is changed. Liquid and Sand keep their own list and colours.
+- **Fixed:** black as the tips colour could spoil Starlight's picture.
+
 ## 1.39.1 — 29 December 2026
 A more ominous midnight in Starlight (Hugh: "can that planet look a bit more ominous?").
 - **A dark world in place of the black hole,** at midnight and at New Year: nearly black, lit from behind with a thin bright edge, its rings tilted. Cracks of light, in the colour of the blades, spread over it as twelve comes nearer. They stay faint behind the countdown's numbers.
