@@ -261,6 +261,12 @@ button.row{width:100%;background:none;border-width:0 0 1px;text-align:left;curso
 @media (orientation:landscape) and (max-height:520px){#ykSheet{left:auto;top:0;max-height:none;width:min(390px,52vw);border-radius:22px 0 0 22px;padding-top:64px;overflow-y:auto}#ykTop{left:auto;right:0;margin:0;width:min(390px,52vw)}}
 @media (prefers-reduced-motion:reduce){.making canvas,.making #ykRing{transition:none}#ykRing.go{animation:none;opacity:.95}}
 #flAsk[hidden]{display:none!important}
+/* The count's notice (count.js) */
+#cnt{position:fixed;z-index:2;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:min(400px,calc(100% - 28px));box-sizing:border-box;padding:16px 18px;border-radius:20px;background:#14171C;border:1px solid rgba(250,250,249,.16);color:rgba(250,250,249,.92);font:400 calc(14*var(--t))/1.45 Inter,-apple-system,system-ui,sans-serif}
+#cnt[hidden],body:has(#say:not(:empty)) #cnt,body:has(#nyTap:not(:empty)) #cnt,body:has(#pn.open) #cnt,body:has(#ykMake:not([hidden])) #cnt,body:has(#ob.open) #cnt{display:none}
+#cnt h2{margin:0 0 4px;font:700 calc(17*var(--t))/1.25 'Space Grotesk',sans-serif;color:#FAFAF9}#cnt p{margin:0 0 12px}#cnt div{display:flex;flex-wrap:wrap;gap:8px}
+#cnt button{min-height:44px;padding:9px 16px;border-radius:999px;border:1px solid rgba(250,250,249,.3);background:none;color:#FAFAF9;font:600 calc(14*var(--t))/1.2 Inter,-apple-system,system-ui,sans-serif;cursor:pointer}#cnt .go{background:#16B3A3;border-color:#16B3A3;color:#14171C}
+#cnt button:focus-visible{outline:3px solid #F2B134;outline-offset:2px}
 #ykTop #flBack{width:44px;padding:0;display:grid;place-items:center}#flName{flex:1 1 0!important;min-width:0;background:none!important;padding:0 4px!important;display:flex;flex-direction:column;justify-content:center;align-items:center;text-shadow:0 0 6px #000,0 1px 3px #000}#flName b{font:600 calc(17*var(--t))/1.2 'Space Grotesk',sans-serif;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#flName small{font-size:calc(12*var(--t))}
 #ykTop #flName{border-radius:0!important}#ykSave:disabled{opacity:.45;cursor:default}
 .ykTabs{margin:0 -6px}.ykTabs button{font-size:calc(15*var(--t))!important}#ykUndo{flex:none;width:44px;padding:0!important;display:grid;place-items:center}.ykTabs [data-step]{color:var(--mid)}.ykTabs [data-step][aria-pressed=true]{color:var(--paper)}
@@ -297,6 +303,7 @@ button.row{width:100%;background:none;border-width:0 0 1px;text-align:left;curso
 </style></head>
 <body><canvas id="bg"></canvas><canvas id="clk"></canvas><div id="sandBox"></div>
 <div id="say" role="status"></div><div id="nyTap" role="status"></div>
+<section id="cnt" aria-labelledby="cntT" hidden><h2 id="cntT">We count devices, not people</h2><p id="cntP">Once a month, this device adds one to a total, so we know how many run Liquid Clock and in which countries. Nothing about you or your clocks. You can change this in Settings.</p><div><button type="button" id="cntY" class="go">OK</button><button type="button" id="cntN">Don’t count me</button></div></section>
 <button id="hub" aria-label="Clocks, Settings, Help and About"></button>
 <div id="ob" role="dialog" aria-modal="true" aria-labelledby="obT1"><div class="card">
 <section id="ob1">
@@ -333,6 +340,9 @@ button.row{width:100%;background:none;border-width:0 0 1px;text-align:left;curso
 <button class="row" role="switch" data-k="h24" data-on="on" data-off="off"><span class="l">24-hour time<small>For Digits and Stacked</small></span><span class="sw" aria-hidden="true"></span></button></section>
 <section aria-labelledby="hRem"><h3 id="hRem">Nudges</h3><div id="rmBody"></div>
 <div class="qa"><details><summary>What a nudge sends</summary><div><p>A nudge is sent by Float, bitScribbles' own small server, run on Clever Cloud in Paris. While you have one on, Float keeps the address your browser gives it for notifications, your time zone, and each nudge's time and days. It never gets the words: they stay in this browser, which writes the notification itself. Apple, Google, Mozilla or Microsoft deliver it, and can see that one was sent. Turn your nudges off and Float deletes what it kept. It also does if the clock isn't opened, and no nudge arrives, for two months.</p></div></details></div></section>
+<section aria-labelledby="hCnt"><h3 id="hCnt">Counting devices</h3>
+<button class="row" role="switch" id="cntRow" aria-checked="false"><span class="l">Count this device<small>One more for the total, once a month</small></span><span class="sw" aria-hidden="true"></span></button>
+<div class="qa"><details><summary>What a count sends</summary><div><p><span id="cntWhen">Once a month, this device</span> adds one to a total kept by Float, so we know how many devices run Liquid Clock and in which countries. It sends the app's name, your time zone (we keep only the country) and whether it's the first time. There's no ID, and nothing about you or your clocks. <a href="https://bitscribbles.com/privacy" target="_blank" rel="noopener">Privacy</a></p></div></details></div></section>
 </div></div>
 <div id="vHelp"><h3>Making a clock</h3><div class="qa"><details name="help"><summary>How do I change the clock?</summary><div><p>Touch its centre and pick a material: Liquid, Sand or Starlight. Then choose its face, its colour and its motion. The clock changes as you go.</p></div></details><details name="help"><summary>How do I change just one colour?</summary><div><p>Open Colour, then tap that part of the clock: a hand, the digits, the sky. Pick a colour that suits it, or use the rainbow circle to mix your own.</p></div></details><details name="help"><summary>Can I see digits, or the seconds?</summary><div><p>Yes, both are under Face. Digits and Stacked show the time in numbers. Seconds can glide round the time or light up dot by dot. For 12 or 24 hours, go to Settings.</p></div></details><details name="help"><summary>How do I keep a clock I like?</summary><div><p>Tap Save and give it a name. My clocks has room for six.</p><p>If you don’t save it, its material still remembers it until you change it.</p></div></details><details name="help"><summary>How do I switch, rename or delete one?</summary><div><p>In My clocks, one tap puts a clock on. Tap it again to change it. Edit is where you rename or delete.</p></div></details><details name="help"><summary>What are Parallax, Deep and Cut‑out?</summary><div><p><b>Parallax</b> moves the picture as you tilt your phone. <b>Deep</b> makes it look raised, in Liquid and Sand. Both are under Motion.</p><p><b>Cut-out</b> shows the liquid only inside the hands or digits. It’s under Face, in Liquid.</p></div></details></div><h3>What it does</h3><div class="qa"><details name="help"><summary>What happens when I touch it?</summary><div><p>Away from the centre, a tap sends out a tidal wave in Liquid, a hammer blow in Sand and a jump to hyperspace in Starlight. Drag to stir the liquid, push the sand or look around the sky. The time always comes back.</p><p>To stop it answering, turn off Touch, under Motion.</p></div></details><details name="help"><summary>What happens on the hour and at midnight?</summary><div><p>The picture turns slowly as each hour begins. At midnight, everything gathers at the centre and then lets go.</p><p>Both are under Motion, in Moments. See it shows you one now, and a switch turns it off.</p></div></details><details name="help"><summary>How do I hear the New Year’s music?</summary><div><p>Under Motion, in Moments, turn on Sound. On New Year’s Eve, open the clock and touch it once before midnight. A phone won’t let it play until you do.</p><p>See it, beside New Year, plays it early.</p></div></details><details name="help"><summary>Can it remind me of things?</summary><div><p>Yes. In Settings, a nudge brings your own words at the time you pick: once, every day or on chosen days. On an iPhone or iPad, add the clock to your Home Screen first.</p></div></details></div><h3>On your phone or desk</h3><div class="qa"><details name="help"><summary>How do I keep the screen on?</summary><div><p>Touch the clock once after opening it. If the screen still dims, set Auto-Lock (iPhone) or Screen timeout (Android) to a longer time.</p><p id="awake"></p></div></details><details name="help"><summary>How do I add it to my Home Screen?</summary><div><p>It takes a few taps in your browser, on a phone, tablet or computer. The clock then fills the screen, without the browser’s bars.</p><p class="links" id="howWrap"><button type="button" id="howTo">Show me how</button></p></div></details><details name="help"><summary>Why doesn’t it move when I tilt?</summary><div><p>Turn on Parallax or Deep, under Motion, and allow motion if your phone asks. If your phone is set to reduce motion, they hold still and everything else is calmer too.</p></div></details><details name="help"><summary>Does it work without a connection?</summary><div><p>Yes, once it has opened. Only nudges need one.</p></div></details></div><p class="ask">Still stuck?</p><p class="links"><a class="secondary" id="mail2" href="mailto:support@bitscribbles.com">Ask us</a></p></div>
 <div id="vAbout">
@@ -349,7 +359,7 @@ button.row{width:100%;background:none;border-width:0 0 1px;text-align:left;curso
 <p>This one started with the giant wall clock behind the Marquis, glimpsed on the way to the final duel in John Wick: Chapter 4. The sand came after the opening titles of The Rings of Power. Starlight is for Star Wars.</p>
 
 <h3>Private by design</h3>
-<p>No account, no ads and no tracking. Your clocks stay in this browser. With Parallax or Deep on, your phone's tilt moves the picture and goes no further. Nothing is sent anywhere unless you turn on a nudge, and Settings says exactly what that sends.</p>
+<p>No account, no ads and no tracking. Your clocks stay in this browser. With Parallax or Deep on, your phone's tilt moves the picture and goes no further. We count how many devices run it, and in which countries, and a nudge, if you turn one on, goes through our server. Settings says exactly what each sends, and turns it off.</p>
 
 <h3>Say hello</h3>
 <p>Ideas, problems, a palette you'd like to see: write any time. The clock is free, and you can help fund what comes next.</p>
@@ -544,7 +554,7 @@ function applyPalette(){
 
 // ---- the panel: Clocks (clocks.js), Settings, Help and About ----
 const pn=document.getElementById('pn');
-const VERSION='1.41.1';
+const VERSION='1.42.0';
 document.getElementById('ver').textContent=VERSION;
 for(const id of['mail','mail2'])document.getElementById(id).href='mailto:support@bitscribbles.com?subject='+encodeURIComponent('Liquid Clock '+VERSION);
 const hub=document.getElementById('hub'),tClk=document.getElementById('tClk'),tCol=document.getElementById('tCol'),tAbout=document.getElementById('tAbout'),tHelp=document.getElementById('tHelp');
@@ -575,6 +585,7 @@ codeEl.addEventListener('keydown',e=>{if(e.key==='Escape')e.stopPropagation();})
 // go without one (and then show no cue). After an update with a new entry, a teal dot breathes at the centre and on the
 // About tab until About has been opened. New people (the welcome) never see it.
 const WHATS_NEW=[
+ {v:'1.42.0',d:'2026-12-30',items:['The clock counts how many devices run it, and in which countries: one a month, and nothing about you or your clocks. In Europe it asks first. The switch is in Settings.']},
  {v:'1.41.0',d:'2026-12-30',items:['Help has a tab of its own, with short answers: how to change one colour, keep a clock, hear the New Year’s music or keep the screen on.','About is much shorter. What a nudge sends is now in Settings, under Nudges.']},
  {v:'1.40.1',d:'2026-12-30',items:['Touch and Midnight can each be turned off, under Motion.','Fixed: some pictures in My clocks were black. They put themselves right, and you don’t have to save those clocks again.','Fixed: deleting a clock never loses one you hadn’t saved, and Start a new one really starts new.','New Year’s sound says when to touch the clock, and See it takes you back to where you were.']},
  {v:'1.40.0',d:'2026-12-30',items:['A new way to choose a clock. Touch the centre and pick Liquid, Sand or Starlight, then its face, its colour and how it moves, with the clock running above.','Tap a hand, the digits, the sky, the sand or the liquid to change its colour. In Starlight, the hour, the minute and the seconds can each have one.','My clocks keeps up to six, and one tap switches between them. Palettes you had made are there already.','Settings is shorter now: 24-hour time and Nudges. Everything else about the look is with the clock itself, and New Year’s sound is beside New Year, under Motion.']},
@@ -961,7 +972,7 @@ window.FL=FL;size();
 const still=()=>STYLE.touch==='off'&&!EMBED;   // Touch, under Motion, is off: only the centre does anything
 const drags={},busyClock=()=>{const c=document.documentElement.classList;return c.contains('making')&&!c.contains('free');},onClock=e=>{const s=document.documentElement.style,o=k=>parseFloat(s.getPropertyValue(k))||0;return[e.clientX-o('--side'),e.clientY-o('--up')];};   // a clock is being changed, except under Motion, where it takes touches; onClock allows for how far it has moved up
 function stirBy(x0,y0,x1,y1,s){if(sandOn()&&SAND)SAND.stir(x0,y0,x1,y1,s);else if(starsOn()&&STARS)STARS.look(x1-x0,y1-y0);else{if(NYB&&state().ny)NYB.touch(x1,y1,22,x1-x0,y1-y0);if(FL)FL.stir(x0,y0,x1,y1);}}
-addEventListener('pointerdown',e=>{if(still()||!FL&&!SAND&&!STARS||pn.classList.contains('open')||busyClock()||e.target.closest&&e.target.closest('#pn,#ob,#ykSay,#ykTop,#ykSheet,#flAsk'))return;drags[e.pointerId]=[...onClock(e),e.timeStamp];});
+addEventListener('pointerdown',e=>{if(still()||!FL&&!SAND&&!STARS||pn.classList.contains('open')||busyClock()||e.target.closest&&e.target.closest('#pn,#ob,#cnt,#ykSay,#ykTop,#ykSheet,#flAsk'))return;drags[e.pointerId]=[...onClock(e),e.timeStamp];});
 addEventListener('pointermove',e=>{const d=drags[e.pointerId];if(!d)return;
  const q=onClock(e);stirBy(d[0],d[1],...q,(e.timeStamp-d[2])/1000);
  drags[e.pointerId]=[...q,e.timeStamp];});
@@ -971,7 +982,7 @@ addEventListener('pointermove',e=>{const d=drags[e.pointerId];if(!d)return;
 // tap that only puts Settings or a nudge away, nor on bitscribbles.com's card
 let blow=null;
 addEventListener('pointerdown',e=>{const busy=blow&&e.timeStamp-blow[2]<400;   // a second finger: a pinch, not a tap
- blow=busy||EMBED||still()||!e.isPrimary||e.button>0||busyClock()||pn.classList.contains('open')||document.getElementById('ob').classList.contains('open')||e.target.closest&&e.target.closest('#pn,#ob,#hub,#say,#nyTap,#ykSay,#ykTop,#ykSheet,#flAsk')?null:[...onClock(e),e.timeStamp];},true);
+ blow=busy||EMBED||still()||!e.isPrimary||e.button>0||busyClock()||pn.classList.contains('open')||document.getElementById('ob').classList.contains('open')||e.target.closest&&e.target.closest('#pn,#ob,#hub,#say,#nyTap,#cnt,#ykSay,#ykTop,#ykSheet,#flAsk')?null:[...onClock(e),e.timeStamp];},true);
 addEventListener('pointerup',e=>{const b=blow,q=onClock(e);blow=null;if(b&&e.timeStamp-b[2]<400&&Math.hypot(q[0]-b[0],q[1]-b[1])<10){if(sandOn()){if(SAND&&!state().ny)SAND.strike(b[0],b[1]);}else if(starsOn()){if(STARS)STARS.jump(b[0],b[1]);}else if(NYB&&state().ny)NYB.touch(b[0],b[1],26);else tideAt(b[0],b[1]);}});
 addEventListener('pointercancel',()=>{blow=null;});
 
@@ -1357,4 +1368,4 @@ if(!EMBED&&'serviceWorker' in navigator&&(location.protocol==='https:'||location
 if(!EMBED&&navigator.serviceWorker&&navigator.serviceWorker.controller){let used=false,fresh=false;for(const t of['pointerdown','keydown'])addEventListener(t,()=>{used=true;},true);
  const renew=()=>{if(fresh&&(document.hidden||!used&&!state().ny)){fresh=false;location.reload();}};
  navigator.serviceWorker.addEventListener('controllerchange',()=>{fresh=true;renew();});document.addEventListener('visibilitychange',renew);}
-</script><script src="clocks.js"></script><script src="reminders.js"></script></body></html>
+</script><script src="clocks.js"></script><script src="reminders.js"></script><script src="count.js"></script></body></html>

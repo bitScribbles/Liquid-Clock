@@ -24,7 +24,7 @@ with sync_playwright() as p:
         c = b.new_context(viewport={"width": w, "height": h}, has_touch=True, is_mobile=True, service_workers='block', **kw)
         st = {"mat": mat, "clock": clock, "secs": "on", "face": "marks", "dot": "on", "h24": "off", **(style or {})}
         c.add_init_script("(()=>{const T=new Date(2026,11,22,10,9,24)-Date.now(),N=Date.now;Date.now=()=>N.call(Date)+T;if(localStorage.getItem('lc.style'))return;for(const[k,v]of Object.entries(%s))localStorage.setItem(k,v)})()" % json.dumps(
-            {"lc.welcomed": "1", "lc.palette": pal, "lc.style": json.dumps(st), **({"lc.mine": json.dumps(mine)} if mine else {})}))
+            {"lc.welcomed": "1", "lc.count": "off", "lc.palette": pal, "lc.style": json.dumps(st), **({"lc.mine": json.dumps(mine)} if mine else {})}))
         g = c.new_page(); g.on("pageerror", lambda e: errs.append(str(e))); g.goto(URL); g.wait_for_timeout(1000); return g
     def audit(g, el, tag):
         g.evaluate(axe); r = g.evaluate("i=>axe.run(document.getElementById(i),{runOnly:['wcag2a','wcag2aa','wcag21aa','wcag22aa','best-practice']}).then(r=>r.violations.map(v=>v.id+': '+v.nodes.map(n=>n.target.join(' ')).slice(0,3).join(' | ')))", el)
@@ -136,7 +136,7 @@ with sync_playwright() as p:
     hub(g); c_(g, '[data-edit]'); audit(g, 'pn', 'editing'); g.fill('[data-name=x1]', 'Kitchen'); c_(g, '[data-del=x2]'); ok(g.evaluate("YK.F.list.length===5&&YK.F.list[1].name==='Kitchen'&&JSON.parse(localStorage.getItem('lc.clocks')).list.length===5"), 'renamed and deleted')
     c_(g, '#ykSay button'); ok(g.evaluate("YK.F.list.length===6&&YK.F.list[2].id==='x2'"), 'and Undo puts it back in its place')
     c_(g, '[data-edit]', '[data-wear=x5]'); g.reload(); g.wait_for_timeout(1000); ok(g.evaluate("YK.F.on==='x5'&&YK.F.list.length===6"), 'one tap puts a clock on, and a reload keeps it')
-    hub(g); c_(g, '#tCol'); audit(g, 'pn', 'Settings'); ok(g.evaluate("[...st.querySelectorAll('h3')].map(h=>h.textContent).join()") == 'Time,Nudges', 'Settings is what belongs to the person: Time and Nudges'); c_(g, '#tClk'); ok(g.evaluate("YK.listed()&&!vCol.offsetHeight&&!vAbout.offsetHeight"), 'three tabs, one at a time')
+    hub(g); c_(g, '#tCol'); audit(g, 'pn', 'Settings'); ok(g.evaluate("[...st.querySelectorAll('h3')].map(h=>h.textContent).join()") == 'Time,Nudges,Counting devices', 'Settings is what belongs to the person: Time, Nudges and Counting devices'); c_(g, '#tClk'); ok(g.evaluate("YK.listed()&&!vCol.offsetHeight&&!vAbout.offsetHeight"), 'three tabs, one at a time')
     c_(g, '[data-wear=x5]'); g.keyboard.press('Escape'); ok(g.evaluate("!YK.ed&&ykMake.hidden"), 'Escape leaves the maker'); g.context.close()
 
     # the notes for a phone that holds the picture still, and a browser that can't draw a material

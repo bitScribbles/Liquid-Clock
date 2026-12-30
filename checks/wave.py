@@ -18,7 +18,7 @@ def ok(cond, msg):
     if not cond: fails.append(msg)
 STILL = """window.__f=null;window.requestAnimationFrame=f=>{window.__f=f;return 1};
 const gc=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(t,o){return gc.call(this,t,t==='webgl'?{...o,preserveDrawingBuffer:true}:o)};
-localStorage.setItem('lc.welcomed','1');"""
+localStorage.setItem('lc.welcomed','1');localStorage.setItem('lc.count','off');"""
 # go(n): n frames of 1/20 s, at a fixed time of day. px(): the screen as it's drawn, small. diff: mean difference, 0 to 1.
 # sea(): the share of the screen that is the sea's blue-green. white(x, y): how white the brightest spot near there is.
 TOOLS = """()=>{let N=0;window.T0=new Date(2026,11,22,10,9,18).getTime();

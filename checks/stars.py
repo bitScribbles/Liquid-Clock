@@ -12,7 +12,7 @@ threading.Thread(target=srv.serve_forever, daemon=True).start()
 URL = f"http://localhost:{srv.server_address[1]}/"
 axe = open(os.path.join(ROOT, "checks", "node_modules", "axe-core", "axe.min.js")).read()
 STILL = """window.requestAnimationFrame=()=>0;const gc=HTMLCanvasElement.prototype.getContext;
-HTMLCanvasElement.prototype.getContext=function(t,o){return gc.call(this,t,t==='webgl'?{...o,preserveDrawingBuffer:true}:o)};try{localStorage.setItem('lc.welcomed','1')}catch(e){}"""
+HTMLCanvasElement.prototype.getContext=function(t,o){return gc.call(this,t,t==='webgl'?{...o,preserveDrawingBuffer:true}:o)};try{localStorage.setItem('lc.welcomed','1');localStorage.setItem('lc.count','off')}catch(e){}"""
 STARS = """if(!sessionStorage.getItem('x')){sessionStorage.setItem('x',1);localStorage.setItem('lc.palette','deepblue');localStorage.setItem('lc.style','{"mat":"stars","secs":"on","face":"marks","h24":"off"}')}"""
 # at(h, m, s, n): n steps of 1/20 s, ending at that time. glow(x, y): how bright it is round a spot (centre 0, 0; short side -1 to 1).
 # px(), diff(): the whole picture, small, and how far two are apart (0 to 1); far(): how much of the picture has clearly changed since A (0 to 1)
