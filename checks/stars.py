@@ -109,22 +109,6 @@ with sync_playwright() as p:
     g = page(STARS, reduced_motion='reduce'); g.evaluate("at(10,9,20);n0=STARS.sky"); g.mouse.click(250, 90)
     r = g.evaluate("[(at(10,9,21,14),STARS.now.tun),STARS.now.fade,(at(10,9,23,20),STARS.jumping),STARS.sky-n0,STARS.now.fade]"); ok(r[0] == 0 and r[1] < .1 and r[2:] == [-1, 1, 1], 'with reduce motion a tap fades to the next sky')
     c = g.evaluate(HOUR); g.evaluate("STYLE.clock='digits';STYLE.dot='off';at(10,9,59.9);window.A=px();at(10,9,57)"); d = g.evaluate("diff(A,px())"); ok(sum(c.values()) == 0 and d < .006, f'nor does anything pass by, and the minute simply changes ({d:.4f}, {c})'); g.context.close()
-    # your own palettes (1.39.2): the list has only the colours Starlight uses, and each of them does something
-    g = page(STARS)
-    r = g.evaluate("""()=>{const keys=()=>[...document.querySelectorAll('#cu input[type=color]')].map(x=>x.dataset.k).join(),out={};palId='twinsuns';applyPalette();const was=JSON.stringify([PAL.stars.h,PAL.stars.m]);openPanel();
-      document.querySelector('.pc[data-id=mine1]').click();out.copy=JSON.stringify([PAL.stars.h,PAL.stars.m])===was;
-      const draw=()=>{const s=starState(state());s.s=20;STARS.draw(PAL.stars,s);const c=document.createElement('canvas');c.width=STARS.canvas.width;c.height=STARS.canvas.height;const x=c.getContext('2d');x.drawImage(STARS.canvas,0,0);return x.getImageData(0,0,c.width,c.height).data;};
-      const moved=(a,b)=>{let n=0;for(let i=0;i<a.length;i++)if(Math.abs(a[i]-b[i])>3)n++;return n;};
-      for(const c of ['hands','digits','stacked']){document.querySelector('.tile[data-v='+c+']').click();at(10,9,20);const o=out[c]={keys:keys()},fix=()=>{off=new Date(2026,11,22,10,9,20).getTime()-Date.now();};fix();const Z=draw();fix();o.still=moved(Z,draw());
-       for(const e of document.querySelectorAll('#cu input[type=color]')){const v=e.value,had=mine[0][e.dataset.k];fix();const A=draw();e.value='#38ff5a';e.dispatchEvent(new Event('input',{bubbles:true}));fix();o[e.dataset.k]=moved(A,draw());mine[0][e.dataset.k]=had;applyPalette();}}
-      mine[0]={...PRESETS.marquis,name:'x'};applyPalette();const h=JSON.stringify(PAL.stars.h);out.old=h===JSON.stringify(PAL.stars.m)&&h===JSON.stringify(PAL.stars.s);
-      mine[0].highlight='#000000';applyPalette();out.black=PAL.stars.h.every(isFinite);
-      document.querySelector('[data-k=mat] [data-v=liquid]').click();document.querySelector('.pc[data-id=mine1]').click();out.liquid=keys();return out;}""")
-    ok(r['hands']['keys'] == 'base,c1,c2,gh,gm,gs' and all(r[c]['keys'] == 'base,c1,c2,gh,gs' for c in ('digits', 'stacked')) and r['liquid'] == 'base,c1,c2,accent,s1,s2,s3,hands,highlight', 'your own: Starlight lists its own colours, the liquid all of its')
-    ok(all(v > r[c]['still'] + 500 for c in ('hands', 'digits', 'stacked') for k, v in r[c].items() if k not in ('keys', 'still')), f"your own: every colour listed changes the picture {({c: {k: v for k, v in r[c].items() if k != 'keys'} for c in ('hands', 'digits', 'stacked')})}")
-    ok(r['copy'] and r['old'] and r['black'], "your own: a copy of Twin suns keeps both blades, an older palette still lends its tips, and black doesn't break it")
-    g.context.close()
-
     g = page(path='?embed'); g.evaluate("setMat('stars');applyPalette();applyStyle();at(10,9,20)"); g.mouse.click(250, 90); ok(g.evaluate("starsOn()&&STARS.jumping") == -1, "on bitscribbles.com's card a tap does nothing"); g.context.close()
     g = page("window.makeStars=()=>null;Object.defineProperty(window,'makeStars',{value:()=>null,writable:false});", STARS); ok(g.evaluate("STYLE.mat==='liquid'&&!bg.hidden&&/can't draw Starlight/.test(snote.textContent)"), 'without it, the clock stays liquid and says why'); g.context.close()
     ok(not errs, f'no page errors {errs or ""}')

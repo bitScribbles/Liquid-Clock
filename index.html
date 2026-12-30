@@ -86,18 +86,9 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:
  outline:2px solid transparent;outline-offset:3px;box-shadow:inset 0 0 0 1px var(--rule)}
 .pc.on{color:var(--paper);font-weight:600}
 .pc.on i{outline-color:var(--teal)}
-#cu{display:none;margin-top:18px;padding-top:14px;border-top:1px solid var(--rule)}
-#cu fieldset{border:0;margin:0 0 10px;padding:0;min-width:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,calc(150*var(--t))),1fr));gap:0 18px}
-#cu legend{padding:0;margin:0 0 2px;font:600 calc(13*var(--t)) var(--body);color:var(--text)}
-#cu.show{display:block}
-#cu .nm{display:block;min-height:0;margin:0 0 12px;font:600 calc(13*var(--t)) var(--body);color:var(--text)}
-#cu input[type=text]{display:block;box-sizing:border-box;width:100%;height:auto;margin-top:6px;padding:10px 12px;border:1px solid var(--rule);border-radius:12px;background:rgba(250,250,249,.04);color:var(--paper);font:400 max(16px,calc(15*var(--t))) var(--body);cursor:text}
-#cuDel{background:none;border:0;padding:0;min-height:44px;cursor:pointer;color:var(--mid);font:400 calc(13*var(--t)) var(--body);text-decoration:underline;text-underline-offset:3px}
-#cu label{display:flex;min-height:44px;cursor:pointer;align-items:center;justify-content:space-between;gap:8px;font:400 calc(13*var(--t)) var(--body);color:var(--mid)}
-#cu input{width:44px;height:34px;flex:none;border:0;padding:0;background:none;border-radius:8px;cursor:pointer}
 #st section{margin-top:20px;padding-top:14px;border-top:1px solid var(--rule)}
 #st section:first-child{margin-top:0;padding-top:0;border-top:0}
-#st h3,#cu h4{margin:0 0 10px;font:500 calc(12*var(--t))/1.2 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--purple-text)}
+#st h3{margin:0 0 10px;font:500 calc(12*var(--t))/1.2 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--purple-text)}
 /* Clock: three picture tiles; below them, only the chosen clock's own options */
 .tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;padding:5px;margin:-5px 0 6px}
 .tile{background:none;border:0;padding:0;color:var(--mid);font:400 calc(12*var(--t))/1.3 var(--body);cursor:pointer;text-align:center}
@@ -260,6 +251,38 @@ button.row{width:100%;background:none;border-width:0 0 1px;text-align:left;curso
 #ob button:focus-visible,#ob select:focus-visible,#ob a:focus-visible{outline:2px solid var(--teal);outline-offset:3px}
 #ob [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){#say button,#nyTap button{animation:none}#hub.new::after{animation:none}#pn,#pn.open,.sw,.sw::after{transition:none}#ob .dot::after{animation:none;opacity:0}}
+/* ---- Your clocks (clocks.js) ---- */
+.making canvas,.making #ykRing{transform:translate(var(--side,0px),var(--up,0px));transition:transform .35s cubic-bezier(.2,.8,.2,1)}.making #hub,.listing #hub{display:none}
+#ykMake,#ykList,#ykSay{--paper:#FAFAF9;--teal:#16B3A3;--text:rgba(250,250,249,.92);--mid:rgba(250,250,249,.7);--rule:rgba(250,250,249,.16);color:var(--text);font:400 calc(15*var(--t))/1.35 Inter,-apple-system,system-ui,sans-serif}
+#ykMake [hidden],#ykList [hidden],#ykMake[hidden],#ykList[hidden],#ykSay[hidden]{display:none!important}
+#ykMake button,#ykList button,#ykSay button{font:600 calc(14*var(--t))/1.2 Inter,-apple-system,system-ui,sans-serif;color:var(--text);background:none;border:0;min-height:44px;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+#ykMake :focus-visible,#ykList :focus-visible,#ykSay :focus-visible{outline:3px solid #F2B134;outline-offset:2px}#ykTitle:focus,#ykH:focus{outline:none}
+#ykTitle{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0}
+#ykTop{position:fixed;z-index:5;left:0;right:0;top:calc(10px + env(safe-area-inset-top,0px));display:flex;gap:8px;justify-content:space-between;padding:0 12px;width:min(620px,100%);box-sizing:border-box;margin:0 auto}
+#ykTop>*{background:rgba(20,23,28,.82)!important;border-radius:999px!important;padding:0 16px;flex:none}#ykTop #ykSave{background:var(--teal)!important;color:#14171C}
+#ykName{flex:0 1 190px!important;min-width:0;width:100%;box-sizing:border-box;border:1px solid var(--rule);color:var(--paper);text-align:center;font:600 max(16px,calc(15*var(--t))) 'Space Grotesk',sans-serif;height:44px}
+#ykSheet{position:fixed;z-index:4;max-height:62vh;overflow-y:auto;left:0;right:0;bottom:0;box-sizing:border-box;padding:8px 14px calc(10px + env(safe-area-inset-bottom,0px));background:linear-gradient(135deg,#14171C,#1C1535 70%,#3a2d78 170%);border-top:1px solid var(--rule);border-radius:22px 22px 0 0}
+#ykIn{width:min(560px,100%);margin:0 auto}.ykTabs{display:flex;flex-wrap:wrap;gap:0 4px;align-items:center}.ykTabs span{flex:1}.ykTabs button{padding:0 9px;white-space:nowrap}.ykTabs [data-tab]{color:var(--mid)!important}.ykTabs [aria-pressed=true]{color:var(--paper)!important;box-shadow:inset 0 -2px var(--teal)}#ykUndo:disabled{opacity:.4;cursor:default}
+#ykCol,#ykKind{min-height:178px}#ykKind{display:grid;gap:12px;align-content:center}
+#ykParts,#ykIdeas{display:flex;gap:7px;overflow-x:auto;margin:0 -14px;padding:5px 14px;scrollbar-width:none}#ykParts::-webkit-scrollbar,#ykIdeas::-webkit-scrollbar{display:none}
+#ykParts button{flex:none;display:flex;align-items:center;gap:7px;padding:0 12px;border:1px solid var(--rule);border-radius:999px}#ykParts i{width:16px;height:16px;border-radius:50%;box-shadow:0 0 0 1px rgba(140,140,150,.7)}#ykParts [aria-pressed=true]{background:var(--paper);color:#14171C}
+#ykIdeas{gap:10px}#ykIdeas button{flex:none;width:44px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(250,250,249,.28)}#ykIdeas [aria-pressed=true]{outline:3px solid var(--teal);outline-offset:2px}
+.ykS{display:flex;gap:10px;align-items:center;margin-top:2px}#ykOnes{display:flex}#ykOnes button{width:32px;padding:0;display:grid;place-items:center}#ykOnes i{width:22px;height:22px;border-radius:50%;box-shadow:0 0 0 1px rgba(250,250,249,.4)}#ykOnes [aria-pressed=true] i{box-shadow:0 0 0 2px #1a1730,0 0 0 5px var(--teal)}
+.ykR{flex:1;min-width:0}.ykR input{-webkit-appearance:none;appearance:none;display:block;width:100%;height:36px;margin:0;background:none;touch-action:none;cursor:pointer}
+.ykR input::-webkit-slider-runnable-track{height:14px;border-radius:8px;background:var(--g);box-shadow:inset 0 0 0 1px rgba(250,250,249,.2)}.ykR input::-moz-range-track{height:14px;border-radius:8px;background:var(--g)}#ykHue{--g:linear-gradient(90deg,red,#ff0,lime,cyan,blue,#f0f,red)}
+.ykR input::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;margin-top:-8px;border-radius:50%;background:var(--c);border:3px solid #fff;box-shadow:0 1px 5px rgba(0,0,0,.6)}.ykR input::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:var(--c);border:3px solid #fff}
+.ykG{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;padding:3px;border-radius:999px;background:rgba(250,250,249,.1)}.ykG button{border-radius:999px}#ykMake .ykG [aria-pressed=true]{background:var(--paper);color:#14171C}
+#ykRing{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:2;fill:none;stroke:#fff;stroke-width:2;stroke-dasharray:6 6;opacity:0;filter:drop-shadow(0 0 2px #000)}#ykRing.go{animation:ykRing 1.6s ease-out}@keyframes ykRing{0%{opacity:0}12%,65%{opacity:.95}100%{opacity:0}}
+#ykList{position:fixed;inset:0;z-index:4;overflow-y:auto;background:linear-gradient(135deg,#14171C,#1C1535 55%,#3b2f7d 170%);padding:calc(14px + env(safe-area-inset-top,0px)) 18px calc(80px + env(safe-area-inset-bottom,0px))}#ykList>div{width:min(620px,100%);margin:0 auto}
+#ykList header{display:flex;align-items:center;gap:6px;margin-bottom:10px}#ykH{flex:1;margin:0;font:700 calc(24*var(--t))/1.15 'Space Grotesk',sans-serif}#ykList header button{min-width:48px}#ykDone{color:var(--teal)!important}#ykFull{margin:0 0 12px;color:var(--mid)}
+#ykGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 14px}@media (min-width:560px){#ykGrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.ykT{position:relative;text-align:left;padding:0!important;min-width:0}.ykP{display:block;width:100%;padding:0!important;text-align:left}.ykP img,.ykP>i{display:grid;place-items:center;width:100%;height:clamp(110px,20vh,190px);object-fit:cover;border-radius:18px;box-sizing:border-box;font-style:normal}
+.ykP b{display:block;margin-top:7px;font-weight:600;overflow-wrap:anywhere}.ykP small{display:block;font:400 calc(13*var(--t))/1.35 Inter,sans-serif;color:var(--mid)}.ykP.on img,.ykP.on>i{outline:3px solid var(--teal);outline-offset:3px}.ykN>i{border:1.5px dashed rgba(250,250,249,.45);font-size:40px;font-weight:400}
+.ykP span{position:absolute;right:8px;top:8px;background:rgba(20,23,28,.85);padding:8px 12px;border-radius:999px}#ykList .ykX{position:absolute;left:4px;top:4px;width:44px;padding:0;border-radius:50%;background:rgba(20,23,28,.85);font-size:24px;font-weight:400}
+.ykT input{box-sizing:border-box;width:100%;margin-top:8px;height:44px;padding:0 12px;border:1px solid var(--rule);border-radius:12px;background:rgba(250,250,249,.06);color:var(--paper);font:400 max(16px,calc(15*var(--t))) Inter,sans-serif}
+#ykSay{position:fixed;z-index:6;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);display:flex;align-items:center;gap:6px;width:max-content;max-width:calc(100% - 28px);box-sizing:border-box;padding:0 18px;min-height:48px;border-radius:999px;background:#14171C;border:1px solid var(--rule)}#ykSay button{color:var(--teal);padding:0 4px 0 10px}
+@media (orientation:landscape) and (max-height:520px){#ykSheet{left:auto;top:0;max-height:none;width:min(390px,52vw);border-radius:22px 0 0 22px;padding-top:64px;overflow-y:auto}#ykTop{left:auto;right:0;margin:0;width:min(390px,52vw)}}
+@media (prefers-reduced-motion:reduce){.making canvas,.making #ykRing{transition:none}#ykRing.go{animation:none;opacity:.95}}
 </style></head>
 <body><canvas id="bg"></canvas><canvas id="clk"></canvas><div id="sandBox"></div>
 <div id="say" role="status"></div><div id="nyTap" role="status"></div>
@@ -293,6 +316,8 @@ button.row{width:100%;background:none;border-width:0 0 1px;text-align:left;curso
 <button class="tab" role="tab" id="tAbout" aria-selected="false">About</button></span>
 <button id="pd">Done</button></h2>
 <div id="pbody"><div id="vCol"><div class="share"></div><div id="st">
+<section aria-label="Your clocks" id="ykSet"><button class="row" id="ykRow"><span class="l">Your clocks<small></small></span><span class="go" aria-hidden="true">Open</span></button>
+<button class="row" id="ykNow"><span class="l">Make this clock your own<small>Tap a part of the clock and pick a colour</small></span><span class="go" aria-hidden="true">Change</span></button></section>
 <section aria-labelledby="hClock"><h3 id="hClock">Clock</h3>
 <div class="tiles" role="group" aria-labelledby="hClock"><button class="tile" data-v="hands"><i aria-hidden="true"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-linecap="round"><circle cx="20" cy="20" r="17" stroke-width="1.6" stroke-dasharray=".1 3.45"/><path d="M20 20 13 13M20 20 27 9" stroke-width="2.6"/></svg></i>Hands</button><button class="tile" data-v="digits"><i aria-hidden="true"><span class="tn">10:24</span><span class="td" style="right:12%;top:22%"></span></i>Digits</button><button class="tile" data-v="stacked"><i aria-hidden="true"><span class="tn st">10<br>24</span><span class="td" style="right:20%;top:14%"></span></i>Stacked</button></div>
 <div class="opts" id="oHands"><div class="seg" data-k="hands"><span>Hands</span><div><button data-v="bold">Bold</button><button data-v="fine">Fine</button></div></div><button class="row" role="switch" data-k="secs" data-on="on" data-off="off"><span class="l">Second hand<small id="secHint"></small></span><span class="sw" aria-hidden="true"></span></button><button class="row" role="switch" data-k="face" data-on="marks" data-off="plain"><span class="l">Face markings</span><span class="sw" aria-hidden="true"></span></button></div>
@@ -309,7 +334,7 @@ button.row{width:100%;background:none;border-width:0 0 1px;text-align:left;curso
 <p id="dnote" class="note"></p>
 </section>
 <section aria-labelledby="hRem"><h3 id="hRem">Nudges</h3><div id="rmBody"></div></section>
-<section aria-labelledby="hCol"><h3 id="hCol">Colours</h3><div id="ps" role="group" aria-labelledby="hCol"></div><div id="cu"></div></section>
+<section aria-labelledby="hCol"><h3 id="hCol">Colours</h3><div id="ps" role="group" aria-labelledby="hCol"></div></section>
 <section aria-labelledby="hMoments"><h3 id="hMoments">Moments</h3>
 <button class="row" role="switch" data-k="hours" data-on="spin" data-off="off"><span class="l">Spin on the hour<small>The liquid, sand or stars turn in the minutes around each hour</small></span><span class="sw" aria-hidden="true"></span></button>
 <button class="row" role="switch" id="nySw" data-k="nys" data-on="on" data-off="off"><span class="l">New Year sound<small>The last minute of the year, then Auld Lang Syne. The liquid has bells, the sand gongs, and Starlight an orchestra. Touch the clock once after opening it, so it may play.</small></span><span class="sw" aria-hidden="true"></span></button>
@@ -339,6 +364,7 @@ button.row{width:100%;background:none;border-width:0 0 1px;text-align:left;curso
 <li>Sand, under Material in Settings, swaps the liquid for thousands of loose grains. They settle where the plate beneath them is still, as sand does on a plate that's humming. As each minute ends the plate trembles, and the grains jump into a new pattern. The hands, or the digits, are heaps of paler sand. On the hour the pattern winds round the clock; at midnight every grain is drawn into one heap, then spreads out again. Drag a finger through it, and the time finds its way back. Tap it, away from the centre, and it's a hammer on an anvil: lava runs out to the edges, then draws back and leaves a new pattern.</li>
 <li>Starlight, under Material in Settings, takes the clock into deep space. The stars drift by, and the hands, or the digits, are blades of light. Each day has a sky of its own. Tap it, away from the centre, and you jump to hyperspace, to arrive under another sky. Drag a finger to look around. The clock lights the gas and planets near it, and each new minute is redrawn pixel by pixel. Every couple of minutes something passes: a shooting star, a few ships or, rarely, one of the stars exploding. On the hour the stars wheel round the clock; at midnight a dark, cracked world draws them in, then lets them all go. With reduce motion on, a tap fades to the next sky instead, the minute simply changes, and nothing passes by.</li>
 <li>Second hand, under Clock in Settings, adds a thin second hand in the palette's tips colour. It sweeps smoothly and leaves a faint wake in the liquid. With Sand, it's a trail of grains running round the clock, and with Starlight, a comet.</li>
+<li>Make this clock your own, at the top of Settings: tap a part of the clock and pick a colour. The clock keeps running while you do, and a tap won't set anything off. Surprise me mixes colours that go together, and Undo takes back one step at a time. Save keeps the whole clock in Your clocks, which holds six. After that, what you change in Settings changes the saved clock too, except its material and a palette from the list, which start a clock that isn't saved.</li>
 <li>Parallax, under Material in Settings, lifts the clock off the liquid. Tilt the phone and it shifts over it (the hands with their shadow). Deep, beside it, turns the colours into a raised, glossy surface that catches the light as you tilt. With Sand, Parallax makes the heaps lean and the light swing across them, and Deep heaps the sand higher, with longer shadows and more glints. With Starlight, Parallax lets you look around the sky. On a computer, move the mouse instead.</li>
 <li>Cut-out, for the liquid, covers the liquid with the palette's background and lets it show only through the clock: wide hands (with the second hand and the dotted ring, if they're on) or the numbers themselves.</li>
 <li>Drag a finger across the liquid to stir it. The colours swirl after your finger, and the hands or digits bend with them. The time flows back into place in a few seconds; the colours take a little longer.</li>
@@ -514,27 +540,23 @@ const PRESETS={
  forestmoon:{name:'Forest moon',star:1,blades:['#38ff5a','#38ff5a'],base:'#030a0a',c1:'#1c7f74',c2:'#3a6a2c',accent:'#6fbf4a',highlight:'#7dff8f',hands:'#dcffe2',s1:'#9fe8d8',s2:'#f0ffe6',s3:'#c9a24a'},
  darkred:{name:'Dark red',star:1,blades:['#ff1f2a','#ff1f2a'],base:'#080306',c1:'#8c1626',c2:'#3d2038',accent:'#d8324a',highlight:'#ff4a52',hands:'#ffd6d6',s1:'#6f5a6a',s2:'#ffe9e4',s3:'#e07a3a'},
  violet:{name:'Violet',star:1,blades:['#b44dff','#b44dff'],base:'#070412',c1:'#5a3bd0',c2:'#b03a8c',accent:'#8a5cff',highlight:'#d08cff',hands:'#eedcff',s1:'#5bc0ff',s2:'#fbeeff',s3:'#ff7ac0'}};
-// Custom colours, named for what they colour on screen, in three groups
-const FIELDS=[['Liquid',[['base','Background'],['c1','Swirl'],['c2','Swirl blend'],['accent','Blooms']]],
- ['Details',[['s1','Fleck 1'],['s2','Fleck 2'],['s3','Fleck 3']]],
- ['Hands',[['hands','Hands'],['highlight','Tips and second hand']]]];
-// Starlight uses fewer (1.39.2), and has the light of the clock to itself: gh, gm and gs, the hour's, the minute's and the seconds', kept beside the
-// rest. Until they're chosen, the tips colour lends them. The figures have one light, the hour's.
-const starFields=()=>[['Sky',[['base','Background'],['c1','Gas'],['c2','Gas blend']]],
- ['Clock',digital()?[['gh','Glow'],['gs','Seconds']]:[['gh','Hour glow'],['gm','Minute glow'],['gs','Seconds']]]];
+// Starlight has the light of the clock to itself (1.40.0): gh, gm and gs, the hour's, the minute's and the seconds', kept beside a palette's other
+// colours. Until they're chosen, the tips colour lends them. The figures have one light, the hour's.
 const starLight={gh:'h',gm:'m',gs:'s'},fieldVal=(p,k)=>p[k]||(starLight[k]?toHex(PAL.stars[starLight[k]]):'#000000');
 const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255);
 const toHex=v=>'#'+v.map(x=>Math.round(Math.max(0,Math.min(1,x))*255).toString(16).padStart(2,'0')).join('');
 const mixc=(a,b,t)=>a.map((x,i)=>x*(1-t)+b[i]*t);
 const lum=v=>.2126*v[0]+.7152*v[1]+.0722*v[2];
 const store=EMBED?{get:()=>null,set(){}}:{get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
-// Your own (1.21.0): three palettes the person makes and names, kept in lc.mine; 1.20 and before had one Custom (lc.custom)
+// Before Your clocks (1.40.0): three palettes the person had made, in lc.mine (1.20 and before: one Custom, lc.custom). Only read now: clocks.js makes
+// clocks of them the first time, and leaves them as they were
 let palId=store.get('lc.palette')||'marquis',mine=[null,null,null];
 try{const m=JSON.parse(store.get('lc.mine')||'null');if(Array.isArray(m))mine=[0,1,2].map(i=>m[i]&&m[i].base?m[i]:null);}catch(e){}
 try{const c=JSON.parse(store.get('lc.custom')||'null');if(c&&c.base&&!store.get('lc.mine'))mine[0]={...c,name:'Custom'};}catch(e){}
 if(palId==='custom')palId='mine1';
 const mineIdx=id=>/^mine[123]$/.test(id)?+id[4]-1:-1;
-const palOf=id=>mineIdx(id)>=0?mine[mineIdx(id)]:PRESETS[id];
+let OWN=null;try{const o=JSON.parse(store.get('lc.own')||'null');if(o&&o.base)OWN=o;}catch(e){}   // the colours of a clock from Your clocks (clocks.js), or of one being made
+const palOf=id=>id==='own'?OWN:mineIdx(id)>=0?mine[mineIdx(id)]:PRESETS[id];
 const mineName=i=>(mine[i].name||'').trim()||'Palette '+(i+1);
 const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const palGone=!palOf(palId);if(palGone)palId='marquis';   // a palette that's no longer here: the material's own first one takes over, once the material is known, below
@@ -559,40 +581,20 @@ function applyPalette(){
  PAL={base:p.base,dark,hands:p.hands,core:toHex(core),sec:toHex(dark?mixc(hex(p.highlight),[1,1,1],.15):hex(p.highlight).map(x=>x*.85))};
  PAL.sand={plate:B,grains:[p.c1,p.c2,p.accent,p.s1].map(hex),hand:core,dark};PAL.sand.sec=hex(PAL.sec);PAL.stars=starPal(p,B);
   document.querySelector('meta[name=theme-color]')?.setAttribute('content',starsOn()?toHex(PAL.stars.b):p.base);
- store.set('lc.palette',palId);store.set('lc.mine',JSON.stringify(mine));
+ store.set('lc.palette',palId);if(palId==='own')store.set('lc.own',JSON.stringify(OWN));
  renderUI();}
 
 // ---- palette UI ----
-const pn=document.getElementById('pn'),ps=document.getElementById('ps'),cu=document.getElementById('cu');
+const pn=document.getElementById('pn'),ps=document.getElementById('ps');
 const chip=p=>`linear-gradient(135deg,${p.base} 0 28%,${p.c1} 28% 46%,${p.c2} 46% 60%,${p.accent} 60% 76%,${p.hands} 76% 86%,${p.s1} 86%)`;
-const RAINBOW='conic-gradient(red,orange,yellow,lime,cyan,blue,magenta,red)';
 const pcBtn=(id,bg,label,on)=>`<button class="pc${on?' on':''}" data-id="${id}"><i style="background:${bg}"></i>${esc(label)}</button>`;
 function renderUI(){
  const group=(t,m)=>`<h4>${t}</h4><div class="pg">`+Object.entries(PRESETS).filter(([,p])=>(p.sand?'sand':p.star?'stars':'liquid')===m).map(([id,p])=>pcBtn(id,chip(p),p.name,id===palId)).join('')+'</div>';
  const G=[['Originals','liquid'],['Sand','sand'],['Starlight','stars']].sort((a,b)=>(b[1]===STYLE.mat)-(a[1]===STYLE.mat)).map(g=>group(...g));   // the group made for what's showing comes first
- ps.innerHTML=G.join('')+'<h4>Your own</h4><div class="pg">'+mine.map((p,i)=>p?pcBtn('mine'+(i+1),chip(p),mineName(i),palId==='mine'+(i+1)):pcBtn('mine'+(i+1),RAINBOW,'New',false)).join('')+'</div>';
- const i=mineIdx(palId),p=palOf(palId);
- cu.classList.toggle('show',i>=0);
- const form=!starsOn()?'all':digital()?'figures':'hands';       // Starlight lists only the colours it uses
- if(i>=0&&cu.dataset.built!==form){cu.dataset.built=form;
-  cu.innerHTML=`<label class="nm">Name<input type="text" id="cuName" maxlength="24" autocomplete="off" autocapitalize="words" spellcheck="false"></label>`+
-   (starsOn()?starFields():FIELDS).map(([g,fs])=>`<fieldset><legend>${g}</legend>${fs.map(([k,l])=>`<label>${l}<input type="color" data-k="${k}"></label>`).join('')}</fieldset>`).join('')+
-   `<button id="cuDel" type="button">Remove this palette</button>`;}
- if(i<0)return;
- const nm=document.getElementById('cuName');if(document.activeElement!==nm)nm.value=mineName(i);
- cu.querySelectorAll('input[type=color]').forEach(x=>{x.value=fieldVal(p,x.dataset.k)});
- const del=document.getElementById('cuDel');if(!del.dataset.sure)del.textContent='Remove this palette';}
-ps.addEventListener('click',e=>{const b=e.target.closest('.pc');if(!b)return;const id=b.dataset.id,i=mineIdx(id);
- if(i>=0&&!mine[i]){const src=palOf(palId)||PRESETS.marquis;mine[i]={...src,name:'Palette '+(i+1)};if(src.blades)[mine[i].gh,mine[i].gm]=src.blades;delete mine[i].deep;delete mine[i].blades;delete mine[i].star;delete mine[i].sand;}   // a new one starts from the palette in use
- palId=id;applyPalette();});
-cu.addEventListener('input',e=>{const i=mineIdx(palId);if(i<0)return;
- if(e.target.id==='cuName'){mine[i].name=e.target.value.slice(0,24);store.set('lc.mine',JSON.stringify(mine));renderUI();return;}
- const k=e.target.dataset.k;if(!k)return;mine[i][k]=e.target.value;applyPalette();});
-cu.addEventListener('click',e=>{const b=e.target.closest('#cuDel');if(!b)return;const i=mineIdx(palId);if(i<0)return;
- if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Tap again to remove '+mineName(i);setTimeout(()=>{delete b.dataset.sure;b.textContent='Remove this palette'},4000);return;}  // two taps, so one slip can't lose it
- delete b.dataset.sure;mine[i]=null;palId='marquis';applyPalette();});
+ ps.innerHTML=G.join('');}
+ps.addEventListener('click',e=>{const b=e.target.closest('.pc');if(b){palId=b.dataset.id;applyPalette();}});
 
-const VERSION='1.39.2';
+const VERSION='1.40.0';
 document.getElementById('ver').textContent=VERSION;
 document.getElementById('mail').href='mailto:support@bitscribbles.com?subject='+encodeURIComponent('Liquid Clock '+VERSION);
 const hub=document.getElementById('hub'),tCol=document.getElementById('tCol'),tAbout=document.getElementById('tAbout');
@@ -623,7 +625,7 @@ codeEl.addEventListener('keydown',e=>{if(e.key==='Escape')e.stopPropagation();})
 // go without one (and then show no cue). After an update with a new entry, a teal dot breathes at the centre and on the
 // About tab until About has been opened. New people (the welcome) never see it.
 const WHATS_NEW=[
- {v:'1.39.2',d:'2026-12-30',items:['Palettes of your own, in Starlight: the list now shows only the colours the sky uses. The hour, the minute and the seconds each have a glow of their own, or the digits one between them.']},
+ {v:'1.40.0',d:'2026-12-30',items:['Make the clock your own, on the clock itself. Tap a hand, the digits, the sky, the sand or the liquid and pick a colour, or let Surprise me mix a set. It’s at the top of Settings.','Your clocks: keep up to six, each with its material, its hands or digits and its colours, and switch with a tap. Palettes you had made are there already.','In Starlight, the hour hand, the minute hand and the seconds can each have a colour.']},
  {v:'1.39.1',d:'2026-12-29',items:['In Starlight, midnight and New Year bring something more ominous: a dark world with rings, lit from behind, that cracks as twelve comes nearer.']},
  {v:'1.39.0',d:'2026-12-29',items:['Seconds as dots, for Digits and Stacked. Sixty dots stand round the time, and one brightens each second. Under Clock in Settings, Seconds is now Off, Glide (the dot that travels round) or Dots, and each material remembers its own.']},
  {v:'1.38.0',d:'2026-12-29',items:['New Year, in Starlight. The markings drift off as stars, and more stars rush in to count down from ten inside a black hole. At midnight one explodes, and the stars draw the new year as a constellation.','Then an orchestra plays Auld Lang Syne, from one quiet horn to everyone at once, with a starburst for every note. The sound and See New Year now are under Moments in Settings.','Fixed: after an update, New Year in the sand could play without moving the sand.']},
@@ -681,7 +683,7 @@ const digital=()=>STYLE.clock!=='hands';
  if(q&&!('para' in q)){q.para=STYLE.para;q.deep=STYLE.deep;STYLE.para=STYLE.deep='off';}}
 let SAND=null,sandNo=false,STARS=null,starsNo=false;
 const FIRST={liquid:'marquis',sand:'golden',stars:'deepblue'};
-function setMat(m){if(m===STYLE.mat)return;const k=STYLE.kept||{};k[STYLE.mat]={pal:palId,secs:STYLE.secs,face:STYLE.face,para:STYLE.para,deep:STYLE.deep,dot:STYLE.dot};
+function setMat(m){if(m===STYLE.mat)return;const k=STYLE.kept||{};k[STYLE.mat]={pal:palId==='own'?(k[STYLE.mat]||{}).pal||FIRST[STYLE.mat]:palId,secs:STYLE.secs,face:STYLE.face,para:STYLE.para,deep:STYLE.deep,dot:STYLE.dot};
  const w=k[m]||{pal:FIRST[m],secs:'on',face:'marks'};STYLE.kept=k;STYLE.mat=m;STYLE.secs=w.secs;STYLE.face=w.face;STYLE.para=w.para||'off';STYLE.deep=w.deep||'off';STYLE.dot=w.dot||(STYLE.dot==='off'?'off':'on');palId=palOf(w.pal)?w.pal:FIRST[m];}
 if(!FIRST[STYLE.mat]){const was=STYLE.mat;setMat('liquid');delete STYLE.kept[was];}   // Lights was a material from 1.32 to 1.34: back to the liquid, as it was left
 else if(palGone)palId=FIRST[STYLE.mat];
@@ -1018,9 +1020,9 @@ const FL=(()=>{if(!window.GPUIO)return null;try{
  api.resize();return api;}catch(e){console.warn('Stir unavailable',e);return null;}})();
 window.FL=FL;size();
 // a finger (or a held mouse) dragged anywhere but the settings stirs the liquid
-const drags={};
+const drags={},busyClock=()=>/making|listing/.test(document.documentElement.className);   // Your clocks is open, or one is being changed
 function stirBy(x0,y0,x1,y1,s){if(sandOn()&&SAND)SAND.stir(x0,y0,x1,y1,s);else if(starsOn()&&STARS)STARS.look(x1-x0,y1-y0);else{if(NYB&&state().ny)NYB.touch(x1,y1,22,x1-x0,y1-y0);if(FL)FL.stir(x0,y0,x1,y1);}}
-addEventListener('pointerdown',e=>{if(!FL&&!SAND&&!STARS||pn.classList.contains('open')||e.target.closest&&e.target.closest('#pn,#ob'))return;drags[e.pointerId]=[e.clientX,e.clientY,e.timeStamp];});
+addEventListener('pointerdown',e=>{if(!FL&&!SAND&&!STARS||pn.classList.contains('open')||busyClock()||e.target.closest&&e.target.closest('#pn,#ob,#ykSay'))return;drags[e.pointerId]=[e.clientX,e.clientY,e.timeStamp];});
 addEventListener('pointermove',e=>{const d=drags[e.pointerId];if(!d)return;
  stirBy(d[0],d[1],e.clientX,e.clientY,(e.timeStamp-d[2])/1000);
  drags[e.pointerId]=[e.clientX,e.clientY,e.timeStamp];});
@@ -1030,7 +1032,7 @@ addEventListener('pointermove',e=>{const d=drags[e.pointerId];if(!d)return;
 // tap that only puts Settings or a nudge away, nor on bitscribbles.com's card
 let blow=null;
 addEventListener('pointerdown',e=>{const busy=blow&&e.timeStamp-blow[2]<400;   // a second finger: a pinch, not a tap
- blow=busy||EMBED||!e.isPrimary||e.button>0||pn.classList.contains('open')||document.getElementById('ob').classList.contains('open')||e.target.closest&&e.target.closest('#pn,#ob,#hub,#say,#nyTap')?null:[e.clientX,e.clientY,e.timeStamp];},true);
+ blow=busy||EMBED||!e.isPrimary||e.button>0||busyClock()||pn.classList.contains('open')||document.getElementById('ob').classList.contains('open')||e.target.closest&&e.target.closest('#pn,#ob,#hub,#say,#nyTap,#ykSay')?null:[e.clientX,e.clientY,e.timeStamp];},true);
 addEventListener('pointerup',e=>{const b=blow;blow=null;if(b&&e.timeStamp-b[2]<400&&Math.hypot(e.clientX-b[0],e.clientY-b[1])<10){if(sandOn()){if(SAND&&!state().ny)SAND.strike(b[0],b[1]);}else if(starsOn()){if(STARS)STARS.jump(b[0],b[1]);}else if(NYB&&state().ny)NYB.touch(b[0],b[1],26);else tideAt(b[0],b[1]);}});
 addEventListener('pointercancel',()=>{blow=null;});
 
@@ -1413,4 +1415,4 @@ if(!EMBED&&'serviceWorker' in navigator&&(location.protocol==='https:'||location
 if(!EMBED&&navigator.serviceWorker&&navigator.serviceWorker.controller){let used=false,fresh=false;for(const t of['pointerdown','keydown'])addEventListener(t,()=>{used=true;},true);
  const renew=()=>{if(fresh&&(document.hidden||!used&&!state().ny)){fresh=false;location.reload();}};
  navigator.serviceWorker.addEventListener('controllerchange',()=>{fresh=true;renew();});document.addEventListener('visibilitychange',renew);}
-</script><script src="reminders.js"></script></body></html>
+</script><script src="clocks.js"></script><script src="reminders.js"></script></body></html>

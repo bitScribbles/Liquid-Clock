@@ -2,12 +2,13 @@
 
 One entry per version. The version is `VERSION` in `index.html`; it shows in About and in the feedback email's subject.
 
-## 1.39.2 — 30 December 2026
-Your own palettes work properly in Starlight (Hugh: "Changing the hand colour doesn't seem to have much effect").
-- **Only the colours Starlight uses are listed** while it's on: Background, Gas and Gas blend, then Hour glow, Minute glow and Seconds. With Digits or Stacked, the figures have one Glow. Before, Hands, Blooms and the three Flecks were listed and did nothing, and Tips and second hand coloured the blades.
-- **A copy of Twin suns keeps both its blades' colours.** It used to turn both orange.
-- Palettes already made look the same until one of the new colours is changed. Liquid and Sand keep their own list and colours.
-- **Fixed:** black as the tips colour could spoil Starlight's picture.
+## 1.40.0 — 30 December 2026
+Your clocks (Hugh: "I want users to be able to make each clock experience their own", and of the study, "Build it").
+- **Make the clock your own, on the clock.** At the top of Settings. Tap a hand, the digits, the seconds, the sky, the sand, the liquid or the background, or its name, and pick from colours that suit it, or slide to any other. The clock stays in view above the controls. Only the parts that are showing are offered. A part made of several colours changes as a blend, or one colour at a time. Surprise me mixes a set; Undo goes back a step at a time. The Clock tab changes the material, and Hands, Digits or Stacked.
+- **Your clocks** keeps up to six whole clocks: material, hands or digits, options and colours, with a picture and a name. Edit renames and deletes them, with Undo. While a saved clock is showing, options changed in Settings are saved with it.
+- **Palettes already made become clocks,** in the material they were used in, and what was showing stays as it was. The form with nine colours is gone.
+- **Starlight:** the hour, the minute and the seconds each have a colour of their own (Hugh: "Changing the hand colour doesn't seem to have much effect": it had none). A clock made from Twin suns keeps both its blades' colours. Black as the tips colour no longer spoils the picture.
+- `clocks.js`, `checks/clocks.py`.
 
 ## 1.39.1 — 29 December 2026
 A more ominous midnight in Starlight (Hugh: "can that planet look a bit more ominous?").

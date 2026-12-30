@@ -72,18 +72,8 @@ with sync_playwright() as p:
     ok(pg.evaluate("!document.getElementById('pn').contains(document.activeElement)"), 'closed panel is out of the keyboard order')
     pg.touchscreen.tap(422, 195); pg.wait_for_timeout(600); ok(open_(), 'a tap at the centre opens the panel')
     audit(pg, 'Colours')
-    pg.click('.pc[data-id=mine1]'); pg.wait_for_timeout(300); audit(pg, 'Custom colours')
-    yo = pg.evaluate("""(()=>{const r=[];r.push(palId==='mine1'&&!!mine[0]&&document.getElementById('cu').classList.contains('show'));
-      const nm=document.getElementById('cuName');nm.value='Night <b>owl</b>';nm.dispatchEvent(new Event('input',{bubbles:true}));
-      const t=document.querySelector('.pc[data-id=mine1]');r.push(t.textContent==='Night <b>owl</b>'&&!t.querySelector('b'));
-      r.push(JSON.parse(localStorage.getItem('lc.mine'))[0].name==='Night <b>owl</b>');
-      r.push(document.querySelectorAll('#ps h4').length===4&&[...document.querySelectorAll('#ps .pg')][3].children.length===3);
-      document.querySelector('.pc[data-id=mine3]').click();r.push(palId==='mine3'&&mine[2].name==='Palette 3'&&!mine[1]);
-      const d=document.getElementById('cuDel');d.click();r.push(!!mine[2]);d.click();r.push(!mine[2]&&palId==='marquis'&&!document.getElementById('cu').classList.contains('show'));
-      return r})()""")
-    ok(all(yo), f'Your own: three slots, a name that saves and shows as text, a new one starts from the palette in use, remove takes two taps {yo}')
     # the phone standard (brand guide, 12 November 2026): 44px targets, text that grows, nothing sideways
-    small = pg.evaluate("""[...document.querySelectorAll('#pn button,#pn select,#pn .links a,#cu label')].filter(e=>e.offsetParent)
+    small = pg.evaluate("""[...document.querySelectorAll('#pn button,#pn select,#pn .links a')].filter(e=>e.offsetParent)
        .map(e=>{const r=e.getBoundingClientRect();return [e.id||e.textContent.trim().slice(0,20)||e.dataset.k,Math.round(r.width),Math.round(r.height)]})
        .filter(([n,w,h])=>h<44||(w<44&&!/^#/.test(n)))""")
     ok(not small, f'Settings: every control at least 44px to tap {small or ""}')
@@ -181,7 +171,7 @@ with sync_playwright() as p:
     mg = page(viewport={"width": 390, "height": 664})
     mg.add_init_script("if(!sessionStorage.getItem('x')){sessionStorage.setItem('x',1);localStorage.setItem('lc.welcomed','1');localStorage.setItem('lc.palette','custom');localStorage.setItem('lc.custom',JSON.stringify({name:'Custom',base:'#101010',c1:'#ff0000',c2:'#00ff00',accent:'#0000ff',highlight:'#ffff00',hands:'#eeeeee',s1:'#111111',s2:'#222222',s3:'#333333'}))}")
     mg.goto(URL); mg.wait_for_timeout(800)
-    ok(mg.evaluate("palId==='mine1'&&mine[0].base==='#101010'&&mine[0].name==='Custom'&&!mine[1]&&PAL.base==='#101010'"), 'Your own: an older Custom palette carries over as the first, still in use')
+    ok(mg.evaluate("palId==='own'&&YK.list.length===1&&YK.list[0].name==='Custom'&&OWN.base==='#101010'&&PAL.base==='#101010'"), 'Your clocks: an older Custom palette becomes a clock, still showing')
     mg.context.close()
     dg.evaluate("STYLE.clock='digits';applyStyle()"); dg.reload(); dg.wait_for_timeout(1200)
     ok(dg.evaluate("STYLE.clock==='digits'&&STYLE.dot==='on'&&gl.getUniform(pr,uSec)===0"), 'digits: survives a reload, Seconds on by default, no second-hand wake')
@@ -274,14 +264,12 @@ with sync_playwright() as p:
     ok(pg.evaluate("FL.at===-1e9"), 'stir: a drag on the settings panel does not stir')
     pg.evaluate("if(pn.classList.contains('open'))closePanel()"); pg.wait_for_timeout(300)
 
-    # the panel's tabs and Done stay on screen on a short, sideways phone, even after scrolling to Custom
+    # the panel's tabs and Done stay on screen on a short, sideways phone, even after scrolling to the end
     ls = page(viewport={"width": 844, "height": 350}, has_touch=True, is_mobile=True)
     ls.goto(URL); ls.wait_for_timeout(800); ls.touchscreen.tap(422, 175); ls.wait_for_timeout(600)
-    ls.evaluate("document.querySelector('.pc[data-id=mine1]').scrollIntoView({block:'center'})"); ls.wait_for_timeout(200)
-    bb = ls.query_selector('.pc[data-id=mine1]').bounding_box(); ls.touchscreen.tap(bb['x']+bb['width']/2, bb['y']+bb['height']/2); ls.wait_for_timeout(400)
     ls.evaluate("document.getElementById('pbody').scrollTop=9999"); ls.wait_for_timeout(200)
     d = ls.evaluate("(()=>{const r=document.getElementById('pd').getBoundingClientRect();return [r.top,r.bottom,innerHeight]})()")
-    ok(d[0] >= 0 and d[1] <= d[2], f'panel: Done stays on screen sideways after scrolling to Custom (top {d[0]:.0f})')
+    ok(d[0] >= 0 and d[1] <= d[2], f'panel: Done stays on screen sideways after scrolling to the end (top {d[0]:.0f})')
 
     # reduce motion: a calmer clock
     rm = page(viewport={"width": 844, "height": 390}, reduced_motion='reduce')
@@ -328,7 +316,7 @@ with sync_playwright() as p:
     # larger text: at twice the usual size (as iPhone's largest standard Larger Text setting), nothing runs sideways
     for w_, h_ in [(390, 844), (320, 568)]:
         lt = page(viewport={"width": w_, "height": h_}, is_mobile=True, has_touch=True)
-        lt.goto(URL); lt.wait_for_timeout(800); lt.evaluate("document.documentElement.style.setProperty('--t','2px');palId='mine1';mine[0]={...PRESETS.marquis,name:'A rather long palette nam'};applyPalette();openPanel()"); lt.wait_for_timeout(500)
+        lt.goto(URL); lt.wait_for_timeout(800); lt.evaluate("document.documentElement.style.setProperty('--t','2px');openPanel()"); lt.wait_for_timeout(500)
         wide = lt.evaluate("""[...document.querySelectorAll('#pn *')].filter(e=>e.offsetParent&&e.getBoundingClientRect().right>innerWidth+1).map(e=>e.id||e.className||e.tagName).slice(0,5)""")
         lt.click('#tAbout'); lt.wait_for_timeout(200)
         wide += lt.evaluate("""[...document.querySelectorAll('#vAbout *')].filter(e=>e.offsetParent&&e.getBoundingClientRect().right>innerWidth+1).map(e=>e.id||e.className||e.tagName).slice(0,5)""")
@@ -403,7 +391,7 @@ with sync_playwright() as p:
         if pal == 'seine': w.evaluate("openPanel()"); w.click('[data-k=mat] [data-v=sand]'); ok(w.evaluate("palId==='golden'&&STYLE.secs==='off'"), 'Lights gone: a palette kept for another material gives way too')
         w.context.close()
     w = kept_on('mine1', '{"mat":"lights"}', "localStorage.setItem('lc.mine',JSON.stringify([{name:'Ours',bulbs:['#ff3324'],paper:['#63755a','#2f4a35','#6e3a30'],base:'#0e1711',c1:'#1f6b3a',c2:'#8c1f1f',accent:'#c8302a',highlight:'#ff5a48',hands:'#f4efe0',s1:'#2fcf57',s2:'#f6e6c0',s3:'#ff3324'},null,null]))")
-    ok(w.evaluate("STYLE.mat==='liquid'&&mine[0].name==='Ours'&&!!palOf('mine1')"), 'Lights gone: a palette of your own made from one of its five stays')
+    ok(w.evaluate("STYLE.mat==='liquid'&&YK.list[0].name==='Ours'&&YK.list[0].style.mat==='liquid'&&YK.list[0].pal.base==='#0e1711'"), 'Lights gone: a palette of your own made from one of its five stays')
     w.context.close()
     w = iphone(init="Object.defineProperty(navigator,'standalone',{value:true})")
     ok(shown(w) and w.inner_text('#obNext') == 'Start the clock' and not w.is_visible('#howWrap'), 'welcome: installed, just screen 1, and no How to install')
