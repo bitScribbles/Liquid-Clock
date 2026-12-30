@@ -2,6 +2,13 @@
 
 One entry per version. The version is `VERSION` in `index.html`; it shows in About and in the feedback email's subject.
 
+## 1.41.0 — 30 December 2026
+Help, and a shorter About (Hugh: "maybe we need a dedicated Help section to describe how all the new settings work. Then we could probably shorten About?").
+- **Help** is a fourth tab: fourteen questions in three groups (Making a clock, What it does, On your phone or desk), each opening to a few lines, and a way to ask.
+- **About** keeps sharing, What's new, how the clock began, privacy, feedback, the disclaimer, and the credits and licences, folded away word for word. It's about a quarter as long. The long descriptions of how each material moves are gone.
+- **What a nudge sends** moved from About to Settings, under Nudges, unchanged: people see it before they turn one on. About points there.
+- On the narrowest screens the tabs sit closer together, and take a second row with large text.
+
 ## 1.40.1 — 30 December 2026
 Four fixes from a cold review of 1.40.0 (Hugh: "Please."), and three from Hugh's own use of it.
 - **Deleting never loses a clock.** Deleting the saved clock that was showing wrote it over an unsaved one in the same material. Now the material goes on as it was left, and Undo brings the deleted clock back, showing.

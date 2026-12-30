@@ -81,9 +81,18 @@ with sync_playwright() as p:
     ring = lambda sel, box: pg.evaluate("([q,box])=>{const b=document.querySelector(box).getBoundingClientRect(),r=document.querySelector(q).getBoundingClientRect();return r.left-5>=b.left-.5&&r.right+5<=b.right+.5}", [sel, box])
     ok(ring('#flList .on', '#pbody'), "Clocks: the ring round what's showing is never clipped")
     pg.click('#tCol'); pg.wait_for_timeout(200); audit(pg, 'Settings')
-    ok(pg.evaluate("[...document.querySelectorAll('#st h3')].map(h=>h.textContent).join()") == 'Time,Nudges' and [pg.text_content(x) for x in ('#tClk', '#tCol', '#tAbout')] == ['Clocks', 'Settings', 'About'],
-       'One window: Clocks, Settings (Time and Nudges) and About')
+    ok(pg.evaluate("[...document.querySelectorAll('#st h3')].map(h=>h.textContent).join()") == 'Time,Nudges' and [pg.text_content(x) for x in ('#tClk', '#tCol', '#tHelp', '#tAbout')] == ['Clocks', 'Settings', 'Help', 'About'],
+       'One window: Clocks, Settings (Time and Nudges), Help and About')
     small = pg.evaluate("[...document.querySelectorAll('#vCol button')].filter(e=>e.offsetParent&&(e.offsetWidth<44||e.offsetHeight<44)).map(e=>e.textContent)"); ok(not small, f'Settings: every control at least 44px to tap {small or ""}')
+    pg.click('#vCol .qa summary'); pg.wait_for_timeout(200); audit(pg, 'Settings, what a nudge sends'); ok('It never gets the words' in pg.inner_text('#vCol') and 'Settings says exactly' in pg.text_content('#vAbout'), 'Settings: what a nudge sends is under Nudges, and About points to it')
+    # Help: short answers, one open at a time
+    pg.click('#tHelp'); pg.wait_for_timeout(200); audit(pg, 'Help'); n = pg.locator('#vHelp summary').count()
+    for i in range(n): pg.locator('#vHelp summary').nth(i).click()
+    pg.wait_for_timeout(200); ok(n == 14 and pg.evaluate("[...document.querySelectorAll('#vHelp details')].map(d=>+d.open).join('')") == '0' * 13 + '1', f'Help: {n} questions, one open at a time')
+    pg.evaluate("document.querySelectorAll('#vHelp details').forEach(d=>{d.removeAttribute('name');d.open=true})"); audit(pg, 'Help, every answer'); ok(pg.evaluate("[...document.querySelectorAll('#vHelp summary,#vHelp button,#vHelp a')].every(e=>e.offsetHeight>=44)&&mail2.href.includes(encodeURIComponent(VERSION))&&!!document.querySelector('#vHelp #awake').textContent"), 'Help: easy to tap, says how the screen stands, and has a way to ask')
+    # what the answers name is really there
+    pg.evaluate("YK.make({mat:'liquid'})"); names = pg.evaluate("(()=>{const o=[],q=s=>document.querySelector(s).click();for(const s of ['face','col','move']){q('[data-step='+s+']');o.push(ykMake.innerText)}q('[data-sub=move][data-v=mom]');o.push(ykMake.innerText);return o.join(' ')})()"); pg.click('#flDone')
+    ok(all(x in names for x in ('Face', 'Colour', 'Motion', 'Moments', 'Touch', 'Parallax', 'Deep', 'Cut-out', 'Digits', 'Stacked', 'Sound', 'See it', 'Save')), 'Help: what the answers name is there to find'); pg.evaluate("openPanel()"); pg.wait_for_timeout(400)
     # Face: three; only the chosen one's options show
     faces = lambda: pg.evaluate("[...document.querySelectorAll('.flF button')].map(b=>b.lastChild.textContent+':'+b.getAttribute('aria-pressed')).join()")
     opts = lambda: pg.evaluate("[...document.querySelectorAll('.flRows .flL>span')].map(o=>o.firstChild.textContent).join()")
@@ -102,7 +111,7 @@ with sync_playwright() as p:
     pg.click('#wnMore'); pg.wait_for_timeout(200)
     ok(pg.evaluate("!document.getElementById('wnOlder').hidden&&document.getElementById('wnMore').getAttribute('aria-expanded')==='true'&&document.querySelectorAll('#wn .wv').length===WHATS_NEW.length"),
        "what's new: Earlier updates opens the rest")
-    audit(pg, "About with What's new open")
+    audit(pg, "About with What's new open"); pg.click('#vAbout .qa summary'); pg.wait_for_timeout(200); audit(pg, 'About, credits')
     ok('final duel' in pg.inner_text('#vAbout') and 'final act' not in pg.inner_text('#vAbout'), 'About tells the origin right')
     ok(pg.inner_text('#ver') == pg.evaluate("VERSION"), 'About shows the version')
     ok(pg.evaluate("[...document.querySelectorAll('#vAbout a')].some(a=>a.href==='https://github.com/amandaghassaei/gpu-io')")
@@ -318,9 +327,10 @@ with sync_playwright() as p:
         lt = page(viewport={"width": w_, "height": h_}, is_mobile=True, has_touch=True)
         lt.goto(URL); lt.wait_for_timeout(800); lt.evaluate("document.documentElement.style.setProperty('--t','2px');openPanel()"); lt.wait_for_timeout(500)
         wide = lt.evaluate("""[...document.querySelectorAll('#pn *')].filter(e=>e.offsetParent&&e.getBoundingClientRect().right>innerWidth+1).map(e=>e.id||e.className||e.tagName).slice(0,5)""")
-        for t_ in ('#tCol', '#tAbout'):
+        lt.evaluate("document.querySelectorAll('#pn details').forEach(d=>{d.removeAttribute('name');d.open=true})")
+        for t_ in ('#tCol', '#tHelp', '#tAbout'):
           lt.click(t_); lt.wait_for_timeout(200)
-          wide += lt.evaluate("""[...document.querySelectorAll('#vCol *,#vAbout *')].filter(e=>e.offsetParent&&e.getBoundingClientRect().right>innerWidth+1).map(e=>e.id||e.className||e.tagName).slice(0,5)""")
+          wide += lt.evaluate("""[...document.querySelectorAll('#pn h2 button,#vCol *,#vHelp *,#vAbout *')].filter(e=>e.offsetParent&&e.getBoundingClientRect().right>innerWidth+1).map(e=>e.id||e.className||e.tagName).slice(0,5)""")
         ok(not wide, f'larger text (200%) at {w_}px: nothing runs off the side {wide or ""}')
         lt.context.close()
 
@@ -353,10 +363,10 @@ with sync_playwright() as p:
     ok(not shown(w) and w.evaluate("localStorage.getItem('lc.welcomed')") == '1' and w.evaluate("document.activeElement.id") == 'hub',
        'welcome: Start the clock closes it, remembers, and leaves focus on the centre')
     w.reload(); w.wait_for_timeout(1400); ok(not shown(w), 'welcome: not shown again')
-    w.click('#hub', force=True); w.wait_for_timeout(500); w.click('#tAbout'); w.wait_for_timeout(200); w.click('#howTo'); w.wait_for_timeout(1200)
-    ok(shown(w) and w.is_visible('#ob2') and not w.evaluate("document.getElementById('pn').classList.contains('open')"), 'welcome: About → How to install opens the install screen')
+    w.click('#hub', force=True); w.wait_for_timeout(500); w.click('#tHelp'); w.wait_for_timeout(200); w.click('#vHelp details:has(#howTo) summary'); w.click('#howTo'); w.wait_for_timeout(1200)
+    ok(shown(w) and w.is_visible('#ob2') and not w.evaluate("document.getElementById('pn').classList.contains('open')"), 'welcome: Help → Show me how opens the install screen')
     ok(w.is_visible('#obVid') and w.evaluate("obVid.src.startsWith('blob:')") and w.inner_text('#obDone') == 'Done' and not w.is_visible('#obBack') and not w.inner_text('#obStep2'),
-       'how to: from About, the video is already open, with Done and no welcome steps')
+       'how to: from Help, the video is already open, with Done and no welcome steps')
     if not w.is_visible('#obBr'): w.click('#obChange')
     w.select_option('#obBr', 'chrome')
     try: w.wait_for_function("Math.round(obVid.duration)===24", timeout=8000)   # Chrome's is 24 s, Safari's 26
