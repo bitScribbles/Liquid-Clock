@@ -25,7 +25,7 @@ with sync_playwright() as p:
     b = p.chromium.launch(args=['--use-gl=swiftshader','--enable-webgl','--ignore-gpu-blocklist'])
     def page(style="{}", **kw):
         c = b.new_context(**{**dict(viewport={"width": 390, "height": 664}, has_touch=True, is_mobile=True), **kw})
-        c.add_init_script("try{if(!localStorage.getItem('lc.welcomed')){localStorage.setItem('lc.welcomed','1');localStorage.setItem('lc.palette','golden');localStorage.setItem('lc.style',JSON.stringify(Object.assign({mat:'sand',secs:'on',face:'marks'}," + style + ")))}}catch(e){}")
+        c.add_init_script("try{if(!localStorage.getItem('lc.welcomed')){localStorage.setItem('lc.welcomed','1');localStorage.setItem('lc.count','off');localStorage.setItem('lc.palette','golden');localStorage.setItem('lc.style',JSON.stringify(Object.assign({mat:'sand',secs:'on',face:'marks'}," + style + ")))}}catch(e){}")
         g = c.new_page(); g.errs = []; g.on("pageerror", lambda e: g.errs.append(str(e))); g.reqs = []; g.on("request", lambda r: g.reqs.append(r.url)); return g
     pg = page(); pg.goto(URL); pg.wait_for_timeout(1500); pg.evaluate(PLAY)
     n = pg.evaluate("[-13,-9.5,-4.5,-.5,3,30,41,46].map(x=>{off=nyEve()+x*1000-Date.now();const s=sandState(state(),1e9);return s.lines?s.lines.join('/'):''})")

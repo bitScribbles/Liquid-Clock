@@ -16,7 +16,7 @@ srv.daemon_threads = True; threading.Thread(target=srv.serve_forever, daemon=Tru
 URL = f"http://localhost:{PORT}/"
 axe = open(os.path.join(ROOT, "checks", "node_modules", "axe-core", "axe.min.js")).read()
 INIT = "window.__wake=0;Object.defineProperty(navigator,'wakeLock',{value:{request:async()=>{window.__wake++;return Object.assign(new EventTarget(),{released:false,release:async()=>{}});}}});"
-SEEN = "try{localStorage.setItem('lc.welcomed','1')}catch(e){}"   # past the welcome, for checks about the clock itself
+SEEN = "try{localStorage.setItem('lc.welcomed','1');localStorage.setItem('lc.count','off')}catch(e){}"   # past the welcome, for checks about the clock itself
 SAFARI27 = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_6 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Mobile/15E148 Safari/604.1'
 SAFARI26 = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_6 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.1 Mobile/15E148 Safari/604.1'
 fails = []
@@ -81,8 +81,8 @@ with sync_playwright() as p:
     ring = lambda sel, box: pg.evaluate("([q,box])=>{const b=document.querySelector(box).getBoundingClientRect(),r=document.querySelector(q).getBoundingClientRect();return r.left-5>=b.left-.5&&r.right+5<=b.right+.5}", [sel, box])
     ok(ring('#flList .on', '#pbody'), "Clocks: the ring round what's showing is never clipped")
     pg.click('#tCol'); pg.wait_for_timeout(200); audit(pg, 'Settings')
-    ok(pg.evaluate("[...document.querySelectorAll('#st h3')].map(h=>h.textContent).join()") == 'Time,Nudges' and [pg.text_content(x) for x in ('#tClk', '#tCol', '#tHelp', '#tAbout')] == ['Clocks', 'Settings', 'Help', 'About'],
-       'One window: Clocks, Settings (Time and Nudges), Help and About')
+    ok(pg.evaluate("[...document.querySelectorAll('#st h3')].map(h=>h.textContent).join()") == 'Time,Nudges,Counting devices' and [pg.text_content(x) for x in ('#tClk', '#tCol', '#tHelp', '#tAbout')] == ['Clocks', 'Settings', 'Help', 'About'],
+       'One window: Clocks, Settings (Time, Nudges and Counting devices), Help and About')
     small = pg.evaluate("[...document.querySelectorAll('#vCol button')].filter(e=>e.offsetParent&&(e.offsetWidth<44||e.offsetHeight<44)).map(e=>e.textContent)"); ok(not small, f'Settings: every control at least 44px to tap {small or ""}')
     pg.click('#vCol .qa summary'); pg.wait_for_timeout(200); audit(pg, 'Settings, what a nudge sends'); ok('It never gets the words' in pg.inner_text('#vCol') and 'Settings says exactly' in pg.text_content('#vAbout'), 'Settings: what a nudge sends is under Nudges, and About points to it')
     # Help: short answers, one open at a time
@@ -178,7 +178,7 @@ with sync_playwright() as p:
     dg.goto(URL); dg.wait_for_timeout(800)
     ok(dg.evaluate("STYLE.clock==='hands'"), 'digits: an older saved style (no clock) stays on Hands')
     mg = page(viewport={"width": 390, "height": 664})
-    mg.add_init_script("if(!sessionStorage.getItem('x')){sessionStorage.setItem('x',1);localStorage.setItem('lc.welcomed','1');localStorage.setItem('lc.palette','custom');localStorage.setItem('lc.custom',JSON.stringify({name:'Custom',base:'#101010',c1:'#ff0000',c2:'#00ff00',accent:'#0000ff',highlight:'#ffff00',hands:'#eeeeee',s1:'#111111',s2:'#222222',s3:'#333333'}))}")
+    mg.add_init_script("if(!sessionStorage.getItem('x')){sessionStorage.setItem('x',1);localStorage.setItem('lc.welcomed','1');localStorage.setItem('lc.count','off');localStorage.setItem('lc.palette','custom');localStorage.setItem('lc.custom',JSON.stringify({name:'Custom',base:'#101010',c1:'#ff0000',c2:'#00ff00',accent:'#0000ff',highlight:'#ffff00',hands:'#eeeeee',s1:'#111111',s2:'#222222',s3:'#333333'}))}")
     mg.goto(URL); mg.wait_for_timeout(800)
     ok(mg.evaluate("palId==='own'&&YK.F.list.length===1&&YK.F.list[0].name==='Custom'&&OWN.base==='#101010'&&PAL.base==='#101010'"), 'My clocks: an older Custom palette becomes a clock, still showing')
     mg.context.close()
@@ -387,7 +387,7 @@ with sync_playwright() as p:
     w.context.close()
     # Lights is gone (1.35.0): clocks left on it, or on one of its palettes, open on something of their own
     def kept_on(pal, style, extra=''):
-        return iphone(init="localStorage.setItem('lc.welcomed','1');if(!sessionStorage.getItem('x')){sessionStorage.setItem('x',1);localStorage.setItem('lc.palette','%s');localStorage.setItem('lc.style','%s');%s}" % (pal, style, extra))
+        return iphone(init="localStorage.setItem('lc.welcomed','1');localStorage.setItem('lc.count','off');if(!sessionStorage.getItem('x')){sessionStorage.setItem('x',1);localStorage.setItem('lc.palette','%s');localStorage.setItem('lc.style','%s');%s}" % (pal, style, extra))
     SAVED = "(()=>{const s=JSON.parse(localStorage.getItem('lc.style'));return s.mat+' '+localStorage.getItem('lc.palette')+' '+s.secs+' '+!!(s.kept&&s.kept.lights)})()"
     GONE = [('fairylights', '{"mat":"lights","secs":"on","face":"marks","kept":{"liquid":{"pal":"seine","secs":"off","face":"plain","para":"off","deep":"on"}}}', 'liquid seine off false', 'a clock left on Lights opens on the liquid as it was'),
             ('fairylights', '{"mat":"lights","secs":"on"}', 'liquid marquis on false', 'and on Marquis if the liquid was never used'),

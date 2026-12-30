@@ -12,7 +12,7 @@ srv = socketserver.ThreadingTCPServer(("127.0.0.1", 0), functools.partial(Quiet,
 threading.Thread(target=srv.serve_forever, daemon=True).start()
 URL = f"http://localhost:{srv.server_address[1]}/"
 axe = open(os.path.join(ROOT, "checks", "node_modules", "axe-core", "axe.min.js")).read()
-SEEN = "try{localStorage.setItem('lc.welcomed','1')}catch(e){}"
+SEEN = "try{localStorage.setItem('lc.welcomed','1');localStorage.setItem('lc.count','off')}catch(e){}"
 STILL = "window.requestAnimationFrame=()=>0;"
 SAND = """if(!sessionStorage.getItem('x')){sessionStorage.setItem('x',1);localStorage.setItem('lc.palette','golden');localStorage.setItem('lc.style','{"mat":"sand","secs":"on","face":"marks"}')}"""
 # run(h, m, s, secs): play the sand up to that time, then leave it there; place(q): how many grains are where q(x, y) says

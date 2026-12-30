@@ -3,7 +3,7 @@
 // to the saved copy when offline or when the network takes more than 3 seconds.
 // Bump CACHE with each release so old copies are cleared.
 // new-year.mp3, new-year-sand.mp3 and new-year-stars.mp3 aren't listed: each is kept when it's first fetched, by clocks with New Year sound on.
-const CACHE = 'liquid-clock-1.41.1';
+const CACHE = 'liquid-clock-1.42.0';
 const ASSETS = [
     './',
     'manifest.json',
@@ -16,6 +16,7 @@ const ASSETS = [
     'pictures/sand.jpg',
     'pictures/stars.jpg',
     'reminders.js',
+    'count.js',
     'favicon.png',
     'icon-192.png',
     'icon-512.png',

@@ -26,7 +26,7 @@ srv = Srv(("127.0.0.1", 0), H); threading.Thread(target=srv.serve_forever, daemo
 with sync_playwright() as p:
     b = p.chromium.launch(args=['--use-gl=swiftshader', '--enable-webgl', '--ignore-gpu-blocklist'])
     for touched in (False, True):
-        now['old'] = True; c = b.new_context(viewport=dict(width=390, height=664)); g = c.new_page(); g.add_init_script("localStorage.setItem('lc.welcomed','1')")
+        now['old'] = True; c = b.new_context(viewport=dict(width=390, height=664)); g = c.new_page(); g.add_init_script("localStorage.setItem('lc.welcomed','1');localStorage.setItem('lc.count','off')")
         g.goto(URL); g.evaluate("navigator.serviceWorker.ready.then(()=>1)"); g.wait_for_timeout(1500); g.reload(); g.wait_for_timeout(500)
         now['old'] = False; n = [0]; g.on('load', lambda: n.__setitem__(0, n[0] + 1)); g.goto(URL); half = g.evaluate("!!window.OLD_SAND")
         if touched: g.mouse.click(60, 80)

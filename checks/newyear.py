@@ -25,7 +25,7 @@ with sync_playwright() as p:
     b = p.chromium.launch(args=['--use-gl=swiftshader','--enable-webgl','--ignore-gpu-blocklist','--autoplay-policy=user-gesture-required'])
     def page(style='{}', **kw):
         c = b.new_context(**{**dict(viewport={"width": 390, "height": 664}, has_touch=True, is_mobile=True), **kw})
-        c.add_init_script("try{if(!localStorage.getItem('lc.welcomed')){localStorage.setItem('lc.welcomed','1');localStorage.setItem('lc.style',JSON.stringify(" + style + "))}}catch(e){}")
+        c.add_init_script("try{if(!localStorage.getItem('lc.welcomed')){localStorage.setItem('lc.welcomed','1');localStorage.setItem('lc.count','off');localStorage.setItem('lc.style',JSON.stringify(" + style + "))}}catch(e){}")
         g = c.new_page(); g.errs = []; g.on("pageerror", lambda e: g.errs.append(str(e))); g.reqs = []; g.on("request", lambda r: g.reqs.append(r.url)); return g
     pg = page(); pg.goto(URL); pg.wait_for_timeout(1200)
     see = lambda x: pg.evaluate(f"(({SEE})({x}),state())")

@@ -11,7 +11,7 @@ srv = socketserver.ThreadingTCPServer(("127.0.0.1", 0), functools.partial(Quiet,
 threading.Thread(target=srv.serve_forever, daemon=True).start()
 URL = f"http://localhost:{srv.server_address[1]}/"
 axe = open(os.path.join(ROOT, "checks", "node_modules", "axe-core", "axe.min.js")).read()
-SEEN = "try{localStorage.setItem('lc.welcomed','1')}catch(e){}window.requestAnimationFrame=()=>0;"
+SEEN = "try{localStorage.setItem('lc.welcomed','1');localStorage.setItem('lc.count','off')}catch(e){}window.requestAnimationFrame=()=>0;"
 PUSH = """(()=>{let sub=null;window.__subs=0;const pm={getSubscription:async()=>sub,subscribe:async()=>{window.__subs++;const n=window.__subs;return sub={toJSON:()=>({endpoint:'https://web.push.apple.com/'+n,keys:{}}),unsubscribe:async()=>{sub=null;return true}}}};
  Object.defineProperty(navigator.serviceWorker,'ready',{value:Promise.resolve({pushManager:pm})});
  let perm=localStorage.getItem('__perm')||'default';window.__asked=0;Object.defineProperty(Notification,'permission',{get:()=>perm});

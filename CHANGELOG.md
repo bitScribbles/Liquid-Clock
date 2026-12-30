@@ -2,6 +2,13 @@
 
 One entry per version. The version is `VERSION` in `index.html`; it shows in About and in the feedback email's subject.
 
+## 1.42.0 — unreleased
+The clock counts that it's used (Hugh; the same as Metronome 1.11.0).
+- **Once a month, each device adds one to a total** kept by Float: how many devices, how many new, in which countries. It sends the app's name, the time zone (only its country is kept) and whether it's the first time. No id, nothing about the person or their clocks. `count.js`.
+- **A notice says so first**, over the bottom of the clock, with OK and Don't count me; nothing is sent on the day it's first shown unless someone taps OK. **In Europe it asks first**, as it does when the place isn't known or the browser asks sites not to share (Global Privacy Control).
+- **The switch is in Settings**, under Counting devices, with what a count sends. About's privacy words changed to match.
+- The clock shown inside another page (`?embed`) never counts. `checks/count.py`.
+
 ## 1.41.1 — 30 December 2026
 - **Starlight's hilts simply cross.** The black disc where they meet is gone (Hugh, for a fan of Starlight who didn't like it). The centre still opens Clocks. The material's starting picture is retaken without it.
 - `checks/seconds.py` settles the sand itself before counting grains, as it failed now and then when few frames were drawn.
