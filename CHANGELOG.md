@@ -2,6 +2,17 @@
 
 One entry per version. The version is `VERSION` in `index.html`; it shows in About and in the feedback email's subject.
 
+## 1.40.1 — 30 December 2026
+Four fixes from a cold review of 1.40.0 (Hugh: "Please."), and three from Hugh's own use of it.
+- **Deleting never loses a clock.** Deleting the saved clock that was showing wrote it over an unsaved one in the same material. Now the material goes on as it was left, and Undo brings the deleted clock back, showing.
+- **New Year's sound says when:** "On New Year's Eve, open the clock and touch it once". See it says so when Sound is off, and when it ends, or the centre is touched, it goes back to Moments.
+- **"Start a new one" is new.** A material starts afresh once its look is saved. A look that hasn't been saved is still remembered.
+- **Black pictures.** In Sand and Starlight, a clock's small picture came out black whenever it was taken in a frame the calm clock skips (it draws every other one). The picture now has a frame drawn for it. Pictures already saved black are found when the app opens and drawn from the clock's colours instead, until the clock is next worn and gets a real one; the clock itself isn't touched.
+- **Touch has a switch,** kept with each clock like Parallax and Deep. Off, only the centre does anything. On for everyone to begin with.
+- **Midnight has a switch,** yours rather than a clock's, like On the hour. Off, twelve passes like any other hour, and the day's mix or sky waits until the clock is next opened rather than jumping. New Year isn't affected. See it still shows it, and On the hour's now does too when that is off.
+- **"Touch and depth"** in place of "Every day", the other half of Motion.
+- **Sideways,** the first Clocks screen no longer breaks "Liquid" across two lines.
+
 ## 1.40.0 — 30 December 2026
 A new way to choose a clock: material, face, colour, motion (Hugh: "how the user chooses the clock they want to experience", and of the study, "let's build this").
 - **One window, three tabs.** The centre opens Clocks, Settings and About. Clocks has the three materials, each as it was left.

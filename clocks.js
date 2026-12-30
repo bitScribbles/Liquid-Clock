@@ -2,17 +2,18 @@
 // then the three materials. A material opens the maker, with only what it has; the clock stays in view above it and wears each change at once.
 // index.html draws the clock, from STYLE and palId (the colours in OWN when palId is 'own'); everything about choosing is here.
 // Kept in lc.clocks: {on: id or null, list: [{id, name, look, pic}], mats: {liquid: {look, pic}, …}}. mats is each material as it was left.
-// A look: {pal, own, style}. 24-hour time, On the hour and New Year's sound belong to the person, not to a clock.
+// A look: {pal, own, style}. 24-hour time, On the hour, Midnight and New Year's sound belong to the person, not to a clock.
 {
-const MAX=6,KEEP=['clock','hands','face','secs','nums','dot','cut','para','deep'];
+const MAX=6,KEEP=['clock','hands','face','secs','nums','dot','cut','para','deep','touch'];
 const M={liquid:{name:'Liquid',line:'Colours that swirl and flow',secs:'',marks:'',touch:'Tap for a tidal wave. Drag to stir.',para:'The clock floats over the liquid as you tilt',deep:'Glossy paint that catches the light',hour:'The liquid turns as each hour begins',mid:'All the colour is drawn into a knot, then let go',ny:'Bubbles count down to midnight',nys:'Bells play Auld Lang Syne'},
  sand:{name:'Sand',line:'Loose grains that settle into patterns',secs:'A trail of sand runs round the clock',marks:'Small heaps for the minutes',touch:'Tap for a hammer blow. Drag to push the sand.',para:'The heaps lean and the light swings as you tilt',deep:'Taller heaps, longer shadows, more glints',hour:'The pattern turns as each hour begins',mid:'Every grain gathers into one heap',ny:'Heaps of sand count down to midnight',nys:'Gongs play Auld Lang Syne'},
  stars:{name:'Starlight',line:'A clock of light in deep space',secs:'A comet runs round the clock',marks:'Points of light round the edge',touch:'Tap to jump to hyperspace. Drag to look around.',para:'You look around the sky as you tilt',hour:'The stars wheel as each hour begins',mid:'A dark world drifts in, and cracks at twelve',ny:'Stars count down inside a dark world',nys:'An orchestra plays Auld Lang Syne'}};
 const $=id=>document.getElementById(id),root=document.documentElement,copy=o=>JSON.parse(JSON.stringify(o)),cur=()=>palOf(palId);
 const look=()=>({pal:palId,own:OWN?copy(OWN):null,style:{mat:STYLE.mat,...Object.fromEntries(KEEP.map(k=>[k,STYLE[k]]))}}),same=(a,b)=>JSON.stringify([a.pal,a.pal==='own'&&a.own,a.style])===JSON.stringify([b.pal,b.pal==='own'&&b.own,b.style]);
-const fresh=m=>({pal:FIRST[m],own:null,style:{mat:m,clock:'hands',hands:'bold',face:m==='liquid'?'plain':'marks',secs:m==='liquid'?'off':'on',nums:'bold',dot:'on',cut:'off',para:'off',deep:'off'}});
+const fresh=m=>({pal:FIRST[m],own:null,style:{mat:m,clock:'hands',hands:'bold',face:m==='liquid'?'plain':'marks',secs:m==='liquid'?'off':'on',nums:'bold',dot:'on',cut:'off',para:'off',deep:'off',touch:'on'}});
 const real=x=>!!x&&!!x.look&&!!x.look.style&&!!M[x.look.style.mat]&&(x.look.pal!=='own'||!!x.look.own&&!!x.look.own.base);
 let F=null;try{const f=JSON.parse(store.get('lc.clocks')||'null');if(f&&Array.isArray(f.list))F={on:f.on||null,list:f.list.filter(c=>real(c)&&c.id).slice(0,MAX),mats:Object.fromEntries(Object.entries(f.mats||{}).filter(([m,x])=>real(x)&&x.look.style.mat===m))};}catch(e){}
+if(F)for(const x of[...F.list,...Object.values(F.mats)])x.look.style.touch=x.look.style.touch||'on';   // looks from before Touch had a switch (1.40.1)
 const save=()=>store.set('lc.clocks',JSON.stringify(F)),find=id=>F.list.find(c=>c.id===id),newId=()=>crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random();
 const matOf=m=>F.mats[m]||(F.mats[m]={look:fresh(m),pic:null});
 // the first time: each material as it was left, and a saved clock for each palette made before, in the materials it was used in (while there's
@@ -45,16 +46,22 @@ function mineNow(){if(palId==='own')return;const p=cur();OWN=copy(p);if(p.blades
 function put(k,v){mineNow();OWN[k]=v;if(k==='c1')delete OWN.deep;if(k==='hands')delete OWN.wisp;if(k==='c1'||k==='c2')delete OWN.star;}
 function wearLook(l){OWN=l.own?copy(l.own):null;Object.assign(STYLE,l.style);palId=l.pal==='own'&&OWN?'own':PRESETS[l.pal]?l.pal:FIRST[STYLE.mat];applyPalette();applyStyle();if(cantDraw){if(!EMBED)tell(cantDraw);cantDraw='';}}
 function wear(id){const c=find(id);if(!c)return;F.on=id;save();wearLook(c.look);}
-function shot(size,fn,tries=40){requestAnimationFrame(()=>{const c=document.createElement('canvas'),x=c.getContext('2d',{willReadFrequently:true}),m=Math.min(W,H),w=m*D,sx=(W*D-w)/2,sy=(H*D-w)/2,at=[sx,sy,w,w,0,0,size,size];c.width=c.height=size;
+// a copy of what the clock shows. The sand's and the stars' canvas is only there in the moment it's drawn, and reads as plain black when a frame
+// is skipped (the calm clock skips every other one), so ask for a frame now, and never take a black one
+const black=(cv,at=[0,0,cv.width,cv.height])=>{const y=document.createElement('canvas');y.width=y.height=32;const q=y.getContext('2d',{willReadFrequently:true});q.drawImage(cv,...at,0,0,32,32);return!q.getImageData(0,0,32,32).data.some((v,i)=>i%4<3&&v>2);};
+function shot(size,fn,tries=40){lastDraw=-1e9;requestAnimationFrame(()=>{const c=document.createElement('canvas'),x=c.getContext('2d',{willReadFrequently:true}),m=Math.min(W,H),w=m*D,sx=(W*D-w)/2,sy=(H*D-w)/2,at=[sx,sy,w,w,0,0,size,size];c.width=c.height=size;
  x.fillStyle=PAL.base;x.fillRect(0,0,size,size);const cv=sandOn()?SAND.canvas:starsOn()?STARS.canvas:bg,k=cv.width/(W*D);
- try{const y=document.createElement('canvas');y.width=y.height=4;const q=y.getContext('2d');q.drawImage(cv,cv.width*.3,cv.height*.3,cv.width*.4,cv.height*.4,0,0,4,4);if(!q.getImageData(0,0,4,4).data.some((v,i)=>i%4===3&&v)){if(tries)shot(size,fn,tries-1);return;}}catch(e){return;}
+ try{if(black(cv)){if(tries)shot(size,fn,tries-1);return;}}catch(e){return;}
  x.drawImage(cv,sx*k,sy*k,w*k,w*k,0,0,size,size);if(cv===bg&&ck.style.visibility!=='hidden'){x.globalCompositeOperation={multiply:'multiply',screen:'screen'}[getComputedStyle(ck).mixBlendMode]||'source-over';x.drawImage(ck,...at);}
  fn(c,x);});}
 
 // the picture of a saved clock, or of a material as it was left; dropped if something else is showing by the time it's drawn
 let picT=0;function snap(wait=0){const l=look(),id=ed?ed.base:F.on;if(EMBED||ed&&ed.base&&!same(l,ed.was)||showing||nyWas!==null)return;clearTimeout(picT);picT=setTimeout(()=>{if(!same(l,look())||showing||nyWas!==null)return;shot(320,c=>{if(!same(l,look()))return;const t=id?find(id):matOf(l.style.mat);if(!t||!same(t.look,l))return;t.pic=c.toDataURL('image/jpeg',.8);const q=matOf(l.style.mat);if(same(q.look,l))q.pic=t.pic;save();if(listed()&&!editing)list();});},wait);}
 
-let sayT=0;function tell(t,undo){const b=$('ykSay');b.hidden=false;b.firstChild.textContent=t;const u=b.lastChild;u.hidden=!undo;u.onclick=()=>{b.hidden=true;undo();};clearTimeout(sayT);sayT=setTimeout(()=>{b.hidden=true;},undo?7000:3200);}
+// pictures saved black before that was put right (1.40.0): drawn from the clock's colours instead, until it's next worn and gets a real one
+for(const t of F&&!EMBED?[...F.list,...Object.values(F.mats)]:[])if(t.pic){const i=new Image(),was=t.pic;i.onload=()=>{if(t.pic!==was||!black(i,[0,0,i.naturalWidth,i.naturalHeight]))return;t.pic=null;save();if(listed()&&!editing)list();};i.src=was;}
+
+let sayT=0;function tell(t,undo,ms){const b=$('ykSay');b.hidden=false;b.firstChild.textContent=t;const u=b.lastChild;u.hidden=!undo;u.onclick=()=>{b.hidden=true;undo();};clearTimeout(sayT);sayT=setTimeout(()=>{b.hidden=true;},ms||(undo?7000:3200));}
 
 // ---- the maker ----
 let ed=null;                                            // {base: the saved clock being changed, or null for a material; was; undo; step; sub; part; one}
@@ -84,7 +91,7 @@ const subs=(g,a)=>`<div class="ykG flSub" role="group">${a.map(([v,t])=>`<button
 const thumb=t=>{const l=t.look,m=l.style.mat,src=t.pic||(same(l,fresh(m))?`pictures/${m}.jpg`:'');return src?`<img src="${src}" alt="">`:mini(palLook(l),m);};
 const STEP={
  mat:()=>`<div class="flM">${Object.keys(M).map(m=>`<button type="button" class="ykP${m===STYLE.mat?' on':''}" data-mat="${m}" aria-pressed="${m===STYLE.mat}">${thumb(matOf(m))}<b>${M[m].name}</b></button>`).join('')}</div>`
-  +(same(look(),fresh(STYLE.mat))?'<p class="flN">Each one remembers how you left it.</p>':`<button type="button" class="flT" data-reset="1">Put ${M[STYLE.mat].name} back to how it came</button>`),
+  +(same(look(),fresh(STYLE.mat))?'<p class="flN">Each one remembers how you left it, until you save it.</p>':`<button type="button" class="flT" data-reset="1">Put ${M[STYLE.mat].name} back to how it came</button>`),
  face:()=>`<div class="flF" role="group" aria-label="Clock face">${FACES.map(([v,t,i])=>`<button type="button" data-set="clock" data-v="${v}" aria-pressed="${STYLE.clock===v}"><span aria-hidden="true">${i}</span>${t}</button>`).join('')}</div>`
   +'<div class="flRows">'+seg2('Weight','',digital()?'nums':'hands',[['bold','Bold'],['fine','Fine']])
   +(digital()?seg2('Seconds',{on:'A dot travels round the time',dots:'One dot brightens each second'}[STYLE.dot]||'Not shown','dot',[['off','Off'],['on','Glide'],['dots','Dots']])
@@ -94,8 +101,8 @@ const STEP={
   <h3>Change one part <small>here, or tap it on the clock</small></h3><div class="flD">${parts().map(q=>`<button type="button" data-part="${q.id}"><i style="background:${fill(q.keys.map(val))}"></i>${q.name}</button>`).join('')}</div>`
   :ed.mix?'<div id="ykOnes" role="group" aria-label="One colour of it"></div><div class="ykR"><label for="ykHue">Colour</label><input type="range" id="ykHue" min="0" max="359"><label for="ykLit">Dark to light</label><input type="range" id="ykLit" min="3" max="98"></div>'
   :'<div id="ykIdeas" role="group" aria-label="Colours that suit it"></div>',
- move:()=>{const m=M[STYLE.mat];return subs('move',[['day','Every day'],['mom','Moments']])+(ed.sub.move==='day'?line('Touch',m.touch+' Try it now, on the clock.')+line('Parallax',STYLE.para==='on'&&depthNote()||m.para,sw('para','on','Parallax'))+(m.deep?line('Deep',STYLE.deep==='on'&&depthNote()||m.deep,sw('deep','on','Deep')):'')
-  :line('On the hour',m.hour,see('hour','the hour'),sw('hours','spin','On the hour'))+line('Midnight',m.mid,see('mid','midnight'))+line('New Year',m.ny,see('ny','New Year'))+line('Sound',STYLE.nys==='on'?'Touch the clock once, so it may play':m.nys,sw('nys','on','New Year sound')).replace('flL','flL sub'));}};
+ move:()=>{const m=M[STYLE.mat];return subs('move',[['day','Touch and depth'],['mom','Moments']])+(ed.sub.move==='day'?line('Touch',STYLE.touch==='on'?m.touch+' Try it now, on the clock.':'The centre still opens Clocks',sw('touch','on','Touch'))+line('Parallax',STYLE.para==='on'&&depthNote()||m.para,sw('para','on','Parallax'))+(m.deep?line('Deep',STYLE.deep==='on'&&depthNote()||m.deep,sw('deep','on','Deep')):'')
+  :line('On the hour',m.hour,see('hour','the hour'),sw('hours','spin','On the hour'))+line('Midnight',m.mid,see('mid','midnight'),sw('mid','on','Midnight'))+line('New Year',m.ny,see('ny','New Year'))+line('Sound',STYLE.nys==='on'?'On New Year’s Eve, open the clock and touch it once':m.nys,sw('nys','on','New Year sound')).replace('flL','flL sub'));}};
 // a palette as a small clock: its ground, its swirls and its hands
 function mini(p,m=STYLE.mat){const [a,b]=m==='stars'?(p.blades||[p.gh||p.highlight,p.gm||p.highlight]):[p.hands,p.hands],g=m==='sand'?`repeating-radial-gradient(circle at 50% 50%,${p.base} 0 4px,${p.c1} 5px 6.5px,${p.base} 8px 11px,${p.c2} 12px 13.5px,${p.base} 15px 16px)`
   :m==='stars'?`radial-gradient(circle at 25% 30%,${p.c1},transparent 60%),radial-gradient(circle at 80% 75%,${p.c2},transparent 60%),${p.base}`
@@ -149,7 +156,9 @@ let markT=0;function mark(){const g=$('ykRing'),u=Math.min(W,H)/2,S=state(),st=S
 // ---- seeing a moment now: the clock goes to just before it, then comes back ----
 let showing=null,showT=0,showWas=0;
 function stopShow(){if(!showing)return;clearTimeout(showT);showing=null;const w=showWas;nyFade(()=>{off=w;window.NY_TRYING=false;});if(ed)draw();}
-function show(k){if(showing===k)return stopShow();if(nyDip)return;if(k==='ny'){if(dirty())return tell('Save your changes first, then see New Year.');if(showing){clearTimeout(showT);showing=null;off=showWas;window.NY_TRYING=false;}const on=nyWas!==null;quit();nyStart();if(nyDip&&!on)tell('New Year plays for two minutes.');return;}
+// New Year takes the controls away; when it ends, or the centre is touched, they come back where they were
+let back=null;function comeBack(){const b=back;back=null;if(!b||ed||nyWas!==null||pn.classList.contains('open')||document.getElementById('ob').classList.contains('open'))return;if(b.o.base&&!find(b.o.base))return;$('ykSay').hidden=true;make(b.o);ed.undo=b.undo;ed.step='move';ed.sub.move='mom';draw();}
+function show(k){if(showing===k)return stopShow();if(nyDip)return;if(k==='ny'){if(dirty())return tell('Save your changes first, then see New Year.');if(showing){clearTimeout(showT);showing=null;off=showWas;window.NY_TRYING=false;}const on=nyWas!==null;if(!on)back={o:ed.base?{base:ed.base}:{mat:STYLE.mat},undo:ed.undo};quit();nyStart();if(nyDip&&!on)tell((STYLE.nys==='on'?'New Year plays for two minutes.':'Sound is off, so New Year plays silently.')+' Touch the centre to stop.',null,6000);return;}
  if(!showing)showWas=off;clearTimeout(showT);showing=k;const d=new Date(Date.now()+showWas),lead=k==='hour'?14:16;
  if(k==='hour'){d.setHours(d.getHours()+1,0,0,0);if(d.getHours()===0)d.setHours(1);}else{d.setHours(24,0,0,0);if(!d.getMonth()&&d.getDate()===1)d.setDate(2);}
  nyFade(()=>{window.NY_TRYING=true;off=+d-lead*1000-Date.now();});showT=setTimeout(stopShow,(k==='hour'?38:42)*1000);draw();}
@@ -163,7 +172,9 @@ function ask(kind,to){askTo=to||null;const c=ed.base&&find(ed.base),B=(d,t,k='')
  $('flAsk').hidden=false;$('flAsk').querySelector('h3').focus({preventScroll:true});}
 const unask=()=>{$('flAsk').hidden=true;};
 const palLook=l=>l.pal==='own'?l.own:PRESETS[l.pal]||PRESETS.marquis;
-function keep(id,name){let c=find(id);if(!c){c={id:newId(),name};F.list.push(c);}c.look=look();c.pic=null;if(name)c.name=name;F.on=ed.base=c.id;ed.was=look();save();const to=askTo;unask();quit(to);return c;}
+// a material remembers a look until it's saved; then it starts afresh, so that "Start a new one" does
+function renew(){for(const m in F.mats)if(F.list.some(c=>same(c.look,F.mats[m].look)))delete F.mats[m];}
+function keep(id,name){let c=find(id);if(!c){c={id:newId(),name};F.list.push(c);}c.look=look();c.pic=null;if(name)c.name=name;F.on=ed.base=c.id;ed.was=look();renew();save();const to=askTo;unask();quit(to);return c;}
 
 // ---- Clocks ----
 let editing=false;
@@ -174,8 +185,9 @@ function list(){const n=F.list.length,L=$('flList'),y=$('pbody').scrollTop,mat=F
  $('pbody').scrollTop=y;}
 const listed=()=>pn.classList.contains('open')&&pn.classList.contains('clk');
 function shown(clk){editing=false;if(clk)list();}
-function del(id){const i=F.list.findIndex(c=>c.id===id);if(i<0)return;const[c]=F.list.splice(i,1),on=F.on;if(on===id){F.on=null;matOf(c.look.style.mat).look=copy(c.look);matOf(c.look.style.mat).pic=c.pic;}save();if(!F.list.length)editing=false;list();tClk.focus({preventScroll:true});
- tell(c.name+' deleted.',()=>{F.list.splice(i,0,c);F.on=on;save();list();});}
+// deleting the one that shows puts its material on, as it was left: that may be a clock nobody has saved, so it's never written over
+function del(id){const i=F.list.findIndex(c=>c.id===id);if(i<0)return;const[c]=F.list.splice(i,1),on=F.on;if(on===id){F.on=null;wearLook(matOf(c.look.style.mat).look);}save();if(!F.list.length)editing=false;list();tClk.focus({preventScroll:true});
+ tell(c.name+' deleted.',()=>{F.list.splice(i,0,c);if(on===id&&!F.on&&!ed){F.on=id;wearLook(c.look);}save();if(listed())list();});}
 
 document.body.insertAdjacentHTML('beforeend',`<svg id="ykRing" aria-hidden="true"></svg>
 <div id="ykMake" role="dialog" aria-labelledby="ykTitle" hidden><h2 id="ykTitle" tabindex="-1">Make a clock</h2>
@@ -199,7 +211,7 @@ $('ykMake').addEventListener('click',e=>{const b=e.target.closest('button');if(!
  else if(b.id==='ykSave'){if(ed.base)ask('save');else ask(F.list.length>=MAX?'full':'name');}
  else if(b.id==='ykUndo'){const l=ed.undo.pop();if(l)restyle(l);}});
 $('flAsk').addEventListener('click',e=>{if(e.target===$('flAsk'))return unask();const b=e.target.closest('button');if(!b||!ed)return;const k=b.dataset.ask,to=askTo;
- if(b.dataset.over){const i=F.list.findIndex(c=>c.id===b.dataset.over),old=F.list[i];let n=1;while(F.list.some(x=>x.name===M[STYLE.mat].name+' '+n))n++;F.list[i]={id:newId(),name:M[STYLE.mat].name+' '+n};const c=F.list[i];keep(c.id);tell(`${c.name} saved in place of ${old.name}.`,()=>{F.list[F.list.indexOf(c)]=old;if(F.on===c.id)F.on=null;save();if(listed())list();});}
+ if(b.dataset.over){const i=F.list.findIndex(c=>c.id===b.dataset.over),old=F.list[i];let n=1;while(F.list.some(x=>x.name===M[STYLE.mat].name+' '+n))n++;F.list[i]={id:newId(),name:M[STYLE.mat].name+' '+n};const c=F.list[i];keep(c.id);tell(`${c.name} saved in place of ${old.name}.`,()=>{F.list[F.list.indexOf(c)]=old;const m=c.look.style.mat;if(!F.mats[m]||same(F.mats[m].look,fresh(m)))F.mats[m]={look:copy(c.look),pic:c.pic};if(F.on===c.id){F.on=null;if(!ed)wearLook(matOf(m).look);}save();if(listed())list();});}
  else if(k==='new'){const c=keep(null,$('flIn').value.trim().slice(0,24)||$('flIn').defaultValue);tell(c.name+' is in My clocks.');}
  else if(k==='update'){const c=find(ed.base),old=copy(c);keep(ed.base);tell(c.name+' updated.',()=>{Object.assign(c,old);save();if(F.on===c.id&&!ed)wearLook(c.look);if(listed())list();});}
  else if(k==='asnew'){ed.base&&(askTo=to);ask(F.list.length>=MAX?'full':'name',to);}
@@ -207,16 +219,17 @@ $('flAsk').addEventListener('click',e=>{if(e.target===$('flAsk'))return unask();
  else unask();});
 $('flAsk').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='flIn'){e.preventDefault();$('flAsk').querySelector('.go').click();}});
 $('ykList').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
- if(d.wear){if(d.wear===F.on)make({base:d.wear});else{wear(d.wear);closePanel();const c=find(d.wear);if(!c.pic)snap(1500);}}else if(d.mat)make({mat:d.mat});else if(d.del)del(d.del);
+ if(d.wear){if(d.wear===F.on)make({base:d.wear});else{wear(d.wear);closePanel();const c=find(d.wear);if(!c.pic)snap(sandOn()?3500:1500);}}else if(d.mat)make({mat:d.mat});else if(d.del)del(d.del);
  else if(d.edit){editing=!editing;list();}});
 $('ykList').addEventListener('change',e=>{const c=find(e.target.dataset.name);if(!c)return;c.name=e.target.value.trim().slice(0,24)||c.name;e.target.value=c.name;save();});
 // a tap on the clock while it's being changed picks the part under it; under Motion the clock takes touches as it always does
 let down=null;addEventListener('pointerdown',e=>{down=ed&&ed.step!=='move'&&e.isPrimary&&!e.target.closest('#ykTop,#ykSheet,#ykSay,#flAsk')?[e.clientX,e.clientY]:null;});
 addEventListener('pointerup',e=>{const d=down;down=null;if(d&&ed&&Math.hypot(e.clientX-d[0],e.clientY-d[1])<12)touch(e.clientX,e.clientY);});
 addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!$('flAsk').hidden)unask();else if(ed)leave();else return;e.stopImmediatePropagation();},true);
-addEventListener('click',e=>{if(e.target===hub&&nyWas!==null)nyStop();},true);
+addEventListener('click',e=>{if(e.target===hub&&nyWas!==null){e.stopImmediatePropagation();nyStop();}},true);
 if(!F){if(EMBED)F={on:null,list:[],mats:{}};else moveIn();}
+renew();
 if(F.on&&find(F.on))wearLook(find(F.on).look);else{F.on=null;const t=matOf(STYLE.mat),l=look();if(!same(t.look,l)){t.look=l;t.pic=null;}if(cantDraw&&!EMBED)tell(cantDraw);cantDraw='';}
 snap(6000);
-window.YK={refresh:draw,shown,listed,shot,wearLook,look,fresh,make,touch,parts,MAX,get F(){return F;},get ed(){return ed;},get showing(){return showing;},M};
+window.YK={refresh:draw,comeBack,shown,listed,shot,wearLook,look,fresh,make,touch,parts,MAX,get F(){return F;},get ed(){return ed;},get showing(){return showing;},M};
 }
